@@ -2,6 +2,8 @@
 // Ein leerer Zettel des Sammeldrucks. Er hat sein eigenes Niveau, Einträge der Gruppe kommen nicht vor.
 import { inject, provide } from 'vue';
 import { NIVEAUS } from '../../lib/niveaus.js';
+import EchtBlatt from '../../baukasten/komponenten/EchtBlatt.vue';
+import EchtFragen from '../../baukasten/komponenten/EchtFragen.vue';
 import AufbauTeil from './AufbauTeil.vue';
 import BlattLeer from './BlattLeer.vue';
 import BlattProtokoll from './BlattProtokoll.vue';
@@ -12,9 +14,10 @@ const props = defineProps({
   niveau: { type: Number, required: true },
   einfach: { type: Boolean, required: true },
 });
-const KOMPONENTE = { aufbau: AufbauTeil, blatt: BlattLeer, protokoll: BlattProtokoll, lehrkraft: LehrkraftTeil };
 const { niveau, einfach, art } = props;
 const aussen = inject('unterlagen');
+const baukasten = aussen.versuch.art === 'baukasten';
+const KOMPONENTE = { aufbau: AufbauTeil, blatt: baukasten ? EchtBlatt : BlattLeer, protokoll: baukasten ? EchtFragen : BlattProtokoll, lehrkraft: LehrkraftTeil };
 const S = { niveau, einfach };
 const zeichen = NIVEAUS.find(n => n.wert === niveau);
 provide('unterlagen', { ...aussen, S, t: paar => paar[einfach ? 1 : 0], zeigtPlan: aufgabe => !aussen.selbstPlanen(aufgabe, niveau), imStapel: true });

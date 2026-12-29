@@ -3,7 +3,10 @@ import { computed, inject, ref } from 'vue';
 import GeraeteKnopf from './GeraeteKnopf.vue';
 import Icon from './Icon.vue';
 
-defineProps({ diagramm: { type: Boolean, default: false } }); // Diagramm statt Tisch zeigen
+defineProps({
+  diagramm: { type: Boolean, default: false }, // Diagramm statt Tisch zeigen
+  planname: { type: String, default: 'Schaltplan' },
+});
 
 const L = inject('labor');
 const canvas = ref(null);
@@ -22,11 +25,11 @@ function schaueVon(art) {
   <section id="bild" aria-label="Versuchstisch">
     <div v-show="!diagramm" id="tisch">
       <div class="buehne">
-        <canvas v-show="dreiD" id="c3d" ref="canvas" aria-label="3D-Ansicht des Aufbaus. Mit der Tastatur bitte die Ansicht Schaltplan nutzen."></canvas>
+        <canvas v-show="dreiD" id="c3d" ref="canvas" :aria-label="`3D-Ansicht des Aufbaus. Mit der Tastatur bitte die Ansicht ${planname} nutzen.`"></canvas>
         <div v-if="!dreiD" id="plan"><slot name="plan" /></div>
         <div class="schwebt umschalter" role="group" aria-label="Ansicht">
           <button id="ansicht3d" type="button" :disabled="!L.ui.szene" :aria-pressed="dreiD" @click="L.ui.ansicht = '3d'">3D</button>
-          <button id="ansicht2d" type="button" :aria-pressed="!dreiD" @click="L.ui.ansicht = '2d'">Schaltplan</button>
+          <button id="ansicht2d" type="button" :aria-pressed="!dreiD" @click="L.ui.ansicht = '2d'">{{ planname }}</button>
         </div>
         <button
           id="rueckgaengig" type="button" class="icon schwebt" aria-label="Rückgängig" :disabled="!L.letzteAktion()"

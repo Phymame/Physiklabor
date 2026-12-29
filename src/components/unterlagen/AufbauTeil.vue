@@ -2,9 +2,12 @@
 // Für die Gruppe: Sicherheit, Material zum Abhaken, Aufbau, Durchführung, Hilfe bei Fehlern
 import { computed, inject } from 'vue';
 import { materialFuer, sicherheitFuer } from '../../lib/unterlagen/material.js';
+import { definitionZu } from '../../baukasten/register.js';
+import Meldung from '../Meldung.vue';
 import SchaltungsKarte from './SchaltungsKarte.vue';
 
 const { versuch, V, U, S, t } = inject('unterlagen');
+const vorfuehrung = definitionZu(versuch.id)?.echt?.vorfuehrung;
 const material = computed(() => materialFuer(versuch.id, S.niveau));
 const sicherheit = computed(() => sicherheitFuer(versuch.id, S.niveau));
 </script>
@@ -12,6 +15,8 @@ const sicherheit = computed(() => sicherheitFuer(versuch.id, S.niveau));
 <template>
   <h2>{{ versuch.titel }}</h2>
   <p><b>Forscherfrage:</b> {{ t(V.frage) }}</p>
+
+  <Meldung v-if="vorfuehrung" id="vorfuehrung" art="tipp" :text="t(vorfuehrung)" />
 
   <section class="sicherheit">
     <h3>Zuerst: Sicherheit</h3>

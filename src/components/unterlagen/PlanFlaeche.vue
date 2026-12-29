@@ -3,7 +3,7 @@
 import { computed, inject, ref } from 'vue';
 import SchaltplanMuster from './SchaltplanMuster.vue';
 
-const { U, zeigtPlan, zeigePlan, titelVon } = inject('unterlagen');
+const { versuch, U, zeigtPlan, zeigePlan, titelVon } = inject('unterlagen');
 const nummer = ref(0);
 const aufgabe = computed(() => U.aufbauten[nummer.value].aufgabe);
 </script>
@@ -15,8 +15,8 @@ const aufgabe = computed(() => U.aufbauten[nummer.value].aufgabe);
     </div>
     <SchaltplanMuster v-if="zeigtPlan(aufgabe)" :key="aufgabe" :aufgabe="aufgabe" />
     <div v-else class="verborgen">
-      <p>Plant die Schaltung zuerst selbst und zeichnet sie auf.</p>
-      <button :id="'plan-' + aufgabe" type="button" @click="zeigePlan(aufgabe)">Hilfe: Schaltplan und Schritte zeigen</button>
+      <p>{{ versuch.art === 'baukasten' ? 'Plant den Aufbau zuerst selbst und zeichnet ihn auf.' : 'Plant die Schaltung zuerst selbst und zeichnet sie auf.' }}</p>
+      <button :id="'plan-' + aufgabe" type="button" @click="zeigePlan(aufgabe)">{{ versuch.art === 'baukasten' ? 'Hilfe: Zeichnung und Schritte zeigen' : 'Hilfe: Schaltplan und Schritte zeigen' }}</button>
     </div>
   </section>
 </template>

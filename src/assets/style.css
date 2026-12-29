@@ -259,3 +259,6 @@ svg.zeichenfeld{display:block;width:100%;height:auto;max-width:640px;background:
   .sicherheit,.muster,.gitter,.zeichenfeld,.ausfuellen,tr,li,dd{break-inside:avoid}
   h2,h3,dt{break-after:avoid}
 }
+
+/* Versuche aus dem Baukasten */
+.anzeige{margin:0}.anzeige figcaption{font-size:var(--t-klein);color:var(--leise);margin-bottom:4px}.anzeige svg{display:block;width:100%;height:auto;max-height:260px;background:var(--papier);border:1px solid var(--linie);border-radius:var(--radius)}

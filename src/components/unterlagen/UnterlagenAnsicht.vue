@@ -1,6 +1,10 @@
 <script setup>
 // Echter Versuch im Klassenraum: Unterlagen statt Simulation. Gedruckt wird immer der gewählte Teil.
 import { computed, nextTick, onUnmounted, provide, reactive, ref, shallowRef, watch } from 'vue';
+import BaukastenEchtNachweis from '../../baukasten/komponenten/BaukastenEchtNachweis.vue';
+import EchtBlatt from '../../baukasten/komponenten/EchtBlatt.vue';
+import EchtProtokoll from '../../baukasten/komponenten/EchtProtokoll.vue';
+import { useBaukastenEcht } from '../../baukasten/useBaukastenEcht.js';
 import { useMessprotokoll } from '../../composables/useMessprotokoll.js';
 import { folgeNiveau, niveau } from '../../composables/useNiveau.js';
 import { useProtokoll } from '../../composables/useProtokoll.js';
@@ -38,7 +42,8 @@ function gemerkt() {
 const { einfach, gruppen } = gemerkt();
 const vorgabe = { niveau: niveau.value || 1, einfach: einfach === true };
 const messen = istMessung(props.versuch);
-const L = (messen ? useMessprotokoll : useProtokoll)({ versuch: props.versuch, stand: props.stand, aufgaben: U.aufbauten.map(a => a.aufgabe), vorgabe });
+const baukasten = props.versuch.art === 'baukasten';
+const L = (baukasten ? useBaukastenEcht : messen ? useMessprotokoll : useProtokoll)({ versuch: props.versuch, stand: props.stand, aufgaben: U.aufbauten.map(a => a.aufgabe), vorgabe });
 const { S, V, t } = L;
 folgeNiveau(S, n => { S.niveau = n; });
 window.labor = L; // für Tests und die Aktualisierung als Artefakt
@@ -54,10 +59,10 @@ watch(() => [S.niveau, S.einfach, klasse.gruppen], ([n, e, g]) => {
 // Wo die Simulation den Plan erst als Hilfe zeigt, bleibt er auch hier zuerst verborgen.
 const geholfen = ref([]);
 watch(() => S.niveau, () => { geholfen.value = []; });
-const selbstPlanen = (aufgabe, niveau) => (messen || !MIT_TABELLE.includes(aufgabe) ? niveau === 3 : niveau >= 2);
+const selbstPlanen = (aufgabe, niveau) => (messen || baukasten || !MIT_TABELLE.includes(aufgabe) ? niveau === 3 : niveau >= 2);
 const zeigtPlan = aufgabe => !selbstPlanen(aufgabe, S.niveau) || geholfen.value.includes(aufgabe);
 const zeigePlan = aufgabe => { geholfen.value.push(aufgabe); };
-const titelVon = aufgabe => (messen ? 'Schaltung' : TEXTE_STROMKREIS.aufgabe[aufgabe][0]);
+const titelVon = aufgabe => (baukasten ? U.aufbauten.find(a => a.aufgabe === aufgabe).titel || 'Aufbau' : messen ? 'Schaltung' : TEXTE_STROMKREIS.aufgabe[aufgabe][0]);
 
 // ---------- Sammeldruck der Lehrkraft ----------
 const auswahl = reactive(neueAuswahl(S.einfach));
@@ -78,8 +83,8 @@ provide('labor', L);
 
 const TEILE = [
   { id: 'aufbau', name: 'Material und Aufbau', kurz: 'Aufbau', icon: 'aufbau', komponente: AufbauTeil },
-  { id: 'protokoll', name: 'Protokoll in der App', kurz: 'Protokoll', icon: 'stift', komponente: messen ? MessProtokoll : ProtokollTeil },
-  { id: 'blatt', name: 'Arbeitsblatt', kurz: 'Arbeitsblatt', icon: 'blatt', komponente: ArbeitsBlatt },
+  { id: 'protokoll', name: 'Protokoll in der App', kurz: 'Protokoll', icon: 'stift', komponente: baukasten ? EchtProtokoll : messen ? MessProtokoll : ProtokollTeil },
+  { id: 'blatt', name: 'Arbeitsblatt', kurz: 'Arbeitsblatt', icon: 'blatt', komponente: baukasten ? EchtBlatt : ArbeitsBlatt },
   { id: 'lehrkraft', name: 'Für die Lehrkraft', kurz: 'Lehrkraft', icon: 'lehrkraft', komponente: LehrkraftTeil },
 ];
 const offen = ref('aufbau');
@@ -144,7 +149,10 @@ async function lade(feld) {
           </template>
           <template v-else>
             <component :is="teil.komponente" v-on="beiTeil" />
-            <ProtokollDruck v-if="offen === 'protokoll'" />
+            <template v-if="offen === 'protokoll'">
+              <div v-if="baukasten" class="protokolldruck"><BaukastenEchtNachweis /></div>
+              <ProtokollDruck v-else />
+            </template>
           </template>
         </article>
       </div>

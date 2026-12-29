@@ -1,5 +1,6 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
+import { ladeVersuch } from './baukasten/register.js';
 import { klasseZu, versuchZu } from './versuche.js';
 import { niveau, waehleNiveau } from './composables/useNiveau.js';
 import Datenschutz from './components/Datenschutz.vue';
@@ -21,6 +22,8 @@ async function zeigeSeite(id, neuerStand = null) {
   const v = versuchAus(id);
   const neu = (v && v.id + (id.endsWith('/real') ? '/real' : '')) || klasseZu(id)?.id || (id === 'datenschutz' ? id : 'start');
   if (vorher === neu) return;
+  if (v) await ladeVersuch(v.id);
+  if (vorher !== seite.value) return; // inzwischen woanders hingegangen
   stand.value = neuerStand;
   seite.value = neu;
   app.dataset.seite = neu;

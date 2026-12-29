@@ -29,7 +29,7 @@ function setzeGruppen(feld) {
         <label><input type="checkbox"><span>{{ m.anzahl }} × {{ m.name }}<small v-if="m.hinweis || m.klasse">{{ [m.klasse && 'einmal für alle', m.hinweis].filter(Boolean).join(', ') }}</small></span></label>
       </li>
     </ul>
-    <p class="klein">Dazu Ersatz für Lampen, Batterien oder Sicherungen einplanen.</p>
+    <p v-if="versuch.art !== 'baukasten'" class="klein">Dazu Ersatz für Lampen, Batterien oder Sicherungen einplanen.</p>
   </section>
 
   <div class="blattkarte">

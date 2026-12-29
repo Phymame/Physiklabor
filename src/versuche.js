@@ -1,9 +1,11 @@
 import { TEXTE_STROMKREIS } from './core/index.js';
+import { BAUKASTEN } from './baukasten/register.js';
 import { SCHRITTE } from './lib/kennlinie/konstanten.js';
 
 // Neuer Versuch: hier eintragen. Das Menü sortiert nach Klasse und gruppiert nach Thema.
 // art: Bausteine aus src/components/<art>/index.js
-export const VERSUCHE = [
+// Neue Versuche kommen als Ordner in src/baukasten/versuche/ dazu, siehe docs/baukasten.md.
+const EINZELN = [
   { id: 'einfach', klasse: 7, thema: 'E-Lehre', art: 'stromkreis', titel: 'Einfacher Stromkreis', text: 'Wann leuchtet die Lampe? Mit Sicherheit und Schaltzeichen',
     bild: '<path d="M154 25H60v80h82M166 25h94v80h-82M154 8v34"/><path d="M166 16v18" stroke-width="9"/><circle cx="160" cy="105" r="18" fill="#ffc400"/><path d="M148 93l24 24m0-24l-24 24"/>' },
   { id: 'leiter', klasse: 7, thema: 'E-Lehre', art: 'stromkreis', titel: 'Leiter und Isolatoren', text: 'Gegenstände und verschlossene Kisten testen',
@@ -22,21 +24,25 @@ export const VERSUCHE = [
     bild: '<path d="M40 8v110h250"/><path d="M40 118L275 22" stroke="#1746d1" stroke-dasharray="12 9"/><path d="M40 118C70 50 160 35 275 18" stroke="#c01530"/>' },
 ];
 
+// Themen in der Reihenfolge des Lehrplans
+const THEMEN = ['E-Lehre', 'Optik', 'Wärme', 'Magnetismus', 'Elektromagnetismus', 'Energie', 'Radioaktivität', 'Bewegung', 'Kraft und Arbeit'];
+export const VERSUCHE = [...EINZELN, ...BAUKASTEN];
+
 // Worum es in einer Klassenstufe geht, für die Klassenauswahl
-const INHALT = { 7: 'zu Stromkreisen', 9: 'zum elektrischen Widerstand' };
+const INHALT = { 7: 'zu Strom, Licht, Wärme und Magneten', 8: 'zu Optik und Elektromagnetismus', 9: 'zu Widerstand, Leistung und Energie', 10: 'zu Strahlung, Bewegung und Kräften' };
 
 export const KLASSEN = [...new Set(VERSUCHE.map(v => v.klasse))].sort((a, b) => a - b).map(klasse => {
   const versuche = VERSUCHE.filter(v => v.klasse === klasse);
-  const themen = [...new Set(versuche.map(v => v.thema))].map(name => ({ name, versuche: versuche.filter(v => v.thema === name) }));
+  const themen = [...new Set(versuche.map(v => v.thema))].sort((a, b) => THEMEN.indexOf(a) - THEMEN.indexOf(b)).map(name => ({ name, versuche: versuche.filter(v => v.thema === name) }));
   const text = `${versuche.length} ${versuche.length === 1 ? 'Versuch' : 'Versuche'} ${INHALT[klasse] || ''}`.trim();
   return { klasse, id: `klasse-${klasse}`, text, themen };
 });
 export const klasseZu = id => KLASSEN.find(k => k.id === id) || null;
 
-export const istMessung = versuch => versuch.art !== 'stromkreis'; // Messwerte statt Beobachtungen
+export const istMessung = versuch => versuch.art !== 'stromkreis' && versuch.art !== 'baukasten'; // Messwerte statt Beobachtungen
 export const versuchZu = id => VERSUCHE.find(v => v.id === id) || null;
 
-export const schrittzahl = ({ id, art }) => (art === 'stromkreis' ? TEXTE_STROMKREIS.versuche[id].schritte : SCHRITTE).length;
+export const schrittzahl = ({ id, art, schritte }) => schritte || (art === 'stromkreis' ? TEXTE_STROMKREIS.versuche[id].schritte : SCHRITTE).length;
 
 // Schritt, bis zu dem auf diesem Gerät gearbeitet wurde (0: noch nicht begonnen)
 export function begonnen(id) {

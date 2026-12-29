@@ -6,6 +6,7 @@ import SchrittKopf from './SchrittKopf.vue';
 import TischAnsicht from './TischAnsicht.vue';
 import TischKarte from './TischKarte.vue';
 import VersuchKopf from './VersuchKopf.vue';
+import baukasten from '../baukasten/index.js';
 import draht from './draht/index.js';
 import kennlinie from './kennlinie/index.js';
 import stromkreis from './stromkreis/index.js';
@@ -15,7 +16,7 @@ const props = defineProps({
   stand: { type: Object, default: null },
 });
 
-const { useLabor, schritte, Tischplan, Diagramm } = { draht, kennlinie, stromkreis }[props.versuch.art];
+const { useLabor, schritte, Tischplan, Diagramm, planname } = { baukasten, draht, kennlinie, stromkreis }[props.versuch.art];
 const L = useLabor({ versuch: props.versuch.id, stand: props.stand });
 provide('labor', L);
 
@@ -35,7 +36,7 @@ watch(() => [L.S.schritt, L.abschnitt.value.art], async () => {
   <div class="versuch">
     <VersuchKopf :versuch="versuch" />
     <main :class="{ breit: L.art() === 'nachweis', kompakt: L.art() === 'messen' }">
-      <TischAnsicht v-show="L.art() !== 'nachweis'" ref="tisch" :diagramm="L.zeigtDiagramm()">
+      <TischAnsicht v-show="L.art() !== 'nachweis'" ref="tisch" :diagramm="L.zeigtDiagramm()" :planname="planname">
         <template #plan><component :is="Tischplan" v-bind="L.tischplan()" bedienbar /></template>
         <template #diagramm><component :is="Diagramm" /></template>
       </TischAnsicht>
