@@ -61,7 +61,7 @@ const rolle = computed(() => (props.bedienbar
     </g>
     <path d="M62 25V380H555" fill="none" :stroke="TINTE" stroke-width="3" />
     <text x="553" y="424" v-bind="schrift(17, 'end')" font-weight="700">{{ rechts.titel || 'Achse wählen' }}</text>
-    <text x="62" y="17" v-bind="schrift(17)" font-weight="700">{{ oben.titel || '?' }}</text>
+    <text :x="(oben.titel || '').length > 13 ? 4 : 62" y="17" v-bind="schrift(17, (oben.titel || '').length > 13 ? 'start' : 'middle')" font-weight="700">{{ oben.titel || '?' }}</text>
 
     <slot :x="x" :y="y" />
     <template v-for="([a, b], i) in punkte" :key="i">

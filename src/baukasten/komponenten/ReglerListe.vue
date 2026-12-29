@@ -17,7 +17,7 @@ const stellen = r => (String(r.schritt).split('.')[1] || '').length;
       </div>
     </template>
     <template v-else>
-      <label :for="'g-' + r.id" class="beschriftung">{{ t(r.name) }}: <b>{{ komma(S.e[r.id], stellen(r)).replace('-', '−') }} {{ r.einheit }}</b></label>
+      <label :for="'g-' + r.id" class="beschriftung">{{ t(r.name) }}: <b>{{ komma(S.e[r.id], stellen(r)).replace('-', '−') }}{{ r.einheit === '°' ? '' : ' ' }}{{ r.einheit }}</b></label>
       <div class="regler">
         <button :id="'gm-' + r.id" type="button" :aria-label="t(r.name) + ' kleiner'" @click="L.stelle(r.id, S.e[r.id] - r.schritt)">−</button>
         <input :id="'g-' + r.id" type="range" :min="r.min" :max="r.max" :step="r.schritt" :value="S.e[r.id]" @input="L.stelle(r.id, +$event.target.value)">
