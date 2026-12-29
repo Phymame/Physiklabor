@@ -2,6 +2,7 @@
 // Echter Versuch im Klassenraum: Unterlagen statt Simulation. Gedruckt wird immer der gewählte Teil.
 import { computed, provide, reactive, ref, watch } from 'vue';
 import { useMessprotokoll } from '../../composables/useMessprotokoll.js';
+import { folgeNiveau, niveau } from '../../composables/useNiveau.js';
 import { useProtokoll } from '../../composables/useProtokoll.js';
 import { TEXTE_STROMKREIS } from '../../core/index.js';
 import { MIT_TABELLE } from '../../lib/stromkreis/konstanten.js';
@@ -30,18 +31,19 @@ const SPEICHERPLATZ = 'physiklabor-unterlagen-1';
 function gemerkt() {
   try { return JSON.parse(localStorage.getItem(SPEICHERPLATZ)) || {}; } catch { return {}; }
 }
-const { niveau, einfach, gruppen } = gemerkt();
-const vorgabe = { niveau: [1, 2, 3].includes(niveau) ? niveau : 1, einfach: einfach === true };
+const { einfach, gruppen } = gemerkt();
+const vorgabe = { niveau: niveau.value || 1, einfach: einfach === true };
 const messen = props.versuch.art === 'kennlinie';
 const L = (messen ? useMessprotokoll : useProtokoll)({ versuch: props.versuch, stand: props.stand, aufgaben: U.aufbauten.map(a => a.aufgabe), vorgabe });
 const { S, V, t } = L;
+folgeNiveau(S, n => { S.niveau = n; });
 window.labor = L; // für Tests und die Aktualisierung als Artefakt
 const klasse = reactive({
   gruppen: Number.isInteger(gruppen) && gruppen >= 1 && gruppen <= 40 ? gruppen : 8,
 });
 watch(() => [S.niveau, S.einfach, klasse.gruppen], ([n, e, g]) => {
   Object.assign(vorgabe, { niveau: n, einfach: e });
-  try { localStorage.setItem(SPEICHERPLATZ, JSON.stringify({ ...vorgabe, gruppen: g })); } catch { /* privater Modus: ohne Merken weiter */ }
+  try { localStorage.setItem(SPEICHERPLATZ, JSON.stringify({ einfach: e, gruppen: g })); } catch { /* privater Modus: ohne Merken weiter */ }
 });
 
 // ---------- Schaltpläne ----------

@@ -8,6 +8,7 @@ import { fragenZu, standFuer } from '../lib/kennlinie/stand.js';
 import KennlinienNachweis from '../components/kennlinie/KennlinienNachweis.vue';
 import { useAbschnitte } from './useAbschnitte.js';
 import { useAuswertung } from './useAuswertung.js';
+import { folgeNiveau } from './useNiveau.js';
 import { useVerlauf } from './useVerlauf.js';
 import { useVersuchsstand } from './useVersuchsstand.js';
 
@@ -138,6 +139,7 @@ export function useKennlinie({ versuch, stand }) {
     if (niveau < 3) S.teile = [...new Set([...S.teile, ...GRUNDTEILE])];
     else if (!S.kabel.length && !pruefstand.werte().length) S.teile = ['netz'];
   }
+  folgeNiveau(S, setzeNiveau);
   function setzeDigital(an) {
     S.digital = an;
     if (an) S.digitalGenutzt = true;
