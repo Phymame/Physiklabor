@@ -15,7 +15,7 @@ function setzeGruppen(feld) {
 </script>
 
 <template>
-  <h2>{{ versuch.titel }}: Vorbereitung</h2>
+  <h2>{{ versuch.titel }}{{ versuch.titel.endsWith('?') ? '' : ':' }} Vorbereitung</h2>
   <Meldung art="tipp" text="Die Angaben sind Vorschläge und müssen zu euren Geräten passen. Die Gefährdungsbeurteilung und die Freigabe jedes Aufbaus bleiben Aufgabe der Lehrkraft." />
 
   <section class="blattkarte">
