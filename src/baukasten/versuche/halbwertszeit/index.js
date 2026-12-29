@@ -1,7 +1,7 @@
 // Halbwertszeit: Ba-137m aus einem Cs/Ba-Generator, T = 2,55 min = 153 s. Der Startcode ändert nur die Zählrate am Anfang.
 // Die Anzeige gibt die Impulse in 10 s an, der Nulleffekt ist schon abgezogen. Vereinfacht: Die Zählung gehört genau zum Zeitpunkt der Uhr.
 import { achse } from '../../rechnen.js';
-import { kasten, linie, pfad, text } from '../../zeichnen.js';
+import { kasten, kreis, linie, pfad, pfeil, text } from '../../zeichnen.js';
 import { leer2, ohneTreffer, stoppuhr, stoppuhr2, thermometer2, zaehle, zaehler, zaehler2, zaehlrohr, zaehlrohr2 } from '../strahlung-abstand/modelle.js';
 
 const T = 153;
@@ -124,7 +124,8 @@ export default {
   },
   status: z => (z.fertig ? ['10 Minuten sind um. Mit „Uhr starten“ beginnt ein neuer Durchgang.', '10 Minuten sind um. Du kannst neu starten.'] : z.zeit ? ['Tippe auf „Pause“ und lies den Zähler ab.', 'Tippe auf „Pause“. Lies den Zähler ab.'] : ['Lies den Zähler schon bei 0 s ab. Starte dann die Uhr. Im Zeitraffer dauern 10 Minuten nur 12 Sekunden.', 'Lies bei 0 s ab. Dann starte die Uhr. Hier geht die Zeit schneller.']),
   echt: {
-    vorfuehrung: ['Mit radioaktiven Stoffen experimentiert ihr nicht selbst. Ihr spielt den Zerfall mit Würfeln nach: Jeder Würfel steht für einen Atomkern, jeder Wurf für eine feste Zeit. Zeigt ein Würfel eine 6, ist der Kern zerfallen. Die Zeichnung zeigt den Versuch aus der Simulation.', 'Ihr arbeitet nicht mit radioaktiven Stoffen. Ihr nehmt Würfel. Ein Würfel ist ein Atomkern. Die 6 heißt: Der Kern ist zerfallen. Das Bild zeigt den Versuch aus der App.'],
+    vorfuehrung: ['Mit radioaktiven Stoffen experimentiert ihr nicht selbst. Ihr spielt den Zerfall mit Würfeln nach: Jeder Würfel steht für einen Atomkern, jeder Wurf für eine feste Zeit. Zeigt ein Würfel eine 6, ist der Kern zerfallen.', 'Ihr arbeitet nicht mit radioaktiven Stoffen. Ihr nehmt Würfel. Ein Würfel ist ein Atomkern. Die 6 heißt: Der Kern ist zerfallen.'],
+    plan: wuerfelplan,
     messen: {
       mindest: 7, ziele: werte => [[werte.some(w => w.t === 0), ['Der Startwert bei Wurf 0: alle Würfel', 'Wurf 0: So viele Würfel habt ihr am Anfang']]],
       groessen: [{ id: 't', aus: 'zeit', name: ['Nummer des Wurfs', 'Nummer vom Wurf'], kopf: 'Wurf Nr.', stellen: 0, grenzen: [0, 1000] }, { id: 'N', aus: 'ablesen', name: ['Zahl der übrigen Würfel', 'So viele Würfel sind noch da'], kopf: 'übrige Würfel', stellen: 0, toleranz: 0.5, grenzen: [0, 1000] }],
@@ -150,3 +151,12 @@ export default {
     },
   },
 };
+
+// Echter Versuch: Würfelmodell statt Präparat
+function wuerfelplan() {
+  const AUGEN = { 1: [[0, 0]], 2: [[-9, -9], [9, 9]], 3: [[-9, -9], [0, 0], [9, 9]], 4: [[-9, -9], [9, -9], [-9, 9], [9, 9]], 5: [[-9, -9], [9, -9], [0, 0], [-9, 9], [9, 9]], 6: [[-9, -10], [-9, 0], [-9, 10], [9, -10], [9, 0], [9, 10]] };
+  const wuerfel = (x, y, n) => kasten(x - 18, y - 18, 36, 36, { rx: 6, fill: n === 6 ? '#ffd9d9' : '#fff' }) + AUGEN[n].map(([a, b]) => kreis(x + a, y + b, 2.5, { fill: '#141a2e', 'stroke-width': 2 })).join('');
+  return pfad('M30 130H110L98 230H42z', { fill: '#c98a4b' }) + text(70, 262, 'Becher')
+    + kasten(150, 80, 240, 200, { rx: 10, fill: '#f3ead9' }) + [[185, 120, 3], [245, 115, 1], [310, 125, 5], [360, 170, 2], [200, 185, 4], [265, 190, 3], [330, 235, 1], [190, 245, 5], [255, 248, 2]].map(w => wuerfel(...w)).join('') + text(270, 310, 'übrige Würfel zählen')
+    + pfeil(398, 180, 446, 180) + pfad('M450 130H580L566 230H464z', { fill: '#eef1f8' }) + wuerfel(490, 165, 6) + wuerfel(540, 165, 6) + wuerfel(515, 206, 6) + text(515, 262, 'jede 6 kommt') + text(515, 284, 'in die Schale');
+}

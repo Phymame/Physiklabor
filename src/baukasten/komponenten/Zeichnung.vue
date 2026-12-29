@@ -12,6 +12,8 @@ const props = defineProps({
   versuch: { type: String, default: '' },
 });
 const def = props.versuch ? definitionZu(props.versuch) : inject('labor').def;
+// Im echten Versuch kann der Aufbau ein anderer sein als in der Simulation
+const echterPlan = props.versuch && def.echt?.plan;
 const z = computed(() => {
   if (props.zustand) return props.zustand;
   const e = startwerte(def), p = def.parameter(zufallAus('MUSTER'));
@@ -20,5 +22,5 @@ const z = computed(() => {
 </script>
 
 <template>
-  <svg viewBox="0 0 600 380" role="img" :aria-label="'Zeichnung: ' + def.titel" :font-family="SCHRIFT" v-html="def.plan(z)"></svg>
+  <svg viewBox="0 0 600 380" role="img" :aria-label="'Zeichnung: ' + def.titel" :font-family="SCHRIFT" v-html="echterPlan ? echterPlan() : def.plan(z)"></svg>
 </template>

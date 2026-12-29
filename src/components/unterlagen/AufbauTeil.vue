@@ -23,7 +23,7 @@ const sicherheit = computed(() => sicherheitFuer(versuch.id, S.niveau));
     <ul><li v-for="paar in sicherheit" :key="paar[0]">{{ t(paar) }}</li></ul>
   </section>
 
-  <section>
+  <section v-if="material.length">
     <h3>Material für eine Gruppe</h3>
     <ul class="material">
       <li v-for="m in material" :key="m.id">

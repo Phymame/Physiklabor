@@ -2,7 +2,7 @@
 // Vereinfacht: Während der Reaktionszeit bleibt die Geschwindigkeit gleich, danach ist die Bremsverzögerung sofort voll da und konstant (Vollbremsung, ebene Straße).
 // Das Auto ist in 3D und in der Zeichnung größer dargestellt als die Strecke. Es zählt immer die vordere Stoßstange.
 import { achse } from '../../rechnen.js';
-import { kasten, kreis, linie, pfad, text } from '../../zeichnen.js';
+import { kasten, kreis, linie, pfad, pfeil, text } from '../../zeichnen.js';
 import { leer2, ohneTreffer } from '../strahlung-abstand/modelle.js';
 
 const M = 0.078, X0 = -5.1, BALL = 147; // 1 m auf dem Tisch, Beginn der Strecke, Ort des Balls in m
@@ -166,7 +166,8 @@ export default {
   },
   status: z => (z.fertig ? ['Das Auto steht. Lies Reaktionsweg und Bremsweg ab.', 'Das Auto steht. Lies die 2 Wege ab.'] : z.r.bremst ? ['Das Auto bremst.', 'Das Auto bremst.'] : z.zeit ? ['Der Ball ist auf der Straße. Der Fuß ist noch nicht auf der Bremse.', 'Der Ball ist auf der Straße. Das Auto bremst noch nicht.'] : [`Das Auto fährt ${z.e.v} km/h. Lass den Ball auf die Straße rollen.`, `Das Auto fährt ${z.e.v} km/h. Lass den Ball rollen.`]),
   echt: {
-    vorfuehrung: ['Echte Autos sind dafür zu gefährlich. Ihr messt mit dem Fahrrad auf dem Schulhof: langsam, mit Helm, auf abgesperrter Fläche und nur unter Aufsicht der Lehrkraft. Gebremst wird an einer Linie, deshalb messt ihr hier nur den Bremsweg. Die Zeichnung zeigt den Versuch aus der Simulation.', 'Mit dem Auto ist das zu gefährlich. Ihr nehmt ein Fahrrad. Fahrt langsam und mit Helm. Eure Lehrkraft passt auf. Ihr messt nur den Bremsweg. Das Bild zeigt den Versuch aus der App.'],
+    vorfuehrung: ['Echte Autos sind dafür zu gefährlich. Ihr messt mit dem Fahrrad auf dem Schulhof: langsam, mit Helm, auf abgesperrter Fläche und nur unter Aufsicht der Lehrkraft. Gebremst wird an einer Linie, deshalb messt ihr hier nur den Bremsweg.', 'Mit dem Auto ist das zu gefährlich. Ihr nehmt ein Fahrrad. Fahrt langsam und mit Helm. Eure Lehrkraft passt auf. Ihr messt nur den Bremsweg.'],
+    plan: fahrradplan,
     messen: {
       gleich: [], mindest: 3, ziele: () => [],
       groessen: [{ id: 'v', aus: 'regler', name: ['Geschwindigkeit', 'Geschwindigkeit'], kopf: 'v in km/h', stellen: 0, grenzen: [2, 120] }, { id: 'sB', aus: 'ablesen', name: ['Bremsweg', 'Bremsweg'], kopf: 'Bremsweg in m', stellen: 1, toleranz: 0.1, grenzen: [0.1, 100] }],
@@ -200,3 +201,13 @@ export default {
     },
   },
 };
+
+// Echter Versuch: Fahrrad auf dem Schulhof, Bremsweg ab der Linie bis zur Mitte des Vorderrads
+function fahrradplan() {
+  const huetchen = x => pfad(`M${x - 11} 262L${x} 232L${x + 11} 262z`, { fill: '#e8641b' });
+  const rad = x => kreis(x, 214, 26, { fill: 'none' }) + kreis(x + 88, 214, 26, { fill: 'none' }) + pfad(`M${x} 214L${x + 30} 172H${x + 72}L${x + 38} 214zM${x + 30} 172L${x + 38} 214M${x + 88} 214L${x + 70} 158H${x + 84}M${x + 27} 162H${x + 5}M${x + 30} 172L${x + 26} 162`, { stroke: '#1746d1', 'stroke-width': 4 });
+  return kasten(20, 240, 560, 26, { fill: '#c9ced8', stroke: 'none' }) + rad(300) + [40, 130, 480, 560].map(huetchen).join('')
+    + linie(230, 236, 230, 330, { stroke: '#c01530', 'stroke-width': 6 }) + text(230, 226, 'Bremslinie') + pfeil(50, 200, 170, 200) + text(110, 188, 'Fahrtrichtung')
+    + kasten(230, 272, 340, 18, { fill: '#ffd84d' }) + text(500, 312, 'Maßband') + linie(388, 214, 388, 330, { 'stroke-dasharray': '6 5', 'stroke-width': 2 })
+    + pfeil(232, 324, 386, 324, { farbe: '#c01530' }) + text(309, 350, 'Bremsweg') + text(300, 60, 'Schulhof, abgesperrte Fläche', { 'font-size': 18 });
+}
