@@ -145,6 +145,14 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 .lesen .blatt{border:0;border-radius:0;padding:20px 20px 96px}
 .breit .lesen{flex:1;width:auto;padding:24px;border:0;background:none}
 .breit .blatt{max-width:820px;margin:0 auto;padding:clamp(16px,4vw,36px);border:1px solid var(--linie);border-radius:var(--radius-karte)}
+/* Karten im Blatt (Lehrkraft): Titel und Hinweis stehen frei darüber. Auf Papier entfallen die Karten. */
+div.blattkarte{display:contents}
+@media screen{
+  .breit .blatt:has(>.blattkarte){padding:0;border:0;border-radius:0;background:none}
+  .blatt>.blattkarte{display:flex;flex-direction:column;padding:clamp(16px,3vw,24px);background:var(--flaeche);border:1px solid var(--linie);border-radius:var(--radius-karte)}
+  .blatt>div.blattkarte{gap:18px}
+  .blatt:has(>.blattkarte)>.meldung{background:var(--hell)} /* sonst so grau wie die Seite */
+}
 #drucken{right:20px;bottom:20px;width:56px;height:56px;color:var(--akzent)}
 .gruppenzahl{display:flex;align-items:center;gap:10px}
 .bestaetigung{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
