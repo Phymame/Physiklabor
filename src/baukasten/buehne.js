@@ -157,8 +157,8 @@ export function baueBuehne(canvas, def, { beiPlatz, beiZiehen }) {
       ring.rotation.x = Math.PI / 2; ring.position.y = 0.05; g.add(ring);
       const name = def.aufbau.plaetze.find(p => p.id === id)?.name[0] || id;
       const schild = k.schild(name, [0, 0.45, 0], { hoehe: 0.34, farbe: '#141a2e', grund: '#ffc400', wohin: g });
-      const flaeche = new T.Mesh(new T.CylinderGeometry(0.75 * marke, 0.75 * marke, 1.4, 12), new T.MeshBasicMaterial({ visible: false }));
-      flaeche.position.y = 0.6; flaeche.userData.platz = id; g.add(flaeche); treffer.push(flaeche);
+      const flaeche = new T.Mesh(new T.CylinderGeometry(0.75 * marke, 0.75 * marke, 1.2 * marke * marke, 12), new T.MeshBasicMaterial({ visible: false }));
+      flaeche.position.y = 0.6 * marke * marke; flaeche.userData.platz = id; g.add(flaeche); treffer.push(flaeche);
       plaetze[id] = { ort, dreh, ring, schild, m, g };
     },
     /** objekt lässt sich entlang einer Achse ziehen und stellt damit den Regler ein. wert(position) rechnet um. */
