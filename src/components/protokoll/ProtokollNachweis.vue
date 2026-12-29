@@ -5,6 +5,7 @@ import { TEXTE_STROMKREIS as TEXTE } from '../../core/index.js';
 import { zeilenVon } from '../../lib/protokoll/aufgaben.js';
 import { antwortenZu } from '../../lib/stromkreis/stand.js';
 import NachweisKopf from '../NachweisKopf.vue';
+import ZeichnungsBild from '../unterlagen/ZeichnungsBild.vue';
 
 const L = inject('labor');
 const { S, V, protokoll } = L;
@@ -20,6 +21,11 @@ const antworten = () => [...protokoll.vorher, ...protokoll.fragen].filter(g => g
 
   <h3>Vermutung</h3>
   <p class="text">{{ S.vermutung || '–' }}</p>
+
+  <template v-if="S.zeichnung.length">
+    <h3>Schaltplan der Gruppe</h3>
+    <ZeichnungsBild :striche="S.zeichnung" style="max-width:560px" />
+  </template>
 
   <h3>Beobachtungen</h3>
   <table v-for="x in protokoll.tabellen" :key="x.id">

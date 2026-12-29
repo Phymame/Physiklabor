@@ -71,6 +71,7 @@ function oeffne(id, zumNachweis = false) {
   nachweis.value = zumNachweis;
   scrollTo(0, 0); // auf dem Handy scrollt die ganze Seite
 }
+const beiTeil = computed(() => ({ protokoll: { nachweis: () => oeffne('protokoll', true) }, blatt: { protokoll: () => oeffne('protokoll') } }[offen.value] || {}));
 const drucke = () => window.print();
 
 // ---------- Einstellungen ----------
@@ -121,7 +122,7 @@ async function lade(feld) {
             <h2 class="nichtdrucken">Euer Versuchsnachweis</h2>
             <NachweisSchritt />
           </template>
-          <component :is="teil.komponente" v-else v-on="offen === 'protokoll' ? { nachweis: () => oeffne('protokoll', true) } : {}" />
+          <component :is="teil.komponente" v-else v-on="beiTeil" />
         </article>
       </div>
       <button v-if="offen !== 'protokoll' || nachweis" id="drucken" type="button" class="icon schwebt" aria-label="Drucken" title="Drucken" @click="drucke"><Icon name="drucken" :groesse="24" /></button>

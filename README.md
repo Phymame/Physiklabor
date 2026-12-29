@@ -20,7 +20,7 @@ npm run build    # fertige App im Ordner dist/, gehört auf einen Webserver
 | 9 | Kennlinie eines Widerstands | `#kennlinie-widerstand` |
 | 9 | Kennlinie einer Glühlampe | `#kennlinie-lampe` |
 
-Jeder Versuch hat zwei Modi: **Simulation** und **Echter Versuch**. Der echte Versuch zeigt Material, Sicherheit, Aufbau, Arbeitsblatt und eine Seite für die Lehrkraft, alles druckbar. Er hat eine eigene Adresse mit dem Zusatz `/real`, zum Beispiel `#einfach/real`. In Klasse 7 trägt die Gruppe ihre Beobachtungen im Protokoll ein und speichert einen Nachweis. In Klasse 9 trägt sie ihre Messwerte ein, zeichnet die Kennlinie, berechnet den Widerstand und deutet das Ergebnis. Simulation und echter Versuch haben getrennte Speicherstände und Dateien.
+Jeder Versuch hat zwei Modi: **Simulation** und **Echter Versuch**. Der echte Versuch zeigt Material, Sicherheit, Aufbau, Arbeitsblatt und eine Seite für die Lehrkraft, alles druckbar. Er hat eine eigene Adresse mit dem Zusatz `/real`, zum Beispiel `#einfach/real`. In Klasse 7 trägt die Gruppe ihre Beobachtungen im Protokoll ein und speichert einen Nachweis. In Klasse 9 trägt sie ihre Messwerte ein, zeichnet die Kennlinie, berechnet den Widerstand und deutet das Ergebnis. Das Arbeitsblatt lässt sich in der App ausfüllen oder leer drucken und zeigt dieselben Einträge wie das Protokoll. Simulation und echter Versuch haben getrennte Speicherstände und Dateien.
 
 Maßstab für neue Versuche: eine Forscherfrage, ein Aufbau, eine Messreihe oder Beobachtung, ein kurzer Nachweis. Ziel ist eine Einzelstunde.
 

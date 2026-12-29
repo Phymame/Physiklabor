@@ -156,6 +156,11 @@ input[type=number]{width:90px;min-height:44px;padding:8px 12px;border:1px solid 
 .kopfzeile{display:flex;flex-wrap:wrap;gap:8px 20px;max-width:none}.kopfzeile span{flex:1 1 150px;padding-bottom:4px;border-bottom:1px solid var(--rand)}
 .linien i{display:block;height:34px;border-bottom:1px solid var(--rand)}
 .ausfuellen caption{text-align:left;font-weight:500;padding-bottom:6px}
+.blattwahl{align-self:flex-start;display:flex;gap:2px;padding:2px;border-radius:var(--radius);box-shadow:inset 0 0 0 1px var(--linie)}.blattwahl button{border-color:transparent;background:none;font-weight:500;color:var(--leise)}.blattwahl button[aria-pressed=true]{background:var(--hell);color:var(--akzent)}
+.kopfzeile label{flex:1 1 180px}.kopfzeile label input{display:block;width:100%}textarea.kurz{min-height:76px}.weiter{align-self:flex-start}.teilschritte{display:flex;flex-direction:column;gap:10px}
+.rollbar{overflow-x:auto}.ausfuellen.weit{min-width:640px}.ausfuellen td:has(input,select){padding:3px}.ausfuellen td input{min-height:44px;padding:4px 6px;border-color:transparent}.ausfuellen td.auffaellig{box-shadow:inset 0 0 0 2px var(--akzent)}.messwerte.weit{min-width:760px}
+.nurdruck-tabelle{display:none}
+svg.zeichenfeld{display:block;width:100%;height:auto;max-width:640px;background:var(--papier);touch-action:none;cursor:crosshair}.zeichnen{display:flex;flex-direction:column;gap:8px}
 .zeichenfeld{height:220px;border:1px solid var(--rand);border-radius:var(--radius)}
 .ausfuellen th,.ausfuellen td{border:1px solid var(--rand);height:38px}.messwerte{table-layout:fixed}.messwerte th{width:66px;padding:5px}
 .gitter{display:block;width:100%;height:auto;background:var(--papier);border-radius:8px}
@@ -226,7 +231,9 @@ input[type=number]{width:90px;min-height:44px;padding:8px 12px;border:1px solid 
   .versuch.echt{display:block;height:auto;min-height:0}.echt main{display:block!important}
   .echt .lesen{width:auto;padding:0;border:0;overflow:visible}
   .echt .blatt{max-width:none;border:0;border-radius:0;padding:0;gap:14px}
-  .nurdruck{display:block}.blatt .muster svg{max-height:62mm}
+  .nurdruck{display:block}.nurdruck-tabelle{display:table}.nurdruck.text{white-space:pre-wrap;overflow-wrap:anywhere}
+  .blatt :is(select,textarea,input:not([type=checkbox])){display:none}.rollbar{overflow:visible}.ausfuellen td:has(input,select){padding:5px 8px}.messwerte td:has(input){padding:5px 3px}.ausfuellen td.auffaellig{box-shadow:none}.ausfuellen.weit{min-width:0}.kopfzeile label{display:flex;gap:6px;padding-bottom:4px;border-bottom:1px solid var(--rand)}.blatt #auswerten svg,svg.zeichenfeld{max-height:110mm}
+ .blatt .muster svg{max-height:62mm}
   .material label{min-height:0}.gitter{max-height:120mm}
   .sicherheit,.muster,.gitter,.zeichenfeld,.ausfuellen,tr,li,dd{break-inside:avoid}
   h2,h3,dt{break-after:avoid}
