@@ -1,5 +1,5 @@
-@font-face{font-family:"Atkinson Hyperlegible";src:url(lib/atkinson-400.woff2);font-weight:400;font-display:swap}
-@font-face{font-family:"Atkinson Hyperlegible";src:url(lib/atkinson-700.woff2);font-weight:700;font-display:swap}
+@font-face{font-family:"Atkinson Hyperlegible";src:url(/lib/atkinson-400.woff2);font-weight:400;font-display:swap}
+@font-face{font-family:"Atkinson Hyperlegible";src:url(/lib/atkinson-700.woff2);font-weight:700;font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#12141c);--ink:light-dark(#141a2e,#eef0f8);--leise:light-dark(#4b536b,#b3bad0);--linie:light-dark(#c3cadd,#3d4560);--flaeche:light-dark(#e9eefb,#1e2333);--blau:#1746d1;--link:light-dark(#1746d1,#9db6ff);--rot:light-dark(#c01530,#ff8d9c);--gut:light-dark(#0b6b3a,#7fdcab);--holz:light-dark(#f3dfbf,#3a2d1c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -31,6 +31,7 @@ nav button{border-color:transparent;background:none;white-space:nowrap}
 nav button[aria-current=step]{background:var(--ink);color:var(--bg);font-weight:700}
 main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:26px;padding-block:20px 32px;align-items:start}
 main.breit{grid-template-columns:minmax(0,1fr)}
+main.breit #bild{position:static}
 #bild{position:sticky;top:10px}
 .leiste{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-bottom:8px}
 .umschalter{display:flex;gap:4px;flex-wrap:wrap}.umschalter button{padding-inline:11px}
@@ -61,7 +62,7 @@ table{border-collapse:collapse;width:100%;margin-bottom:12px;font-variant-numeri
 footer{background:var(--flaeche);color:var(--leise)}footer p{padding-block:16px;font-size:15px;max-width:1240px}
 .wort{display:grid;grid-template-columns:90px minmax(0,1fr);gap:12px;align-items:start}.wort svg{width:100%;background:#fff;border:2px solid var(--linie);border-radius:8px}
 input[type=file]{width:100%;min-height:44px;padding:6px 0;margin-bottom:12px}
-@media(max-width:860px){main[data-schritt="3"] #kasten{display:none}main[data-schritt="3"] #c3d{height:250px}main{grid-template-columns:minmax(0,1fr);gap:16px}#bild{position:static}#c3d{height:min(46vh,380px)}}
+@media(max-width:860px){main[data-schritt="3"] #c3d{height:250px}main{grid-template-columns:minmax(0,1fr);gap:16px}#bild{position:static}#c3d{height:min(46vh,380px)}}
 .frage{display:grid;grid-template-columns:minmax(0,1fr)}.frage .zeichen{width:150px;background:#fff;border:2px solid var(--linie);border-radius:8px;margin:4px 0 8px}
 .auswahl{display:flex;flex-wrap:wrap;gap:4px 10px}
 .stoff{border:2px solid var(--linie);border-radius:10px;padding:12px;margin-bottom:12px;display:grid;gap:10px}.stoff.aktiv{border-color:var(--link)}.stoff .meldung{margin:0}.stoff select{width:100%}.stoff em{color:var(--link);font-style:normal;font-weight:700}

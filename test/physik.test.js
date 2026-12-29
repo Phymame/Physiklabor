@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert');
-const P = require('../physik.js');
+const P = require('../src/core/physik.js');
 const teile = ['netz', 'ampere', 'volt', 'halter'];
 const GUT = [['netz+', 'ampere+'], ['ampere-', 'halter1'], ['halter2', 'netz-'], ['volt+', 'halter1'], ['volt-', 'halter2']];
 const s = (kabel, x = {}) => ({ teile, kabel, prueffling: 'R', regler: 100, schalterZu: true, code: 'TEST', ...x });
