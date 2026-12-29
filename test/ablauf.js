@@ -1,5 +1,5 @@
 // Kompletter Durchlauf Kennlinie, Niveau 1: node test/ablauf.js [R|L] [Bildordner]
-const fs = require('fs'), path = require('path'), { ok, mitApp } = require('./hilfe.js');
+const fs = require('fs'), path = require('path'), { speicherePdf, bilderPdf, ok, mitApp } = require('./hilfe.js');
 const [, , TEIL = 'R', bilder] = process.argv, NAME = { R: 'widerstand', L: 'lampe' }[TEIL];
 mitApp(async ({ browser: br, adresse }) => {
   const url = adresse + '#kennlinie-' + NAME;
@@ -43,7 +43,7 @@ mitApp(async ({ browser: br, adresse }) => {
   await s.click('#satz0'); await s.keyboard.type(' größer die Stromstärke. <b>x</b>'); await bild('5'); await s.click('#weiter');
   await s.fill('#kuerzel', 'AB12'); await bild('6');
   ok(await s.locator('.nachweis .krit .ja').count() === 5, 'Nachweis: alle fünf Schritte erfüllt'); ok(await s.locator('.nachweis .text b').count() === 0, 'Schülertext wird nicht als HTML ausgeführt');
-  const [dl] = await Promise.all([s.waitForEvent('download'), s.click('#speichern')]), dp = await dl.path(); ok(fs.readFileSync(dp, 'utf8').includes('Startcode BUCHE'), 'Datei gespeichert: ' + dl.suggestedFilename());
+  const pdf = await speicherePdf(s, q => s.click(q), bilderPdf(`kennlinie-${process.argv[2] || 'R'}`)); ok(pdf.echt && /^Physik_.*\.pdf$/.test(pdf.name), 'PDF gespeichert: ' + pdf.name); ok(!pdf.text || ['Startcode BUCHE', 'Forscherfrage', 'Merke:'].every(w => pdf.text.includes(w)), 'PDF fasst den Versuch zusammen');
   await s.reload(); await s.waitForTimeout(300); ok((await S()).kuerzel === 'AB12', 'Stand nach Neuladen erhalten');
   for (const w of [360, 720]) { await s.setViewportSize({ width: w, height: 780 }); for (let i = 1; i <= 6; i++) { await s.click('#s' + i); const u = await s.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (u > 0) ok(false, `Schritt ${i} bei ${w}px zu breit: ${u}`); if (w === 360 && i === 3) await bild('handy3'); } }
   await s.emulateMedia({ colorScheme: 'dark' }); await s.click('#s2'); await bild('dunkel2');

@@ -130,7 +130,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 
 /* Nachweis: immer hell, auch in der gespeicherten Datei */
 .nachweis{background:var(--papier);color:var(--ink);border:1px solid var(--linie);border-radius:var(--radius);padding:clamp(14px,3vw,30px);display:flex;flex-direction:column;gap:12px;font-family:"Atkinson Hyperlegible Next",Verdana,sans-serif}
-.nachweis h3{margin-top:12px}
+.nachweis h3{margin-top:12px}.nachweis h4{margin:10px 0 0;font-size:1.05em;font-weight:600}.nachweis .zusammen{display:flex;flex-direction:column;gap:12px}.nachweis .bildbreit{max-width:560px}.nachweis .merke{border:2px solid var(--gut);border-radius:var(--radius);padding:12px 14px}
 .nachweis .paar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;align-items:start}.nachweis img,.nachweis svg{width:100%;height:auto;border-radius:8px}
 .nachweis .text{white-space:pre-wrap;overflow-wrap:anywhere}
 

@@ -263,7 +263,8 @@ export function useKennlinie({ versuch, stand }) {
     start, status, kasten, letzteAktion, rueckgaengig, buchse, geheZu, weiter, setzeNiveau, setzeDigital,
     entferneKabel, hilfen, oeffneHilfe, pruefeAufbau, stelleRegler, stelleLaenge, trageEin, loescheWert,
     Nachweis: KennlinienNachweis,
-    speichern: () => basis.speichern(labor),
+    speichern: () => basis.speichern(labor), // Zwischenstand
+    speichereNachweis: () => basis.speichereNachweis(labor, V.titel),
     kopieren: () => basis.kopieren(alsText()),
     leeren() {
       basis.leeren();

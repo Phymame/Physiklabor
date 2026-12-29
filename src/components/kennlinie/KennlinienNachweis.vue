@@ -2,53 +2,54 @@
 import { inject } from 'vue';
 import { genau, komma } from '../../lib/anzeige.js';
 import { BAUTEIL } from '../../lib/kennlinie/konstanten.js';
-import NachweisKopf from '../NachweisKopf.vue';
+import MappenBlatt from '../MappenBlatt.vue';
 import DrahtDiagramm from '../draht/DrahtDiagramm.vue';
 import KennlinienDiagramm from './KennlinienDiagramm.vue';
 import Messplan from './Messplan.vue';
 
 const L = inject('labor');
-const { S, TEXTE, V, teil } = L;
+const { S, TEXTE, teil, t } = L;
 const mitLaenge = teil === 'D';
 const Diagramm = mitLaenge ? DrahtDiagramm : KennlinienDiagramm;
-const antwort = frage => frage.a.find(([wert]) => wert === S.deuten[frage.id])?.[1][0] || '–';
+const strom = I => komma(I, I % 1 ? 1 : 0);
+const antwort = frage => { const a = frage.a.find(([wert]) => wert === S.deuten[frage.id]); return a ? t(a[1]) : '–'; };
+const falsch = frage => !!S.deuten[frage.id] && S.deuten[frage.id] !== frage.r;
 </script>
 
 <template>
-  <NachweisKopf :titel="V.titel" :stand="S" mit-code :pruefliste="L.pruefliste()" />
+  <MappenBlatt mit-code>
+    <template #vermutung>
+      <h4>{{ t(['Meine Vermutung', 'Das habe ich geglaubt']) }}</h4>
+      <p>{{ S.vermutung[teil] ? t(TEXTE.vermutung[S.vermutung[teil]]) : '–' }}</p>
+      <p v-if="S.warum" class="text">{{ S.warum }}</p>
+    </template>
 
-  <div class="paar">
-    <div>
-      <h3>Aufbau</h3>
-      <img v-if="L.aufbaubild.url" :src="L.aufbaubild.url" alt="Bild des Aufbaus">
-      <Messplan v-bind="L.tischplan()" />
+    <h4>Aufbau</h4>
+    <div class="paar">
+      <div v-if="L.aufbaubild.url"><img :src="L.aufbaubild.url" alt="Bild des Aufbaus"></div>
+      <div><Messplan v-bind="L.tischplan()" /></div>
     </div>
-    <div>
-      <h3>Diagramm</h3>
-      <Diagramm fest />
-    </div>
-  </div>
 
-  <table>
-    <thead><tr><th v-if="mitLaenge">Messdraht: ℓ in cm</th><th>{{ mitLaenge ? '' : `${BAUTEIL[teil]}: ` }}U in V</th><th>I in mA</th><th>Ablesung</th></tr></thead>
-    <tbody>
-      <tr v-for="(w, i) in L.werte()" :key="i"><td v-if="mitLaenge">{{ w.l }}</td><td>{{ genau(w.U) }}</td><td>{{ komma(w.I, w.I % 1 ? 1 : 0) }}</td><td>{{ w.ok ? 'passt' : 'falsch' }}</td></tr>
-    </tbody>
-  </table>
+    <h4>Messwerte</h4>
+    <p>{{ BAUTEIL[teil] }}</p>
+    <table>
+      <thead><tr><th v-if="mitLaenge">ℓ in cm</th><th>U in V</th><th>I in mA</th><th v-if="mitLaenge">R in Ω</th><th>Ablesung</th></tr></thead>
+      <tbody>
+        <tr v-for="(w, i) in L.werte()" :key="i"><td v-if="mitLaenge">{{ w.l }}</td><td>{{ genau(w.U) }}</td><td>{{ strom(w.I) }}</td><td v-if="mitLaenge">{{ w.ok && L.gerechnet() ? komma(1000 * w.U / w.I) : '–' }}</td><td>{{ w.ok ? 'passt' : 'falsch' }}</td></tr>
+      </tbody>
+    </table>
 
-  <h3>Berechnete Widerstände</h3>
-  <p v-for="r in L.rechnungen()" :key="r.id">
-    {{ r.name }} ({{ mitLaenge ? `${r.wert.l} cm, ` : '' }}{{ genau(r.wert.U) }} V, {{ komma(r.wert.I, 0) }} mA): {{ S.rechnung[r.id]?.text || '–' }} Ω,
-    {{ L.rechnungStatus(r) === 'ok' ? 'passt zu den Messwerten' : 'offen oder falsch' }}
-  </p>
+    <template v-if="L.rechnungen().length">
+      <h4>{{ t(['Berechnung', 'Rechnung']) }}: R = U : I</h4>
+      <p v-for="r in L.rechnungen()" :key="r.id">
+        {{ r.name }}{{ mitLaenge ? ` (${r.wert.l} cm)` : '' }}: {{ genau(r.wert.U) }} V : {{ komma(r.wert.I / 1000, 4) }} A = <b>{{ S.rechnung[r.id]?.text || '–' }} Ω</b>{{ L.rechnungStatus(r) === 'ok' ? '' : ' (offen oder falsch)' }}
+      </p>
+    </template>
 
-  <h3>Vermutung</h3>
-  <p>{{ TEXTE.vermutung[S.vermutung[teil]]?.[0] || '–' }}</p>
-  <p class="text">{{ S.warum }}</p>
+    <h4>Diagramm</h4>
+    <div class="bildbreit"><Diagramm fest /></div>
 
-  <h3>Deutung</h3>
-  <p v-for="f in L.fragen" :key="f.id">{{ f.f[0] }} <b>{{ antwort(f) }}</b></p>
-
-  <h3>Eigener Text (von der Lehrkraft zu lesen)</h3>
-  <p class="text">{{ S.text || '–' }}</p>
+    <h4>{{ t(['Deutung', 'Das bedeutet es']) }}</h4>
+    <p v-for="f in L.fragen" :key="f.id">{{ t(f.f) }} <b>{{ antwort(f) }}</b>{{ falsch(f) ? ' (noch nicht richtig)' : '' }}</p>
+  </MappenBlatt>
 </template>

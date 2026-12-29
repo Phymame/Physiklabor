@@ -3,11 +3,11 @@ import { inject } from 'vue';
 import { Stromkreis, TEXTE_STROMKREIS as TEXTE } from '../../core/index.js';
 import { MIT_TABELLE, STELLUNGEN, stellungsname } from '../../lib/stromkreis/konstanten.js';
 import { antwortenZu, aufgabenVon, gruppenVon } from '../../lib/stromkreis/stand.js';
-import NachweisKopf from '../NachweisKopf.vue';
+import MappenBlatt from '../MappenBlatt.vue';
 import Stromkreisplan from './Stromkreisplan.vue';
 
 const L = inject('labor');
-const { S, V } = L;
+const { S, V, t } = L;
 const aufgaben = aufgabenVon(V.schritte);
 const gebaut = () => aufgaben.filter(a => S.bau[a].kabel.length);
 const tabellen = () => aufgaben.filter(a => MIT_TABELLE.includes(a) && S.tab[a].some(Boolean));
@@ -26,14 +26,13 @@ const proben = () => L.probenliste().map(stoff => {
 const antworten = () => gruppenVon(V.schritte).filter(g => g !== 'zeichen').flatMap(g => TEXTE.fragen[g]).map(frage => {
   const gewaehlt = S.antwort[frage.id];
   const antwort = antwortenZu(frage).find(([wert]) => wert === gewaehlt);
-  return { id: frage.id, frage: frage.f[0], antwort: antwort?.[1][0] || '–', falsch: !!gewaehlt && gewaehlt !== frage.r };
+  return { id: frage.id, frage: t(frage.f), antwort: antwort ? t(antwort[1]) : '–', falsch: !!gewaehlt && gewaehlt !== frage.r };
 });
 </script>
 
 <template>
-  <NachweisKopf :titel="V.titel" :stand="S" :mit-code="V.mitCode" :pruefliste="L.pruefliste()" />
-
-  <h3>Gebaute Schaltungen</h3>
+  <MappenBlatt :mit-code="V.mitCode">
+  <h4>Aufbau</h4>
   <p v-if="!gebaut().length">Keine</p>
   <div class="paar">
     <div v-for="a in gebaut()" :key="a">
@@ -43,7 +42,7 @@ const antworten = () => gruppenVon(V.schritte).filter(g => g !== 'zeichen').flat
   </div>
 
   <template v-if="V.mitCode">
-    <h3>Leiter und Isolatoren</h3>
+    <h4>Beobachtungen</h4>
     <table>
       <thead><tr><th>Probe</th><th>Vermutung</th><th>Lampe</th><th>Beobachtung</th></tr></thead>
       <tbody>
@@ -52,6 +51,7 @@ const antworten = () => gruppenVon(V.schritte).filter(g => g !== 'zeichen').flat
     </table>
   </template>
 
+  <h4 v-if="tabellen().length">Beobachtungen</h4>
   <div v-if="tabellen().length" class="paar">
     <table v-for="a in tabellen()" :key="a">
       <thead><tr><th>{{ TEXTE.aufgabe[a][0] }}: S1</th><th>S2</th><th>Lampe</th></tr></thead>
@@ -61,9 +61,8 @@ const antworten = () => gruppenVon(V.schritte).filter(g => g !== 'zeichen').flat
     </table>
   </div>
 
-  <h3>Antworten</h3>
-  <p v-for="a in antworten()" :key="a.id">{{ a.frage }} <b>{{ a.antwort }}</b>{{ a.falsch ? ' (falsch)' : '' }}</p>
+  <h4>{{ t(['Meine Antworten', 'Meine Antworten']) }}</h4>
+  <p v-for="a in antworten()" :key="a.id">{{ a.frage }} <b>{{ a.antwort }}</b>{{ a.falsch ? ' (noch nicht richtig)' : '' }}</p>
 
-  <h3>Eigener Text (von der Lehrkraft zu lesen)</h3>
-  <p class="text">{{ S.text || '–' }}</p>
+  </MappenBlatt>
 </template>

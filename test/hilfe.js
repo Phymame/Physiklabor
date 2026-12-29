@@ -40,4 +40,13 @@ async function mitEinstellungen(s, tun) {
   if (await s.locator('#niveau').count()) await s.click('#einstellungen');
 }
 
-module.exports = { ok, mitApp, mitEinstellungen };
+// Speichert den Nachweis der Simulation und liefert Name und Text des PDF. Der Text braucht pdftotext (poppler), sonst ist er null.
+async function speicherePdf(s, klick, ziel) {
+  const [d] = await Promise.all([s.waitForEvent('download', { timeout: 20000 }), klick('#speichern')]), datei = await d.path(), roh = require('fs').readFileSync(datei);
+  if (ziel) require('fs').copyFileSync(datei, ziel);
+  const lauf = require('child_process').spawnSync('pdftotext', ['-layout', datei, '-'], { encoding: 'utf8' });
+  return { name: d.suggestedFilename(), echt: roh.subarray(0, 5).toString() === '%PDF-', text: lauf.status === 0 ? lauf.stdout.replace(/\s+/g, ' ') : null };
+}
+// Zum Ansehen: PDF_ORDNER=… legt die erzeugten PDFs dort ab
+const bilderPdf = name => process.env.PDF_ORDNER && require("path").join(process.env.PDF_ORDNER, name + ".pdf");
+module.exports = { speicherePdf, bilderPdf, ok, mitApp, mitEinstellungen };

@@ -1,6 +1,6 @@
 // Die fünf Versuche der Klasse 7 im Browser: Niveau 1 (3D, Maus), 2 (Handy, Touch, einfache Sprache, Zwischenstand), 3 (Schaltplan, Tastatur)
 // Aufruf: node test/stromkreis-ablauf.js [einfach|leiter|lampen|undoder|wechselschaltung|alle] [Niveau 1-3 oder 0 für alle] [Ordner für Bilder]
-const fs = require('fs'), path = require('path'), { ok, mitApp, mitEinstellungen } = require('./hilfe.js');
+const fs = require('fs'), path = require('path'), { speicherePdf, bilderPdf, ok, mitApp, mitEinstellungen } = require('./hilfe.js');
 const [, , WAS = 'alle', NIV = '0', bilder] = process.argv, C = require('../src/core/stromkreis-physik.js');
 const LOESUNG = { sicher: ['g1-nein', 'g2-ja', 'g3-nein'], zeichen: ['z1-batterie', 'z2-lampe', 'z3-schalter'], energie: ['d1-gleich', 'd2-energie'], leiter: ['l1-metall', 'l2-iso'], reihe: ['p1-dunkler', 'p2-aus'], parallel: ['p1b-gleich', 'p3-an'], knoten: ['d3-teilt', 'p4-parallel'], alltag: ['c1-oder', 'c2-und'], wechsel: ['w1-sperre'] };
 const SCHRITTE = { einfach: 4, leiter: 5, lampen: 4, undoder: 4, wechselschaltung: 3 }; // mit Nachweis
@@ -21,6 +21,7 @@ async function lauf(br, basis, was, niveau) {
   const abschluss = async () => {
     await s.fill('#text', 'Die Lampe leuchtet nur im geschlossenen Kreis. <b>x</b>'); await klick('#weiter');
     ok(await s.locator('.nachweis .krit .ja').count() === SCHRITTE[was] - 1, N + 'Nachweis vollständig'); ok(await s.locator('.nachweis .text b').count() === 0, N + 'Text bleibt Text'); await bild('nachweis');
+    await s.fill('#kuerzel', 'AB'); const pdf = await speicherePdf(s, klick, bilderPdf(`${was}-${niveau}`)); ok(pdf.echt && /^Physik_.+_AB\.pdf$/.test(pdf.name) && (!pdf.text || ['Forscherfrage', 'Aufbau', 'Merke:', 'Für die Lehrkraft', '<b>x</b>'].every(w => pdf.text.includes(w))), N + 'PDF für die Mappe: ' + pdf.name);
     const vorher = JSON.stringify(await S()); await s.reload(); await s.waitForSelector('#nachweis'); ok(JSON.stringify((await S()).bau) === JSON.stringify(JSON.parse(vorher).bau), N + 'Stand nach Neuladen erhalten');
     await s.setViewportSize({ width: touch ? 360 : 720, height: 800 }); for (let i = 1; i <= SCHRITTE[was]; i++) { await klick('#s' + i); if (await s.evaluate(() => document.documentElement.scrollWidth > innerWidth)) ok(false, `${N}Schritt ${i} zu breit`); }
     await klick('#neufrage'); await klick('#neuja'); ok((await S()).schritt === 1 && Object.values((await S()).bau).every(b => !b.kabel.length), N + 'Gerät geleert'); ok(!fehler.length, N + 'keine Browserfehler ' + fehler.join(' | ')); await k.close();

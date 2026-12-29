@@ -90,7 +90,7 @@ window.TEXTE7 = {
     alltag: ['Übertrage deine Ergebnisse auf Situationen aus dem Alltag.', 'Welche Schaltung passt im Alltag?'],
     wechsel: ['Ein Wechselschalter verbindet immer einen von zwei Wegen, A oder B. Baue die Schaltung, teste alle vier Stellungen und fülle die Tabelle aus.', 'Der Wechselschalter hat zwei Wege: A und B. Einer ist immer verbunden. Baue die Schaltung. Teste alle 4 Stellungen. Fülle die Tabelle aus.'],
     erklaeren: ['Erkläre, was Wechselschalter besser können als einfache Schalter.', 'Was kann der Wechselschalter? Wähle die richtige Antwort.'],
-    nachweis: ['Kontrolliere deinen Versuchsnachweis, speichere ihn und gib ihn bei deiner Lehrkraft ab.', 'Hier siehst du alles, was du gemacht hast. Speichere die Datei. Gib sie bei deiner Lehrkraft ab.'],
+    nachweis: ['Das ist die Zusammenfassung deines Versuchs. Kontrolliere sie, speichere sie als PDF in deiner digitalen Mappe und schicke sie an deine Lehrkraft.', 'Hier siehst du alles, was du gemacht hast. Speichere es als PDF. Lege das PDF in deine digitale Mappe. Schicke es an deine Lehrkraft.'],
   },
   // Überschrift und Text, wenn nach dem Bauen eine Tabelle oder eine Fragengruppe folgt
   abschnitt: {

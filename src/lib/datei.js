@@ -1,4 +1,4 @@
-// Versuchsnachweis als eigenständige HTML-Datei: lesbar für die Lehrkraft und wieder ladbar als Zwischenstand.
+// Zwischenstand als eigenständige HTML-Datei: lesbar und später wieder ladbar. Den Nachweis der Simulation macht src/lib/nachweis/pdf.js.
 const escape = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 function cssOhneSchriften() {
@@ -17,7 +17,11 @@ export async function speichereHtml({ titel, dateiname, inhalt, daten, downloads
     + `<meta name="viewport" content="width=device-width"><title>${escape(titel)}</title><style>${cssOhneSchriften()}</style>`
     + `<body style="padding:16px"><div class="nachweis">${inhalt}</div>`
     + `<script type="application/json" id="daten">${json}<\/script></body></html>`;
-  const blob = new Blob([html], { type: 'text/html' });
+  return gibAus(new Blob([html], { type: 'text/html' }), dateiname, downloads);
+}
+
+/** Übergibt eine Datei zum Speichern, im Artefakt über dessen eigene Funktion */
+export function gibAus(blob, dateiname, downloads) {
   if (downloads) return downloads.save({ filename: dateiname, data: blob });
   if (window.claude?.use) throw new Error('Speichern ist hier nicht erlaubt');
   const link = document.createElement('a');

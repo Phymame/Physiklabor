@@ -290,7 +290,8 @@ export function useStromkreis({ versuch, stand }) {
     antworte, pruefeFragen, trageEin, pruefeTabelle,
     legeEin, vermute, beobachte, oeffneKiste,
     Nachweis: StromkreisNachweis,
-    speichern: () => basis.speichern(labor),
+    speichern: () => basis.speichern(labor), // Zwischenstand
+    speichereNachweis: () => basis.speichereNachweis(labor, V.titel),
     kopieren: () => basis.kopieren(alsText()),
     leeren() {
       basis.leeren();

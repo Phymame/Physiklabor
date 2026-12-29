@@ -11,11 +11,12 @@
     "test:e2e": "node test/menue.js && node test/niveauwahl.js && node test/bedienung.js && node test/unterlagen.js && node test/protokoll.js && node test/arbeitsblatt.js && node test/sammeldruck.js && node test/messprotokoll.js && node test/draht.js && node test/drahtprotokoll.js && node test/ablauf.js R && node test/ablauf.js L && node test/niveaus.js R && node test/niveaus.js L && node test/stromkreis-ablauf.js"
   },
   "dependencies": {
+    "jspdf": "^4.2.1",
     "vue": "^3.5.13"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.2.1",
-    "vite": "^6.0.5",
-    "playwright": "^1.49.1"
+    "playwright": "^1.49.1",
+    "vite": "^6.0.5"
   }
 }

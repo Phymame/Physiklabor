@@ -20,11 +20,11 @@ const L = inject('labor');
   </div>
   <div class="gruppe">
     <h3>Dieser Versuch</h3>
-    <button v-if="L.art() !== 'nachweis'" id="zwischenstand" type="button" class="eintrag" @click="L.speichern()"><Icon name="speichern" />Stand speichern</button>
+    <button v-if="L.art() !== 'nachweis' || L.speichereNachweis" id="zwischenstand" type="button" class="eintrag" @click="L.speichern()"><Icon name="speichern" />Stand speichern</button>
     <label class="eintrag datei"><Icon name="laden" />Stand laden<input id="laden" type="file" accept=".html,text/html" @change="L.laden($event.target.files[0])"></label>
     <button id="neubeginn" type="button" class="eintrag" @click="L.ui.loeschfrage = 'karte'"><Icon name="neu" />Neu beginnen</button>
     <Loeschfrage ort="karte" />
-    <Rueckmeldung v-if="L.art() !== 'nachweis'" zu="nachweis" />
+    <Rueckmeldung v-if="L.art() !== 'nachweis' || L.speichereNachweis" zu="nachweis" />
     <Rueckmeldung zu="laden" />
   </div>
   <p class="klein">Alles bleibt in diesem Browser gespeichert. Es werden keine Daten an eine Schule oder Lehrkraft übertragen.</p>

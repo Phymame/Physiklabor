@@ -1,8 +1,10 @@
 import { createApp, markRaw, onUnmounted, reactive, watch } from 'vue';
 import { baueSzene } from '../core/index.js';
-import { liesHtml, speichereHtml } from '../lib/datei.js';
+import { gibAus, liesHtml, speichereHtml } from '../lib/datei.js';
 
 const NICHT_GESPEICHERT = 'Speichern hat hier nicht geklappt. Im Schritt „Nachweis“ kannst du alles als Text kopieren.';
+const PDF_FERTIG = ['Dein PDF ist fertig. Lege es in deine digitale Mappe und schicke es an deine Lehrkraft.', 'Dein PDF ist fertig. Lege es in deine digitale Mappe. Schicke es dann an deine Lehrkraft.'];
+const PDF_FEHLER = ['Das PDF konnte nicht gespeichert werden. Versuche es noch einmal oder nutze „Als Text kopieren“.', 'Das PDF hat nicht geklappt. Versuche es noch einmal. Oder tippe auf „Als Text kopieren“.'];
 const NICHT_KOPIERT = 'Kopieren wurde blockiert. Markiere den Text von Hand.';
 
 /**
@@ -49,14 +51,12 @@ export function useVersuchsstand({ versuch, stand, neu, lies, meldung, Nachweis 
   const sage = (bereich, art, text) => { ui.meldung = { [bereich]: [art, text] }; };
 
   // Der Nachweis wird auch dann gebraucht, wenn er gerade nicht zu sehen ist.
-  function nachweisHtml(labor) {
+  async function mitNachweis(labor, tun) {
     const huelle = document.createElement('div');
     const app = createApp(Nachweis);
     app.provide('labor', labor);
     app.mount(huelle);
-    const html = huelle.innerHTML;
-    app.unmount();
-    return html;
+    try { return await tun(huelle); } finally { app.unmount(); }
   }
 
   async function speichern(labor) {
@@ -65,11 +65,28 @@ export function useVersuchsstand({ versuch, stand, neu, lies, meldung, Nachweis 
       await speichereHtml({
         titel: `Versuchsnachweis ${name}`,
         dateiname: `${versuch}-${name.replace(/[^\wäöüÄÖÜß-]+/g, '_')}.html`,
-        inhalt: nachweisHtml(labor), daten: S, downloads,
+        inhalt: await mitNachweis(labor, huelle => huelle.innerHTML), daten: S, downloads,
       });
       sage('nachweis', 'gut', t(meldung.gespeichert));
     } catch {
       sage('nachweis', 'fehler', NICHT_GESPEICHERT);
+    }
+  }
+
+  // Zusammenfassung für die Mappe der Schülerin oder des Schülers. Das PDF entsteht hier im Browser.
+  async function speichereNachweis(labor, titel) {
+    if (ui.pdfLaeuft) return;
+    ui.pdfLaeuft = true;
+    sage('nachweis', 'tipp', 'Das PDF wird erstellt …');
+    try {
+      const { dateiname, erstellePdf } = await import('../lib/nachweis/pdf.js');
+      const blob = await mitNachweis(labor, huelle => erstellePdf(huelle, { titel, kuerzel: S.kuerzel }));
+      await gibAus(blob, dateiname(titel, S.kuerzel), downloads);
+      sage('nachweis', 'gut', t(PDF_FERTIG));
+    } catch {
+      sage('nachweis', 'fehler', t(PDF_FEHLER));
+    } finally {
+      ui.pdfLaeuft = false;
     }
   }
 
@@ -114,5 +131,5 @@ export function useVersuchsstand({ versuch, stand, neu, lies, meldung, Nachweis 
     ui.szene = null;
   });
 
-  return { S, ui, t, sage, speichern, kopieren, laden, leeren, ergaenzeSatz, schalteKarte, starteSzene };
+  return { S, ui, t, sage, speichern, speichereNachweis, kopieren, laden, leeren, ergaenzeSatz, schalteKarte, starteSzene };
 }

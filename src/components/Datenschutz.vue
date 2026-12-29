@@ -48,7 +48,7 @@ import Icon from './Icon.vue';
     </section>
     <section>
       <h2>Gespeicherter Nachweis</h2>
-      <p>Wenn du deinen Nachweis speicherst, entsteht eine Datei auf deinem Gerät. Du entscheidest, wem du sie gibst. Lädst du sie wieder, liest nur dein Browser sie. Nutze ein Kürzel statt deines vollen Namens.</p>
+      <p>Wenn du deinen Nachweis speicherst, erstellt dein Browser eine PDF-Datei auf deinem Gerät. Sie wird nirgendwohin geschickt. Du entscheidest, wem du sie gibst. Dasselbe gilt für „Stand speichern“ in den Einstellungen und für den Nachweis im echten Versuch. Diese Dateien kannst du später wieder laden, das liest nur dein Browser. Nutze ein Kürzel statt deines vollen Namens.</p>
     </section>
     <section>
       <h2>Deine Rechte</h2>

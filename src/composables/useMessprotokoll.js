@@ -84,6 +84,7 @@ export function useMessprotokoll({ versuch, stand, vorgabe }) {
     trageEin, setzeWert, loescheWert, setzeUmax, eigenerWiderstand,
     Nachweis: MessNachweis,
     speichern: () => basis.speichern(labor),
+    speichereNachweis: null, // hier ist der Nachweis die HTML-Datei
     kopieren: () => basis.kopieren(alsText()),
   };
   return labor;

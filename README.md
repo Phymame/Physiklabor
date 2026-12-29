@@ -23,6 +23,8 @@ npm run build    # fertige App im Ordner dist/, gehört auf einen Webserver
 
 Jeder Versuch hat zwei Modi: **Simulation** und **Echter Versuch**. Der echte Versuch zeigt Material, Sicherheit, Aufbau, Arbeitsblatt und eine Seite für die Lehrkraft, alles druckbar. Er hat eine eigene Adresse mit dem Zusatz `/real`, zum Beispiel `#einfach/real`. In Klasse 7 trägt die Gruppe ihre Beobachtungen im Protokoll ein und speichert einen Nachweis. In Klasse 9 trägt sie ihre Messwerte ein, berechnet den Widerstand, zeichnet das Diagramm und deutet das Ergebnis. Das Arbeitsblatt lässt sich in der App ausfüllen oder leer drucken und zeigt dieselben Einträge wie das Protokoll. Die Seite für die Lehrkraft druckt alle Zettel auf einmal, mit frei wählbarer Anzahl je Niveau. Simulation und echter Versuch haben getrennte Speicherstände und Dateien.
 
+„Nachweis als PDF speichern“ macht aus der Simulation eine Zusammenfassung für die digitale Mappe, die an die Lehrkraft weitergegeben werden kann. Das PDF entsteht im Browser (`src/lib/nachweis/pdf.js`) aus der Seite `src/components/MappenBlatt.vue`; die Merksätze stehen in `src/lib/nachweis/mappe.js`. „Stand speichern“ in den Einstellungen und der Nachweis im echten Versuch sind HTML-Dateien, die sich wieder laden lassen.
+
 Maßstab für neue Versuche: eine Forscherfrage, ein Aufbau, eine Messreihe oder Beobachtung, ein kurzer Nachweis. Ziel ist eine Einzelstunde.
 
 ## Veröffentlichung

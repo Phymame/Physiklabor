@@ -26,7 +26,7 @@ window.TEXTE = {
   s3: ['Stelle verschiedene Spannungen ein. Lies beide Messgeräte ab und trage die Werte ein.', 'Drehe am Regler. Lies die zwei Messgeräte ab. Schreibe die Zahlen auf.'],
   s4: ['Zeichne die U-I-Kennlinie und berechne den elektrischen Widerstand bei kleiner und bei großer Spannung.', 'Zeichne deine Messwerte in das Diagramm. Rechne dann den Widerstand aus: einmal bei kleiner und einmal bei großer Spannung.'],
   s5: ['Deute deine Kennlinie und vergleiche sie mit deiner Vermutung.', 'Was zeigt dein Diagramm? War deine Vermutung richtig?'],
-  s6: ['Kontrolliere deinen Versuchsnachweis, speichere ihn und gib ihn bei deiner Lehrkraft ab.', 'Hier siehst du alles, was du gemacht hast. Speichere die Seite. Gib sie bei deiner Lehrkraft ab.'],
+  s6: ['Das ist die Zusammenfassung deines Versuchs. Kontrolliere sie, speichere sie als PDF in deiner digitalen Mappe und schicke sie an deine Lehrkraft.', 'Hier siehst du alles, was du gemacht hast. Speichere es als PDF. Lege das PDF in deine digitale Mappe. Schicke es an deine Lehrkraft.'],
   ziel: {
     3: ['Miss mindestens 6 verschiedene Spannungen. Beginne bei höchstens 2,5 V und gehe bis mindestens 10 V. Lass keine Lücke über 3 V.', 'Miss 6 Mal oder öfter. Beginne bei 0 V. Gehe in kleinen Schritten bis 12 V.'],
   },

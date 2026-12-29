@@ -1,5 +1,5 @@
 // Drahtversuch in allen drei Niveaus, von der Vermutung bis zum Nachweis: node test/draht.js [Bildordner]
-const fs = require('fs'), path = require('path'), { ok, mitApp, mitEinstellungen } = require('./hilfe.js');
+const fs = require('fs'), path = require('path'), { speicherePdf, bilderPdf, ok, mitApp, mitEinstellungen } = require('./hilfe.js');
 const bilder = process.argv[2], K = x => String(x).replace('.', ',');
 const KABEL = [['netz+', 'schalter1'], ['schalter2', 'ampere+'], ['ampere-', 'halter1'], ['halter2', 'netz-'], ['volt+', 'halter1'], ['volt-', 'halter2']];
 const OHNE_SCHALTER = [['netz+', 'ampere+'], ...KABEL.slice(2)];
@@ -67,7 +67,7 @@ async function lauf(br, url, niveau) {
   // ---------- Deuten und Nachweis ----------
   await klick('#d1-kurve'); await klick('#d2-drei'); await klick('#d3-weg'); await klick('#pruefeDeuten'); ok(await s.locator('#panel .meldung.fehler').count() === 2, N + 'zwei falsche Deutungen erklärt'); await klick('#d1-gerade'); await klick('#d3-stoss'); await klick('#pruefeDeuten'); await s.fill('#text', 'Je länger der Draht, desto <b>größer</b> R.'); await bild('5'); await klick('#weiter');
   ok(await s.locator('.nachweis .krit .ja').count() === 6, N + 'Nachweis: alle sechs Punkte erfüllt'); ok(await s.locator('.nachweis .text b').count() === 0 && await s.locator('#nachweis img').count() === 1, N + 'Text nicht als HTML, 3D-Bild dabei'); await bild('6');
-  await s.fill('#kuerzel', 'AB'); const [dl] = await Promise.all([s.waitForEvent('download'), klick('#speichern')]); ok(/^drahtlaenge-AB/.test(dl.suggestedFilename()) && /Messdraht: ℓ in cm/.test(fs.readFileSync(await dl.path(), 'utf8')), N + 'gespeichert als ' + dl.suggestedFilename());
+  await s.fill('#kuerzel', 'AB'); const pdf = await speicherePdf(s, klick, bilderPdf(N.replace(/\W+/g, '') + '-draht')); ok(pdf.echt && /^Physik_Widerstand-und-Drahtlaenge_AB\.pdf$/.test(pdf.name), N + 'gespeichert als ' + pdf.name); ok(!pdf.text || ['ℓ in cm', 'Ω', 'Merke:', 'Seite 1 von'].every(w => pdf.text.includes(w)), N + 'PDF fasst den Versuch zusammen');
   if (touch) { await klick('#glossarKnopf'); await bild('woerter'); await klick('#karteZu'); }
   await s.reload(); await s.waitForSelector('#schritte'); ok((await S()).werte.D.length === 5, N + 'Stand nach Neuladen erhalten');
   for (const b of touch ? [360] : [720, 1200]) { await s.setViewportSize({ width: b, height: 780 }); for (let i = 1; i <= 6; i++) { await klick('#s' + i); const zuviel = await s.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (zuviel > 0) ok(false, `${N}Schritt ${i} bei ${b}px zu breit: ${zuviel}`); } }
