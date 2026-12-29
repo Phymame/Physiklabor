@@ -153,9 +153,19 @@ input[type=number]{width:90px;min-height:44px;padding:8px 12px;border:1px solid 
 .material label{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 0;cursor:pointer}.material small{display:block;font-size:var(--t-klein);line-height:20px;color:var(--leise)}
 .nurdruck{display:none}
 .blatt dl{margin:0;display:grid;gap:4px}.blatt dt{font-weight:500}.blatt dd{margin:0 0 8px}
-.kopfzeile{display:flex;flex-wrap:wrap;gap:8px 20px;max-width:none}.kopfzeile span{flex:1 1 150px;padding-bottom:4px;border-bottom:1px solid var(--rand)}
+.kopfzeile{display:flex;flex-wrap:wrap;gap:8px 20px;max-width:none}.kopfzeile>span{flex:1 1 150px;padding-bottom:4px;border-bottom:1px solid var(--rand)}
 .linien i{display:block;height:34px;border-bottom:1px solid var(--rand)}
 .ausfuellen caption{text-align:left;font-weight:500;padding-bottom:6px}
+.blattwahl{align-self:flex-start;display:flex;gap:2px;padding:2px;border-radius:var(--radius);box-shadow:inset 0 0 0 1px var(--linie)}.blattwahl button{border-color:transparent;background:none;font-weight:500;color:var(--leise)}.blattwahl button[aria-pressed=true]{background:var(--hell);color:var(--akzent)}
+.kopfzeile label{flex:1 1 180px}.kopfzeile label input{display:block;width:100%}textarea.kurz{min-height:76px}.weiter{align-self:flex-start}.teilschritte{display:flex;flex-direction:column;gap:10px}
+.rollbar{overflow-x:auto}.ausfuellen.weit{min-width:640px}.ausfuellen td:has(input,select){padding:3px}.ausfuellen td input{min-height:44px;padding:4px 6px;border-color:transparent}.ausfuellen td.auffaellig{box-shadow:inset 0 0 0 2px var(--akzent)}.messwerte.weit{min-width:760px}
+.nurdruck-tabelle,.stapel,.protokolldruck{display:none}
+.saetze{list-style:none;max-width:none!important;padding:0!important}.saetze li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px}.saetze li>label:first-child{display:flex;align-items:center;gap:10px;width:110px;font-weight:500}
+.zaehler{display:flex;align-items:center;gap:4px}.zaehler input{width:68px;text-align:center}.zaehler .icon{border-color:var(--linie);font-size:20px}
+.ankreuzen{list-style:none;padding:0!important}.ankreuzen li{display:flex;gap:10px;align-items:flex-start}.ankreuzen i{flex:none;width:16px;height:16px;font:700 20px/13px sans-serif;text-align:center;margin-top:4px;border:1.5px solid var(--ink);border-radius:3px}
+.papierfrage{display:flex;flex-direction:column;gap:6px;break-inside:avoid}.papierfrage:has(.zeichen){flex-flow:row wrap;align-items:center;gap:2px 20px}.papierfrage:has(.zeichen) p{flex:1 0 100%}.papierfrage .zeichen{width:92px}.ankreuzen.kurz{display:flex;flex-wrap:wrap;gap:6px 20px}
+.zettelniveau{max-width:none!important;display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-bottom:-34px;font-size:var(--t-klein)}
+svg.zeichenfeld{display:block;width:100%;height:auto;max-width:640px;background:var(--papier);touch-action:none;cursor:crosshair}.zeichnen{display:flex;flex-direction:column;gap:8px}
 .zeichenfeld{height:220px;border:1px solid var(--rand);border-radius:var(--radius)}
 .ausfuellen th,.ausfuellen td{border:1px solid var(--rand);height:38px}.messwerte{table-layout:fixed}.messwerte th{width:66px;padding:5px}
 .gitter{display:block;width:100%;height:auto;background:var(--papier);border-radius:8px}
@@ -226,7 +236,10 @@ input[type=number]{width:90px;min-height:44px;padding:8px 12px;border:1px solid 
   .versuch.echt{display:block;height:auto;min-height:0}.echt main{display:block!important}
   .echt .lesen{width:auto;padding:0;border:0;overflow:visible}
   .echt .blatt{max-width:none;border:0;border-radius:0;padding:0;gap:14px}
-  .nurdruck{display:block}.blatt .muster svg{max-height:62mm}
+  .versuch.echt:has(.stapel) main{display:none!important}.stapel{display:block}.blatt:has(>.protokolldruck)>:not(.protokolldruck){display:none!important}.protokolldruck{display:flex;flex-direction:column;gap:14px}.protokolldruck{gap:10px!important}.zettel{gap:10px!important}.zettel section,.protokolldruck section{gap:7px}.zettel .linien i{height:29px}.zettel .zeichenfeld{height:130px}.zettel .material label{padding:2px 0}.zettel .muster svg{max-height:50mm}.diagrammblock{break-inside:avoid}.protokolldruck svg:not(.zeichen){max-height:110mm}.zettel+.zettel{break-before:page}
+  .nurdruck{display:block}.nurdruck-tabelle{display:table}.nurdruck.text{white-space:pre-wrap;overflow-wrap:anywhere}
+  .blatt :is(select,textarea,input:not([type=checkbox])){display:none}.rollbar{overflow:visible}.ausfuellen td:has(input,select){padding:5px 8px}.messwerte td:has(input){padding:5px 3px}.ausfuellen td.auffaellig{box-shadow:none}.ausfuellen.weit{min-width:0}.kopfzeile label{display:flex;gap:6px;padding-bottom:4px;border-bottom:1px solid var(--rand)}.blatt #auswerten svg,svg.zeichenfeld{max-height:110mm}
+ .blatt .muster svg{max-height:62mm}
   .material label{min-height:0}.gitter{max-height:120mm}
   .sicherheit,.muster,.gitter,.zeichenfeld,.ausfuellen,tr,li,dd{break-inside:avoid}
   h2,h3,dt{break-after:avoid}

@@ -25,8 +25,8 @@ export function useMessprotokoll({ versuch, stand, vorgabe }) {
   const { S, ui, t, sage } = basis;
   const pruefstand = erstelleMesspruefstand(S, teil, fragen);
 
-  // Liefert true, wenn der Messwert in der Tabelle steht
-  function trageEin(textU, textI) {
+  // Trägt einen Messwert ein oder ersetzt den an der Stelle i. Liefert true, wenn er in der Tabelle steht.
+  function setzeWert(i, textU, textI) {
     const wert = { U: zahlAus(textU), I: zahlAus(textI) };
     const grund = pruefstand.unmoeglich(wert);
     if (grund) {
@@ -35,12 +35,13 @@ export function useMessprotokoll({ versuch, stand, vorgabe }) {
       return false;
     }
     wert.ok = auswertbar(wert); // ok wie in der Simulation: kommt ins Diagramm
-    S.werte[teil].push(wert);
+    S.werte[teil].splice(i, 1, wert); // hinter dem Ende: anhängen
     S.punkte[teil] = 0;
     if (wert.ok) sage('messen', 'gut', t(TEXTE.meldung.eingetragen));
     else sage('messen', 'tipp', t(MELDUNG.wenig));
     return true;
   }
+  const trageEin = (textU, textI) => setzeWert(S.werte[teil].length, textU, textI);
   function loescheWert(i) {
     S.werte[teil].splice(i, 1);
     S.punkte[teil] = 0;
@@ -74,7 +75,7 @@ export function useMessprotokoll({ versuch, stand, vorgabe }) {
     versuch, V, teil, fragen, offen: V.offen,
     art: () => 'auswerten', // das Diagramm ist immer bedienbar
     buchse() {}, // der Schaltplan wird hier nur angesehen
-    trageEin, loescheWert, setzeUmax, eigenerWiderstand,
+    trageEin, setzeWert, loescheWert, setzeUmax, eigenerWiderstand,
     Nachweis: MessNachweis,
     speichern: () => basis.speichern(labor),
     kopieren: () => basis.kopieren(alsText()),

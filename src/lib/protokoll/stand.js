@@ -2,9 +2,12 @@ import { TEXTE_STROMKREIS as TEXTE } from '../../core/index.js';
 import { eineAus, ganzzahl, textBis } from '../eingaben.js';
 import { antwortenZu } from '../stromkreis/stand.js';
 import { PROTOKOLL } from './aufgaben.js';
+import { zeichnungAus } from './zeichnung.js';
 
 // Eigene Kennung: Speicherplatz und Dateien von Simulation und echtem Versuch können sich nie vermischen.
 export const kennungEcht = versuch => `${versuch}-real`;
+// Kopf des Arbeitsblatts, das Kürzel gehört zum Nachweis
+export const kopfAus = d => ({ gruppe: textBis(d?.gruppe, 20), datum: textBis(d?.datum, 20) });
 const geprueft = d => ({ geprueft: d?.geprueft === true, versuche: ganzzahl(d?.versuche) });
 
 /** Leerer Stand und Prüfung geladener Stände. aufgaben: Schaltungen des Versuchs, vorgabe: zuletzt gewählte Einstellungen */
@@ -13,7 +16,7 @@ export function standFuer(versuch, aufgaben, vorgabe) {
   const kennung = kennungEcht(versuch);
 
   const neu = (niveau = vorgabe.niveau) => ({
-    versuch: kennung, code: 'Gruppe', niveau, einfach: vorgabe.einfach, kuerzel: '', vermutung: '', text: '',
+    versuch: kennung, code: 'Gruppe', niveau, einfach: vorgabe.einfach, kuerzel: '', vermutung: '', text: '', kopf: kopfAus(), zeichnung: [],
     gelesen: false, // Sicherheitshinweise
     gesehen: Object.fromEntries(aufgaben.map(a => [a, false])), // Lehrkraft hat den Aufbau gesehen
     beob: Object.fromEntries(tabellen.map(x => [x.id, Object.fromEntries(x.zeilen.map(z => [z.id, Object.fromEntries(x.felder.map(f => [f.id, '']))]))])),
@@ -28,6 +31,8 @@ export function standFuer(versuch, aufgaben, vorgabe) {
     n.kuerzel = textBis(d.kuerzel, 20);
     n.vermutung = textBis(d.vermutung, 5000);
     n.text = textBis(d.text, 9000);
+    n.kopf = kopfAus(d.kopf);
+    n.zeichnung = zeichnungAus(d.zeichnung);
     n.gelesen = d.gelesen === true;
     for (const a of aufgaben) n.gesehen[a] = d.gesehen?.[a] === true;
     for (const x of tabellen) {

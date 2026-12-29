@@ -2,7 +2,7 @@ import { TEXTE_KENNLINIE as TEXTE } from '../../core/index.js';
 import { eineAus, ganzzahl, liste, textBis, zahlZwischen } from '../eingaben.js';
 import { ACHSEN } from '../kennlinie/konstanten.js';
 import { fragenZu } from '../kennlinie/stand.js';
-import { kennungEcht } from './stand.js';
+import { kennungEcht, kopfAus } from './stand.js';
 
 // Annahmen zu den Geräten: Netzgerät bis 12 V, digitale Multimeter (20 V, 200 mA), Widerstand ab 100 Ω mit 2 W, Lampe 12 V / 0,1 A.
 // Das Diagramm reicht bis 13 V und 150 mA. Wer andere Geräte hat, senkt die Höchstspannung im Protokoll.
@@ -17,7 +17,7 @@ export function messstandFuer(versuch, vorgabe) {
   const kennung = kennungEcht(versuch);
 
   const neu = (niveau = vorgabe.niveau) => ({
-    versuch: kennung, code: 'Gruppe', niveau, einfach: vorgabe.einfach, kuerzel: '', text: '',
+    versuch: kennung, code: 'Gruppe', niveau, einfach: vorgabe.einfach, kuerzel: '', text: '', kopf: kopfAus(),
     vermutung: { [teil]: '' }, warum: '',
     gelesen: false, gesehen: false, // Sicherheitshinweise, Aufbau und Höchstspannung durch die Lehrkraft
     umax: GRENZEN.umaxMax, aufschrift: '', vergleich: '', // vergleich: gemessener Widerstand in Ohm, nur bei der Lampe
@@ -34,6 +34,7 @@ export function messstandFuer(versuch, vorgabe) {
     n.text = textBis(d.text, 9000);
     n.vermutung[teil] = eineAus(d.vermutung?.[teil], Object.keys(TEXTE.vermutung));
     n.warum = textBis(d.warum, 5000);
+    n.kopf = kopfAus(d.kopf);
     n.gelesen = d.gelesen === true;
     n.gesehen = d.gesehen === true;
     if (Number.isFinite(d.umax)) n.umax = zahlZwischen(d.umax, GRENZEN.umaxMin, GRENZEN.umaxMax);

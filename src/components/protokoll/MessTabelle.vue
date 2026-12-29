@@ -5,6 +5,7 @@ import { komma } from '../../lib/anzeige.js';
 import Icon from '../Icon.vue';
 import Meldung from '../Meldung.vue';
 import Rueckmeldung from '../Rueckmeldung.vue';
+import AuffaelligeWerte from './AuffaelligeWerte.vue';
 
 const L = inject('labor');
 const { S, t } = L;
@@ -44,10 +45,7 @@ async function mitEnter() {
         </tr>
       </tbody>
     </table>
-    <Meldung
-      v-if="auffaellig.length" id="auffaellig" art="tipp"
-      :text="`${t(['Passt nicht zu euren übrigen Werten', 'Schaut hier noch einmal'])}: ${L.auffaelligBei()}. ${t(['Messt dort noch einmal und löscht den alten Wert nur, wenn ihr euch verlesen habt. Bleibt es dabei, erwähnt es in eurem Ergebnis.', 'Messt dort noch einmal. Verlesen? Dann löscht den alten Wert. Ist es wieder so? Dann lasst ihn stehen. Schreibt es in euer Ergebnis.'])}`"
-    />
+    <AuffaelligeWerte />
     <ul class="krit">
       <li v-for="[ok, text] in reihe.ziele" :key="text" :class="ok ? 'ja' : 'nein'"><b>{{ ok ? 'Erfüllt' : 'Offen' }}</b> {{ text }}</li>
     </ul>

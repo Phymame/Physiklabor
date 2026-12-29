@@ -29,3 +29,8 @@ test('Stände von Simulation und echtem Versuch werden nie verwechselt', async (
   const n = standFuer('leiter', ['probe'], VORGABE).lies({ versuch: 'leiter-real', niveau: 9, gesehen: { probe: 'ja' }, beob: { stoffe: { holz: { lampe: '<b>' } } } });
   assert.deepEqual([n.niveau, n.gesehen.probe, n.beob.stoffe.holz.lampe], [3, false, '']);
 });
+test('Geladene Zeichnungen enthalten nur Zahlen innerhalb der Fläche', async () => {
+  const { zeichnungAus } = await import('../src/lib/protokoll/zeichnung.js');
+  assert.deepEqual(zeichnungAus([[0, 0, 9999, -5], [1, 2, 3], ['<b>', 1, 2, 3], 'x', null, [1.4, 2, 3, 4]]), [[0, 0, 560, 0], [1, 2, 3, 4]]);
+  assert.deepEqual(zeichnungAus('nein'), []);
+});
