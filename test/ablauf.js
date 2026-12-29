@@ -1,11 +1,15 @@
 // Kompletter Durchlauf im Browser: node test/ablauf.js [Bildordner]
-const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), { spawn } = require('child_process');
 const wurzel = path.join(__dirname, '..'), bilder = process.argv[2];
 const typ = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2' };
 const ok = (b, s) => { console.log((b ? 'ok   ' : 'FEHLER ') + s); if (!b) process.exitCode = 1; };
 (async () => {
-  const srv = http.createServer((q, r) => { const f = path.join(wurzel, q.url === '/' ? 'index.html' : q.url.split('?')[0]); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': typ[path.extname(f)] || 'text/plain' }); r.end(d); }); }).listen(0);
-  const url = 'http://localhost:' + srv.address().port + '/index.html#kennlinie', br = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const srv = spawn(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['run', 'dev', '--', '--host', '127.0.0.1', '--port', '4173'], { cwd: wurzel, stdio: 'ignore' });
+  for (let i = 0; i < 50; i++) {
+    try { if ((await fetch('http://127.0.0.1:4173')).ok) break; } catch {}
+    await new Promise(r => setTimeout(r, 100));
+  }
+  const url = 'http://127.0.0.1:4173/#kennlinie', br = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   const kontext = await br.newContext({ viewport: { width: 1200, height: 850 }, acceptDownloads: true }), s = await kontext.newPage(), fehler = []; s.setDefaultTimeout(5000);
   s.on('pageerror', e => fehler.push(e.message)); s.on('console', m => m.type() === 'error' && !/favicon/.test(m.text() + m.location().url) && fehler.push(m.text()));
   const bild = async n => bilder && (await s.waitForTimeout(150), await s.screenshot({ path: path.join(bilder, n + '.png'), fullPage: true }));
@@ -50,5 +54,5 @@ const ok = (b, s) => { console.log((b ? 'ok   ' : 'FEHLER ') + s); if (!b) proce
   await s.reload(); await s.waitForTimeout(300); ok((await S()).kuerzel === 'AB12', 'Stand nach Neuladen erhalten');
   for (const w of [360, 720]) { await s.setViewportSize({ width: w, height: 780 }); for (let i = 1; i <= 6; i++) { await s.click('#s' + i); const u = await s.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (u > 0) ok(false, `Schritt ${i} bei ${w}px zu breit: ${u}`); if (w === 360 && i === 3) await bild('handy3'); } }
   await s.emulateMedia({ colorScheme: 'dark' }); await s.click('#s2'); await bild('dunkel2');
-  ok(!fehler.length, 'keine Browserfehler ' + fehler.join(' | ')); await br.close(); srv.close();
+  ok(!fehler.length, 'keine Browserfehler ' + fehler.join(' | ')); await br.close(); srv.kill();
 })().catch(e => { console.error(e); process.exit(1); });

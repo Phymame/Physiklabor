@@ -1,5 +1,5 @@
 // Durchläufe Niveau 2 (einfache Sprache, Touch, Unterbrechung mit Datei) und Niveau 3 (alles selbst holen).
-const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), { spawn } = require('child_process');
 const wurzel = path.join(__dirname, '..'), bilder = process.argv[2];
 const typ = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2' };
 const ok = (b, s) => { console.log((b ? 'ok   ' : 'FEHLER ') + s); if (!b) process.exitCode = 1; };
@@ -54,9 +54,13 @@ async function lauf(br, url, niveau) {
   ok(await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth), N + 'kein seitliches Scrollen'); ok(!fehler.length, N + 'keine Browserfehler ' + fehler.join(' | ')); await k.close();
 }
 (async () => {
-  const srv = http.createServer((q, r) => { const f = path.join(wurzel, q.url === '/' ? 'index.html' : q.url.split('?')[0]); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': typ[path.extname(f)] || 'text/plain' }); r.end(d); }); }).listen(0);
-  const br = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), url = 'http://localhost:' + srv.address().port + '/index.html#kennlinie';
+  const srv = spawn(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['run', 'dev', '--', '--host', '127.0.0.1', '--port', '4173'], { cwd: wurzel, stdio: 'ignore' });
+  for (let i = 0; i < 50; i++) {
+    try { if ((await fetch('http://127.0.0.1:4173')).ok) break; } catch {}
+    await new Promise(r => setTimeout(r, 100));
+  }
+  const br = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), url = 'http://127.0.0.1:4173/#kennlinie';
   const e = await Promise.allSettled([lauf(br, url, 2), lauf(br, url, 3)]);
   for (const x of e) if (x.status === 'rejected') ok(false, String(x.reason).slice(0, 500));
-  await br.close(); srv.close();
+  await br.close(); srv.kill();
 })();

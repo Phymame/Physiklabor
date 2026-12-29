@@ -1,7 +1,7 @@
 // Beide Versuche der Klasse 7 im Browser: Niveau 1 (3D, Maus), 2 (Handy, Touch, einfache Sprache, Zwischenstand), 3 (Schaltplan, Tastatur)
 // Aufruf: node test/stromkreis-ablauf.js [stromkreis|schalter|alle] [Niveau 1-3 oder 0 für alle] [Ordner für Bilder]
-const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
-const wurzel = path.join(__dirname, '..'), [, , WAS = 'alle', NIV = '0', bilder] = process.argv, C = require('../stromkreis-physik.js');
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), { spawn } = require('child_process');
+const wurzel = path.join(__dirname, '..'), [, , WAS = 'alle', NIV = '0', bilder] = process.argv, C = require('../src/core/stromkreis-physik.js');
 const typ = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2' };
 const ok = (b, s) => { console.log((b ? 'ok   ' : 'FEHLER ') + s); if (!b) process.exitCode = 1; };
 const LOESUNG = { sicher: ['g1-nein', 'g2-ja', 'g3-nein'], zeichen: ['z1-batterie', 'z2-lampe', 'z3-schalter'], leiter: ['l1-metall', 'l2-iso'], lampen: ['p1-dunkler', 'p1b-gleich', 'p2-aus', 'p3-an', 'p4-parallel'], alltag: ['c1-oder', 'c2-und'], wechsel: ['w1-sperre'], deuten: ['d1-gleich', 'd2-energie', 'd3-teilt'] };
@@ -85,9 +85,13 @@ async function lauf(br, basis, was, niveau) {
   await klick('#s5'); await fragen('deuten'); await abschluss();
 }
 (async () => {
-  const srv = http.createServer((q, r) => { const f = path.join(wurzel, q.url.split('?')[0]); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': typ[path.extname(f)] || 'text/plain' }); r.end(d); }); }).listen(0);
-  const br = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), basis = 'http://localhost:' + srv.address().port;
+  const srv = spawn(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['run', 'dev', '--', '--host', '127.0.0.1', '--port', '4173'], { cwd: wurzel, stdio: 'ignore' });
+  for (let i = 0; i < 50; i++) {
+    try { if ((await fetch('http://127.0.0.1:4173')).ok) break; } catch {}
+    await new Promise(r => setTimeout(r, 100));
+  }
+  const br = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), basis = 'http://127.0.0.1:4173';
   const laeufe = ['stromkreis', 'schalter'].filter(w => WAS === 'alle' || w === WAS).flatMap(w => [1, 2, 3].filter(n => +NIV === 0 || n === +NIV).map(n => () => lauf(br, basis, w, n)));
   for (const x of await Promise.allSettled(laeufe.map(f => f()))) if (x.status === 'rejected') ok(false, String(x.reason.stack).slice(0, 900));
-  await br.close(); srv.close();
+  await br.close(); srv.kill();
 })();

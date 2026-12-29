@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert');
-const S = require('../stromkreis-physik.js'), { schneidet } = require('../kabelweg.js');
+const S = require('../src/core/stromkreis-physik.js'), { schneidet } = require('../src/core/kabelweg.js');
 const M = id => S.AUFGABEN[id].muster, f = (id, k) => S.pruefe(id, k).fehler;
 const paare = id => { const b = S.AUFGABEN[id].teile.flatMap(t => S.TEILE[t].buchsen); return b.flatMap((x, i) => b.slice(i + 1).map(y => [x, y])); };
 test('alle Vorlagen bestehen ihre Prüfung', () => { for (const id in S.AUFGABEN) assert.deepEqual(S.pruefe(id, M(id)), { ok: true }, id); });
