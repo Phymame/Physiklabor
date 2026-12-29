@@ -3,8 +3,9 @@
 import { computed, inject } from 'vue';
 import { materialFuer } from '../../lib/unterlagen/material.js';
 import Meldung from '../Meldung.vue';
+import SammelDruck from './SammelDruck.vue';
 
-const { versuch, U, S, klasse } = inject('unterlagen');
+const { versuch, U, S, klasse, imStapel } = inject('unterlagen');
 const { lehrkraft } = U;
 const material = computed(() => materialFuer(versuch.id, S.niveau, klasse.gruppen));
 function setzeGruppen(feld) {
@@ -17,8 +18,11 @@ function setzeGruppen(feld) {
   <h2>{{ versuch.titel }}: Vorbereitung</h2>
   <Meldung art="tipp" text="Die Angaben sind Vorschläge und müssen zu euren Geräten passen. Die Gefährdungsbeurteilung und die Freigabe jedes Aufbaus bleiben Aufgabe der Lehrkraft." />
 
+  <SammelDruck v-if="!imStapel" />
+
   <section>
     <h3>Material für die Klasse</h3>
+    <p class="nurdruck">Mengen für {{ klasse.gruppen }} {{ klasse.gruppen === 1 ? 'Gruppe' : 'Gruppen' }}</p>
     <label for="gruppen" class="gruppenzahl">Anzahl Gruppen
       <input id="gruppen" type="number" min="1" max="40" inputmode="numeric" :value="klasse.gruppen" @change="setzeGruppen($event.target)">
     </label>

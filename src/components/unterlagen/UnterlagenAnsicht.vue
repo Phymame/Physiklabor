@@ -1,11 +1,12 @@
 <script setup>
 // Echter Versuch im Klassenraum: Unterlagen statt Simulation. Gedruckt wird immer der gewählte Teil.
-import { computed, provide, reactive, ref, watch } from 'vue';
+import { computed, nextTick, onUnmounted, provide, reactive, ref, shallowRef, watch } from 'vue';
 import { useMessprotokoll } from '../../composables/useMessprotokoll.js';
 import { folgeNiveau, niveau } from '../../composables/useNiveau.js';
 import { useProtokoll } from '../../composables/useProtokoll.js';
 import { TEXTE_STROMKREIS } from '../../core/index.js';
 import { MIT_TABELLE } from '../../lib/stromkreis/konstanten.js';
+import { neueAuswahl } from '../../lib/unterlagen/druck.js';
 import { UNTERLAGEN } from '../../lib/unterlagen/texte.js';
 import Icon from '../Icon.vue';
 import Loeschfrage from '../Loeschfrage.vue';
@@ -17,6 +18,8 @@ import MessProtokoll from '../protokoll/MessProtokoll.vue';
 import ProtokollTeil from '../protokoll/ProtokollTeil.vue';
 import ArbeitsBlatt from './ArbeitsBlatt.vue';
 import AufbauTeil from './AufbauTeil.vue';
+import DruckZettel from './DruckZettel.vue';
+import ProtokollDruck from './ProtokollDruck.vue';
 import LehrkraftTeil from './LehrkraftTeil.vue';
 import PlanFlaeche from './PlanFlaeche.vue';
 
@@ -50,12 +53,26 @@ watch(() => [S.niveau, S.einfach, klasse.gruppen], ([n, e, g]) => {
 // Wo die Simulation den Plan erst als Hilfe zeigt, bleibt er auch hier zuerst verborgen.
 const geholfen = ref([]);
 watch(() => S.niveau, () => { geholfen.value = []; });
-const selbstPlanen = aufgabe => (messen || !MIT_TABELLE.includes(aufgabe) ? S.niveau === 3 : S.niveau >= 2);
-const zeigtPlan = aufgabe => !selbstPlanen(aufgabe) || geholfen.value.includes(aufgabe);
+const selbstPlanen = (aufgabe, niveau) => (messen || !MIT_TABELLE.includes(aufgabe) ? niveau === 3 : niveau >= 2);
+const zeigtPlan = aufgabe => !selbstPlanen(aufgabe, S.niveau) || geholfen.value.includes(aufgabe);
 const zeigePlan = aufgabe => { geholfen.value.push(aufgabe); };
 const titelVon = aufgabe => (messen ? 'Schaltung' : TEXTE_STROMKREIS.aufgabe[aufgabe][0]);
 
-provide('unterlagen', { versuch: props.versuch, V, U, S, klasse, t, zeigtPlan, zeigePlan, titelVon });
+// ---------- Sammeldruck der Lehrkraft ----------
+const auswahl = reactive(neueAuswahl(S.einfach));
+const stapel = shallowRef([]);
+const raeumeStapel = () => { stapel.value = []; };
+async function druckeStapel(liste) {
+  stapel.value = liste;
+  await nextTick();
+  await document.fonts?.ready;
+  window.print();
+  // Manche Browser drucken erst später. Der Stapel bleibt deshalb bis zur nächsten Eingabe stehen.
+  for (const art of ['pointerdown', 'keydown']) addEventListener(art, raeumeStapel, { once: true, capture: true });
+}
+onUnmounted(() => { for (const art of ['pointerdown', 'keydown']) removeEventListener(art, raeumeStapel, { capture: true }); });
+
+provide('unterlagen', { versuch: props.versuch, V, U, S, klasse, t, selbstPlanen, zeigtPlan, zeigePlan, titelVon, auswahl, druckeStapel });
 provide('labor', L);
 
 const TEILE = [
@@ -73,6 +90,7 @@ function oeffne(id, zumNachweis = false) {
   nachweis.value = zumNachweis;
   scrollTo(0, 0); // auf dem Handy scrollt die ganze Seite
 }
+const beiTeil = computed(() => ({ protokoll: { nachweis: () => oeffne('protokoll', true) }, blatt: { protokoll: () => oeffne('protokoll') } }[offen.value] || {}));
 const drucke = () => window.print();
 
 // ---------- Einstellungen ----------
@@ -123,10 +141,16 @@ async function lade(feld) {
             <h2 class="nichtdrucken">Euer Versuchsnachweis</h2>
             <NachweisSchritt />
           </template>
-          <component :is="teil.komponente" v-else v-on="offen === 'protokoll' ? { nachweis: () => oeffne('protokoll', true) } : {}" />
+          <template v-else>
+            <component :is="teil.komponente" v-on="beiTeil" />
+            <ProtokollDruck v-if="offen === 'protokoll'" />
+          </template>
         </article>
       </div>
-      <button v-if="offen !== 'protokoll' || nachweis" id="drucken" type="button" class="icon schwebt" aria-label="Drucken" title="Drucken" @click="drucke"><Icon name="drucken" :groesse="24" /></button>
+      <button id="drucken" type="button" class="icon schwebt" aria-label="Drucken" title="Drucken" @click="drucke"><Icon name="drucken" :groesse="24" /></button>
     </main>
+    <div v-if="stapel.length" class="stapel" inert>
+      <DruckZettel v-for="(z, i) in stapel" :key="i" v-bind="z" />
+    </div>
   </div>
 </template>

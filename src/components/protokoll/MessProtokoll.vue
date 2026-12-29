@@ -5,9 +5,8 @@ import { TEXTE_KENNLINIE as TEXTE } from '../../core/index.js';
 import { BAUTEIL } from '../../lib/kennlinie/konstanten.js';
 import { GRENZEN } from '../../lib/protokoll/messstand.js';
 import Auswahlfrage from '../Auswahlfrage.vue';
-import AuswertenSchritt from '../kennlinie/AuswertenSchritt.vue';
 import DeutenSchritt from '../kennlinie/DeutenSchritt.vue';
-import KennlinienDiagramm from '../kennlinie/KennlinienDiagramm.vue';
+import MessAuswertung from './MessAuswertung.vue';
 import MessTabelle from './MessTabelle.vue';
 
 defineEmits(['nachweis']);
@@ -38,12 +37,7 @@ const eigenerR = L.eigenerWiderstand();
 
   <MessTabelle />
 
-  <section id="auswerten">
-    <h3>Diagramm</h3>
-    <p v-if="L.guteWerte().length < 2">{{ t(['Hier zeichnet ihr eure Kennlinie, sobald ihr gemessen habt.', 'Zuerst messen. Dann zeichnet ihr hier.']) }}</p>
-    <template v-else><KennlinienDiagramm /><AuswertenSchritt /></template>
-    <button v-if="L.gezeichnet() && L.rechnungen().length" id="pruefeR" type="button" @click="L.pruefeRechnungen()">Rechnung prüfen</button>
-  </section>
+  <MessAuswertung />
 
   <section v-if="teil === 'L'" id="vergleichen">
     <h3>Vergleich mit dem Widerstand</h3>
