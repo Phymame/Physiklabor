@@ -9,7 +9,7 @@ const geprueft = d => ({ geprueft: d?.geprueft === true, versuche: ganzzahl(d?.v
 
 /** Leerer Stand und Prüfung geladener Stände. aufgaben: Schaltungen des Versuchs, vorgabe: zuletzt gewählte Einstellungen */
 export function standFuer(versuch, aufgaben, vorgabe) {
-  const { vorher, fragen, tabellen } = PROTOKOLL[versuch] || { vorher: [], fragen: [], tabellen: [] };
+  const { vorher, fragen, tabellen } = PROTOKOLL[versuch];
   const kennung = kennungEcht(versuch);
 
   const neu = (niveau = vorgabe.niveau) => ({

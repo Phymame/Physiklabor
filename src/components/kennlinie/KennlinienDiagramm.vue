@@ -38,10 +38,12 @@ const kennlinie = computed(() => {
   const lage = teil === 'R' ? { x: x(U) + 14, y: y(I) + 24, ...schrift(16, 'start') } : { x: x(U) - 12, y: y(I) - 14, ...schrift(16, 'end') };
   return { pfad: strom && linie(strom), lage };
 });
-// Zur Lampe gibt es zum Vergleich den Widerstand mit demselben Startcode.
+// Zur Lampe gibt es zum Vergleich den Widerstand mit demselben Startcode, im echten Versuch den selbst gemessenen.
 const vergleich = computed(() => {
   if (teil !== 'L' || !L.achsenOk() || !L.gezeichnet()) return null;
-  const strom = U => 1000 * U / Physik.bauteile(S.code).R;
+  const R = L.vergleichR ? L.vergleichR() : Physik.bauteile(S.code).R;
+  if (!R) return null;
+  const strom = U => 1000 * U / R;
   return { pfad: linie(strom), lage: { x: x(4.2), y: y(strom(4.2)) + 30, ...schrift(16, 'start') } };
 });
 
