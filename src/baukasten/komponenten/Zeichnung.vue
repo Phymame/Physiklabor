@@ -11,13 +11,14 @@ const props = defineProps({
   zustand: { type: Object, default: null }, // ohne Angabe: fertiger Aufbau in Grundstellung
   versuch: { type: String, default: '' },
 });
-const def = props.versuch ? definitionZu(props.versuch) : inject('labor').def;
+const L = props.versuch ? null : inject('labor');
+const def = L ? L.def : definitionZu(props.versuch);
 // Im echten Versuch kann der Aufbau ein anderer sein als in der Simulation
 const echterPlan = props.versuch && def.echt?.plan;
 const z = computed(() => {
   if (props.zustand) return props.zustand;
-  const e = startwerte(def), p = def.parameter(zufallAus('MUSTER'));
-  return { e, p, r: def.rechne(e, p, 0), zeit: 0, fertig: !def.lauf, plaetze: richtigePlaetze(def), aufgebaut: true, niveau: 1, skizze: true };
+  const e = startwerte(def), p = L ? L.z.value.p : def.parameter(zufallAus('MUSTER'));
+  return { e, p, r: def.rechne(e, p, 0), zeit: 0, fertig: !def.lauf, plaetze: richtigePlaetze(def), aufgebaut: true, niveau: 1, skizze: !L };
 });
 </script>
 

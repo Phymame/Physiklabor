@@ -107,12 +107,13 @@ export function useBaukasten({ versuch, stand }) {
     const v = verlauf.pop();
     if (v) { S.e[v.id] = v.wert; if (lauf) setzeZurueck(); }
   }
+  const warnung = () => (z.value.aufgebaut && schritt.value.art !== 'aufbauen' && def.gefahr?.(z.value)) || null;
   function status() {
     if (ui.szene === null) return '3D ist auf diesem Gerät nicht verfügbar. Nutze die Zeichnung.';
     if (ui.teil) return `${t(teile().find(x => x.id === ui.teil).name)} gewählt. Tippe auf einen gelben Platz.`;
     if (schritt.value.art === 'aufbauen') return 'Teil unten wählen, dann auf einen Platz tippen. Oder in der Liste auswählen.';
-    const eigener = z.value.aufgebaut && def.status?.(z.value);
-    return eigener ? t(eigener) : 'Ziehen dreht die Ansicht.';
+    const eigener = z.value.aufgebaut && def.status?.(z.value), gefahr = warnung();
+    return [gefahr && t(gefahr), eigener ? t(eigener) : 'Ziehen dreht die Ansicht.'].filter(Boolean).join(' ');
   }
   function kasten() {
     if (schritt.value.art === 'aufbauen') {
@@ -243,7 +244,7 @@ export function useBaukasten({ versuch, stand }) {
     art: () => schritt.value.art,
     zeichnetGerade: () => ablauf.abschnitt.value.art === 'zeichnen',
     zeigtDiagramm: () => !!def.auswerten?.diagramm && ['auswerten', 'deuten'].includes(schritt.value.art),
-    tischplan: () => ({ zustand: z.value }), gefahr: () => !!(z.value.aufgebaut && def.gefahr?.(z.value)),
+    tischplan: () => ({ zustand: z.value }), gefahr: () => !!warnung(),
     regler, teileWahl: teile, stelle, setzeTeil, eingestellt, beobachte, trageEin, loescheWert, messwertVon, zelle, feldtext, wahltext,
     soll, springe, get szene() { return ui.szene; },
     start, status, kasten, letzteAktion, rueckgaengig, geheZu, weiter, setzeNiveau, hilfen, oeffneHilfe,
