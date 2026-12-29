@@ -3,17 +3,20 @@ import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
 import { klasseZu, versuchZu } from './versuche.js';
 import StartMenue from './components/menue/StartMenue.vue';
 import VersuchLayout from './components/VersuchLayout.vue';
+import UnterlagenAnsicht from './components/unterlagen/UnterlagenAnsicht.vue';
 
 const app = document.getElementById('app');
-const seite = ref(null); // Kennung des Versuchs, 'klasse-7' oder 'start'
+const seite = ref(null); // Kennung des Versuchs ('einfach', als echter Versuch 'einfach/real'), 'klasse-7' oder 'start'
 const stand = ref(null);
-const versuch = computed(() => versuchZu(seite.value));
+const versuchAus = adresse => versuchZu(adresse?.split('/')[0]);
+const versuch = computed(() => versuchAus(seite.value));
+const echt = computed(() => !!versuch.value && seite.value.endsWith('/real'));
 const ausAdresse = () => location.hash.slice(1);
 
 async function zeigeSeite(id, neuerStand = null) {
   const vorher = seite.value;
-  const v = versuchZu(id);
-  const neu = v?.id || klasseZu(id)?.id || 'start';
+  const v = versuchAus(id);
+  const neu = (v && v.id + (id.endsWith('/real') ? '/real' : '')) || klasseZu(id)?.id || 'start';
   if (vorher === neu) return;
   stand.value = neuerStand;
   seite.value = neu;
@@ -22,7 +25,7 @@ async function zeigeSeite(id, neuerStand = null) {
   if (!vorher) return;
   await nextTick();
   scrollTo(0, 0);
-  const ziel = document.getElementById(`v-${vorher}`) || app.querySelector('h1');
+  const ziel = document.getElementById(`v-${vorher.split('/')[0]}`) || app.querySelector('h1');
   ziel?.focus({ preventScroll: !!v });
 }
 const beiAdresse = () => zeigeSeite(ausAdresse());
@@ -35,7 +38,7 @@ function start(daten) {
 onMounted(() => {
   // Läuft die App als Artefakt, bleibt der Stand bei einer Aktualisierung der Seite erhalten.
   const hot = window.claude?.hot;
-  hot?.snapshot?.(() => (versuch.value ? { seite: seite.value, stand: JSON.parse(JSON.stringify(window.labor.S)) } : {}));
+  hot?.snapshot?.(() => (versuch.value ? { seite: seite.value, stand: echt.value ? null : JSON.parse(JSON.stringify(window.labor.S)) } : {}));
   if (hot?.ready) hot.ready(start);
   else start(hot?.data);
 });
@@ -43,6 +46,7 @@ onUnmounted(() => removeEventListener('hashchange', beiAdresse));
 </script>
 
 <template>
-  <VersuchLayout v-if="versuch" :key="versuch.id" :versuch="versuch" :stand="stand" />
+  <UnterlagenAnsicht v-if="echt" :key="seite" :versuch="versuch" />
+  <VersuchLayout v-else-if="versuch" :key="versuch.id" :versuch="versuch" :stand="stand" />
   <StartMenue v-else-if="seite" :auswahl="klasseZu(seite)" />
 </template>
