@@ -167,7 +167,7 @@ export function baueBuehne(canvas, def, { beiPlatz, beiZiehen }) {
       objekt.add(h);
       griffe.push({ h, regler, achse, wert, hoehe });
     },
-    tisch(b = 13.4, t = 9.6, farbe = 0xe3bd86) { k.box(b, 0.35, t, farbe, [0, -0.18, 0]); k.box(b, 0.5, 0.2, 0xc79a5f, [0, -0.5, t / 2 - 0.1]); },
+    tisch(b = 13.4, t = 9.6, farbe = 0xe3bd86) { k.box(b, 0.35, t, farbe, [0, -0.18, 0]); k.box(b - 0.06, 0.5, 0.2, 0xc79a5f, [0, -0.6, t / 2 - 0.13]); },
     // Dunkler Raum, zum Beispiel für Optik. 0: normal, 1: fast dunkel
     dunkel(wie) { himmel.intensity = 0.7 - 0.45 * wie; sonne.intensity = 0.65 - 0.55 * wie; szene.background.set(wie > 0.5 ? 0x232a3d : 0xcfdcf7); },
   };
