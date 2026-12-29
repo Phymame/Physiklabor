@@ -1,5 +1,5 @@
 // Kennlinie mit echten Geräten: messen, zeichnen, rechnen, deuten, Nachweis. Aufruf: node test/messprotokoll.js [Ordner für Bilder]
-const fs = require('fs'), path = require('path'), os = require('os'), { ok, mitApp } = require('./hilfe.js');
+const fs = require('fs'), path = require('path'), os = require('os'), { standSpeichern, pruefeEchtesPdf, ok, mitApp } = require('./hilfe.js');
 const bilder = process.argv[2], K = x => String(x).replace('.', ',');
 const LAUF = {
   'kennlinie-widerstand': { teil: 'R', I: U => U / 0.12, deuten: ['q1-gerade', 'q2-konst'], niveau: 1, breite: 1200 },
@@ -49,7 +49,7 @@ mitApp(async ({ browser: br, adresse: url }) => {
     ok(await s.evaluate(() => labor.pruefliste().every(p => p.ok)), N + 'Protokoll vollständig ' + JSON.stringify(await s.evaluate(() => labor.pruefliste().filter(p => !p.ok))));
     ok(await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth), N + 'kein seitliches Scrollen');
     await s.click('#zumNachweis'); ok(/Echter Versuch: Kennlinie/.test(await text('#nachweis')) && await s.locator('#nachweis .text b, #nachweis .text i').count() === 0 && await s.locator('#nachweis svg path').count() > 20, N + 'Nachweis mit Diagramm, Text nicht als HTML'); await bild(id + '-nachweis', true);
-    await s.fill('#kuerzel', 'AB'); datei = await speichere('#speichern'); ok(new RegExp(`^${id}-real-`).test(path.basename(datei)) && /Echter Versuch/.test(fs.readFileSync(datei, 'utf8')), N + 'gespeichert als ' + path.basename(datei));
+    await s.fill('#kuerzel', 'AB'); await pruefeEchtesPdf(s, id, ['Messwerte', 'I in mA', 'Diagramm', 'Ω', 'Merke:']); const herunter = await standSpeichern(s); datei = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'mp-')), herunter.suggestedFilename()); await herunter.saveAs(datei); ok(new RegExp(`^${id}-real-`).test(path.basename(datei)) && /Echter Versuch/.test(fs.readFileSync(datei, 'utf8')), N + 'gespeichert als ' + path.basename(datei));
   }
   await s.setViewportSize({ width: 1200, height: 850 }); const stand = await s.evaluate(() => JSON.stringify(labor.S)); await s.reload(); await s.waitForSelector('.blatt'); ok(await s.evaluate(() => JSON.stringify(labor.lies ? 0 : labor.S.werte)) === JSON.stringify(JSON.parse(stand).werte), 'Messwerte nach Neuladen erhalten');
   await s.click('#einstellungen'); await s.click('#neubeginn'); await s.click('#neuja'); ok((await messwerte()).length === 0, 'Neu beginnen leert die Messreihe');

@@ -1,5 +1,5 @@
 // Drahtversuch mit echten Geräten: Protokoll, Arbeitsblatt, Druck, Nachweis. Aufruf: node test/drahtprotokoll.js [Ordner für Bilder]
-const fs = require('fs'), path = require('path'), os = require('os'), { ok, mitApp } = require('./hilfe.js');
+const fs = require('fs'), path = require('path'), os = require('os'), { standSpeichern, pruefeEchtesPdf, ok, mitApp } = require('./hilfe.js');
 const bilder = process.argv[2], K = x => String(x).replace('.', ',');
 const strom = (l, jeMeter = 62) => +(1500 / (jeMeter * l / 100 + 0.1)).toFixed(1);
 
@@ -38,7 +38,7 @@ async function lauf(br, url, { niveau, breite, jeMeter }) {
 
   // Punkte sind nach einem gelöschten Wert neu zu setzen, deshalb hier nur Speichern und Laden prüfen
   await s.click('#teil-protokoll'); await s.click('#zumNachweis'); ok(/Echter Versuch: Widerstand und Drahtlänge/.test(await text('#nachweis')) && !await s.locator('#nachweis .text b, #nachweis .text i').count(), N + 'Nachweis, Text nicht als HTML'); await bild('nachweis', true);
-  await s.fill('#kuerzel', 'AB'); const [d] = await Promise.all([s.waitForEvent('download'), s.click('#speichern')]), datei = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'dp-')), d.suggestedFilename()); await d.saveAs(datei); ok(/^drahtlaenge-real-AB/.test(path.basename(datei)), N + 'gespeichert als ' + path.basename(datei));
+  await s.fill('#kuerzel', 'AB'); await pruefeEchtesPdf(s, 'drahtlaenge-' + N.replace(/\W+/g, ''), ['Messwerte', 'ℓ in cm', 'Noch nicht fertig: Auswerten']); const d = await standSpeichern(s), datei = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'dp-')), d.suggestedFilename()); await d.saveAs(datei); ok(/^drahtlaenge-real-AB/.test(path.basename(datei)), N + 'gespeichert als ' + path.basename(datei));
   const vorher = JSON.stringify(await werte()); await s.evaluate(() => localStorage.clear()); await s.reload(); await s.waitForSelector('.blatt'); ok(!(await werte()).length, N + 'neues Gerät beginnt leer'); await s.click('#einstellungen'); await s.setInputFiles('#laden', datei); await s.waitForFunction(() => labor.S.werte.D.length === 5); ok(JSON.stringify(await werte()) === vorher, N + 'gespeicherte Messung wieder geladen');
   await s.evaluate(() => { location.hash = 'drahtlaenge'; }); await s.waitForSelector('#schritte'); await s.click('#einstellungen'); await s.setInputFiles('#laden', datei); await s.waitForSelector('#karte .meldung.fehler'); ok(await s.evaluate(() => !labor.S.werte.D.length), N + 'Simulation lehnt die Datei ab');
   ok(!fehler.length, N + 'keine Browserfehler ' + fehler.join(' | ')); await k.close();

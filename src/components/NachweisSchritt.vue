@@ -4,8 +4,7 @@ import Loeschfrage from './Loeschfrage.vue';
 import Rueckmeldung from './Rueckmeldung.vue';
 
 const L = inject('labor');
-const alsPdf = !!L.speichereNachweis; // Simulation: PDF für die Mappe, echter Versuch: ladbare HTML-Datei
-onMounted(() => { if (alsPdf) import('../lib/nachweis/pdf.js').catch(() => {}); }); // schon einmal bereitlegen
+onMounted(() => { import('../lib/nachweis/pdf.js').catch(() => {}); }); // schon einmal bereitlegen
 </script>
 
 <template>
@@ -13,7 +12,7 @@ onMounted(() => { if (alsPdf) import('../lib/nachweis/pdf.js').catch(() => {}); 
     <label for="kuerzel">Dein Kürzel (kein voller Name nötig)
       <input id="kuerzel" v-model="L.S.kuerzel" type="text" maxlength="20" autocomplete="off">
     </label>
-    <button id="speichern" type="button" class="haupt" :disabled="L.ui.pdfLaeuft" @click="alsPdf ? L.speichereNachweis() : L.speichern()">{{ alsPdf ? 'Nachweis als PDF speichern' : 'Nachweis speichern' }}</button>
+    <button id="speichern" type="button" class="haupt" :disabled="L.ui.pdfLaeuft" @click="L.speichereNachweis()">Nachweis als PDF speichern</button>
     <button id="kopieren" type="button" @click="L.kopieren()">Als Text kopieren</button>
     <button id="neufrage" type="button" class="still" @click="L.ui.loeschfrage = 'nachweis'">Für die Nächsten leeren</button>
   </div>

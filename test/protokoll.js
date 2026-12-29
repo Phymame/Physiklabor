@@ -1,5 +1,5 @@
 // Protokoll im echten Versuch: eintragen, prüfen, Nachweis, laden, getrennt von der Simulation. Aufruf: node test/protokoll.js [Ordner für Bilder]
-const fs = require('fs'), path = require('path'), { ok, mitApp } = require('./hilfe.js');
+const fs = require('fs'), path = require('path'), { standSpeichern, pruefeEchtesPdf, ok, mitApp } = require('./hilfe.js');
 const bilder = process.argv[2];
 const WERTE = {
   einfach: { offen: { lampe: 'aus' }, zu: { lampe: 'an' }, luecke: { lampe: 'aus' } },
@@ -38,15 +38,15 @@ mitApp(async ({ browser: br, adresse: url }) => {
     }
     await s.fill('#text', 'Unser Ergebnis <i>steht</i> hier.'); await bild(id);
     ok(await s.evaluate(() => labor.pruefliste().every(p => p.ok)), id + ': Protokoll vollständig, ohne ein virtuelles Kabel');
-    await s.click('#zumNachweis'); ok(/Echter Versuch/.test(await s.textContent('#nachweis')) && await s.locator('#nachweis .text b, #nachweis .text i').count() === 0, id + ': Nachweis gekennzeichnet, Text nicht als HTML'); if (id === 'leiter') await bild('nachweis', true);
+    await s.click('#zumNachweis'); ok(/Echter Versuch/.test(await s.textContent('#nachweis')) && await s.locator('#nachweis .text b, #nachweis .text i').count() === 0, id + ': Nachweis gekennzeichnet, Text nicht als HTML'); await pruefeEchtesPdf(s, id, ['Echter Versuch: ', 'Forscherfrage', 'Unsere Vermutung', 'Durchführung', 'Beobachtungen', 'Für die Lehrkraft', 'Merke:', ...(id === 'lampen' ? ['Reihenschaltung deutlich'] : [])]); if (id === 'leiter') await bild('nachweis', true);
   }
   // Auffällige Beobachtung bleibt stehen
   await seite('undoder/real'); await s.click('#teil-protokoll'); await s.selectOption('#b-und-z1-lampe', 'an'); ok(await s.locator('#beob-und .meldung').count() === 0, 'geänderter Wert muss neu geprüft werden'); await s.click('#pruefe-und');
   ok(/auffällig: Schalter 1 zu, Schalter 2 offen/.test(await s.textContent('#beob-und')) && await s.inputValue('#b-und-z1-lampe') === 'an', 'Abweichung wird benannt, der Wert bleibt'); await s.locator('#beob-und').scrollIntoViewIfNeeded(); await bild('auffaellig');
 
   // Speichern, leeren, laden
-  await seite('einfach/real'); await s.click('#teil-protokoll'); await s.click('#zumNachweis'); await s.fill('#kuerzel', 'AB, CD'); const datei = await speichere('#speichern');
-  ok(/^einfach-real-/.test(path.basename(datei)) && /Echter Versuch: Einfacher Stromkreis/.test(fs.readFileSync(datei, 'utf8')), 'Datei gespeichert: ' + path.basename(datei));
+  await seite('einfach/real'); await s.click('#teil-protokoll'); await s.click('#zumNachweis'); await s.fill('#kuerzel', 'AB, CD'); const datei = path.join(await fs.promises.mkdtemp(path.join(require('os').tmpdir(), 'pl-')), 'einfach-real-AB.html'), herunter = await standSpeichern(s); await herunter.saveAs(datei);
+  ok(/^einfach-real-/.test(herunter.suggestedFilename()) && /Echter Versuch: Einfacher Stromkreis/.test(fs.readFileSync(datei, 'utf8')), 'Datei gespeichert: ' + path.basename(datei));
   await s.emulateMedia({ media: 'print' }); ok(await s.isVisible('#nachweis') && !await s.isVisible('#speichern') && !await s.isVisible('#zumProtokoll'), 'gedruckt wird nur der Nachweis'); await s.emulateMedia({ media: 'screen' });
   await s.reload(); await s.waitForSelector('.blatt'); ok(await s.evaluate(() => labor.S.kuerzel) === 'AB, CD', 'Protokoll nach Neuladen erhalten');
   await s.click('#einstellungen'); await s.click('#neubeginn'); await s.click('#neuja'); ok(await s.evaluate(() => labor.S.vermutung + labor.S.beob.einfach.zu.lampe) === '', 'Neu beginnen leert das Protokoll');

@@ -39,8 +39,8 @@ export function useProtokoll({ versuch, stand, aufgaben, vorgabe }) {
     },
     pruefeFragen(gruppe) { S.gruppe[gruppe] = nochmalGeprueft(S.gruppe[gruppe]); },
     Nachweis: ProtokollNachweis,
-    speichern: () => basis.speichern(labor),
-    speichereNachweis: null, // hier ist der Nachweis die HTML-Datei
+    speichern: () => basis.speichern(labor), // Zwischenstand
+    speichereNachweis: () => basis.speichereNachweis(labor, `Echter Versuch: ${V.titel}`),
     kopieren: () => basis.kopieren(alsText()),
   };
   return labor;

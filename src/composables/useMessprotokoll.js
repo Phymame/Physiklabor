@@ -83,8 +83,8 @@ export function useMessprotokoll({ versuch, stand, vorgabe }) {
     buchse() {}, // der Schaltplan wird hier nur angesehen
     trageEin, setzeWert, loescheWert, setzeUmax, eigenerWiderstand,
     Nachweis: MessNachweis,
-    speichern: () => basis.speichern(labor),
-    speichereNachweis: null, // hier ist der Nachweis die HTML-Datei
+    speichern: () => basis.speichern(labor), // Zwischenstand
+    speichereNachweis: () => basis.speichereNachweis(labor, `Echter Versuch: ${V.titel}`),
     kopieren: () => basis.kopieren(alsText()),
   };
   return labor;

@@ -49,4 +49,15 @@ async function speicherePdf(s, klick, ziel) {
 }
 // Zum Ansehen: PDF_ORDNER=… legt die erzeugten PDFs dort ab
 const bilderPdf = name => process.env.PDF_ORDNER && require("path").join(process.env.PDF_ORDNER, name + ".pdf");
-module.exports = { speicherePdf, bilderPdf, ok, mitApp, mitEinstellungen };
+// Drückt „Stand speichern“ in den Einstellungen und liefert den Download (ladbare HTML-Datei).
+async function standSpeichern(s) {
+  let d;
+  await mitEinstellungen(s, async () => { [d] = await Promise.all([s.waitForEvent('download'), s.click('#zwischenstand')]); });
+  return d;
+}
+// Prüft das PDF im echten Versuch. worte: müssen im Text stehen
+async function pruefeEchtesPdf(s, id, worte) {
+  const pdf = await speicherePdf(s, q => s.click(q), bilderPdf(`${id}-echt`)), fehlt = pdf.text ? worte.filter(w => !pdf.text.includes(w)) : [];
+  ok(pdf.echt && /^Physik_Echter-Versuch-/.test(pdf.name) && !fehlt.length, `${id}: PDF für die Mappe ${pdf.name}${fehlt.length ? `, es fehlt: ${fehlt}` : ''}`);
+}
+module.exports = { standSpeichern, pruefeEchtesPdf, speicherePdf, bilderPdf, ok, mitApp, mitEinstellungen };

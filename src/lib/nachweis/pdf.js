@@ -221,7 +221,11 @@ export async function erstellePdf(wurzel, { titel, kuerzel }) {
     const reihen = [...element.rows].map(r => [...r.cells]), spalten = reihen[0].length, innen = 1.6;
     doc.setFontSize(10);
     const wunsch = Array.from({ length: spalten }, (_, i) => Math.max(...reihen.map(r => breite(stuecke(r[i].textContent.trim(), r[i].tagName === 'TH')))) + 2 * innen + 4);
-    const summe = wunsch.reduce((a, b) => a + b, 0), weiten = wunsch.map(w => (summe > max ? w * max / summe : w));
+    // Zu breit: Jede Spalte behält Platz für ihr längstes Wort, der Rest wird nach Bedarf verteilt.
+    const wort = Array.from({ length: spalten }, (_, i) => Math.max(...reihen.flatMap(r => r[i].textContent.trim().split(/\s+/).map(w => breite(stuecke(w, r[i].tagName === 'TH'))))) + 2 * innen + 0.5);
+    const summe = wunsch.reduce((a, b) => a + b, 0), mindest = wort.reduce((a, b) => a + b, 0);
+    const anteil = mindest < max ? (max - mindest) / (summe - mindest) : 0;
+    const weiten = summe <= max ? wunsch : wunsch.map((w, i) => (mindest < max ? wort[i] + (w - wort[i]) * anteil : w * max / summe));
     const gesamt = weiten.reduce((a, b) => a + b, 0);
     const reihe = zellen => {
       const oben = y, kopf = zellen[0].tagName === 'TH';

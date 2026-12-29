@@ -28,10 +28,12 @@ const antworten = () => gruppenVon(V.schritte).filter(g => g !== 'zeichen').flat
   const antwort = antwortenZu(frage).find(([wert]) => wert === gewaehlt);
   return { id: frage.id, frage: t(frage.f), antwort: antwort ? t(antwort[1]) : '–', falsch: !!gewaehlt && gewaehlt !== frage.r };
 });
+// Der letzte Punkt der Prüfliste ist das Deuten, alles davor gehört zur Durchführung.
+const gemacht = () => L.pruefliste().slice(0, -1).every(p => p.ok);
 </script>
 
 <template>
-  <MappenBlatt :mit-code="V.mitCode">
+  <MappenBlatt :gemacht="gemacht()" :mit-code="V.mitCode">
   <h4>Aufbau</h4>
   <p v-if="!gebaut().length">Keine</p>
   <div class="paar">

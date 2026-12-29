@@ -1,52 +1,53 @@
 <script setup>
-// Nachweis der echten Messung, auch für die gespeicherte Datei
+// Nachweis der echten Messung, für die Mappe und die gespeicherte Datei
 import { inject } from 'vue';
 import { genauOhneNull, komma } from '../../lib/anzeige.js';
 import { BAUTEIL } from '../../lib/kennlinie/konstanten.js';
-import NachweisKopf from '../NachweisKopf.vue';
+import MappenBlatt from '../MappenBlatt.vue';
 import DrahtDiagramm from '../draht/DrahtDiagramm.vue';
 import KennlinienDiagramm from '../kennlinie/KennlinienDiagramm.vue';
+import SchaltplanMuster from '../unterlagen/SchaltplanMuster.vue';
 
 const L = inject('labor');
-const { S, TEXTE, V, teil, messart: { groessen } } = L;
+const { S, TEXTE, t, teil, messart: { groessen } } = L;
 const Diagramm = teil === 'D' ? DrahtDiagramm : KennlinienDiagramm;
 const zahl = (w, { id, stellen }) => (id === 'l' ? genauOhneNull(w.l) : komma(w[id], stellen));
-const antwort = frage => frage.a.find(([wert]) => wert === S.deuten[frage.id])?.[1][0] || '–';
+const antwort = frage => { const a = frage.a.find(([wert]) => wert === S.deuten[frage.id]); return a ? t(a[1]) : '–'; };
+const falsch = frage => !!S.deuten[frage.id] && S.deuten[frage.id] !== frage.r;
 </script>
 
 <template>
-  <NachweisKopf :titel="'Echter Versuch: ' + V.titel" :stand="S" :pruefliste="L.pruefliste()" />
-  <p>Mit echten Geräten gemessen. Die App hat den Aufbau und die Messgeräte nicht gesehen. Sie prüft nur, ob die Messwerte zusammenpassen.</p>
+  <MappenBlatt echt :gemacht="S.gesehen && L.messreihe().ok">
+    <template #vermutung>
+      <h4>{{ t(['Unsere Vermutung', 'Das haben wir geglaubt']) }}</h4>
+      <p>{{ S.vermutung[teil] ? t(TEXTE.vermutung[S.vermutung[teil]]) : '–' }}</p>
+      <p v-if="S.warum" class="text">{{ S.warum }}</p>
+    </template>
 
-  <div class="paar">
-    <div>
-      <h3>Messwerte</h3>
-      <p>{{ BAUTEIL[teil] }}{{ S.aufschrift && ', Aufschrift: ' + S.aufschrift }}, höchstens {{ komma(S.umax) }} V</p>
-      <table>
-        <thead><tr><th v-for="g in groessen" :key="g.id">{{ g.kopf }}</th><th>Hinweis</th></tr></thead>
-        <tbody><tr v-for="(w, i) in L.werte()" :key="i"><td v-for="g in groessen" :key="g.id">{{ zahl(w, g) }}</td><td>{{ L.auffaellig().includes(w) ? 'auffällig' : '' }}</td></tr></tbody>
-      </table>
-    </div>
-    <div>
-      <h3>Diagramm</h3>
-      <Diagramm fest />
-      <p v-if="L.vergleichR && L.vergleichR()">Vergleichsgerade: {{ S.vergleich }} Ω (Angabe der Gruppe)</p>
-    </div>
-  </div>
+    <template v-if="S.gesehen">
+      <h4>Aufbau</h4>
+      <div class="paar"><div><SchaltplanMuster :aufgabe="teil" /></div></div>
+    </template>
 
-  <h3>Berechnete Widerstände</h3>
-  <p v-for="r in L.rechnungen()" :key="r.id">
-    {{ r.name }} ({{ teil === 'D' ? `${genauOhneNull(r.wert.l)} cm, ` : '' }}{{ komma(r.wert.U, 2) }} V, {{ komma(r.wert.I) }} mA): {{ S.rechnung[r.id]?.text || '–' }} Ω,
-    {{ L.rechnungStatus(r) === 'ok' ? 'passt zu den Messwerten' : 'offen oder falsch' }}
-  </p>
+    <h4>Messwerte</h4>
+    <p>{{ BAUTEIL[teil] }}{{ S.aufschrift && ', Aufschrift: ' + S.aufschrift }}, höchstens {{ komma(S.umax) }} V</p>
+    <table>
+      <thead><tr><th v-for="g in groessen" :key="g.id">{{ g.kopf }}</th><th>Hinweis</th></tr></thead>
+      <tbody><tr v-for="(w, i) in L.werte()" :key="i"><td v-for="g in groessen" :key="g.id">{{ zahl(w, g) }}</td><td>{{ L.auffaellig().includes(w) ? 'auffällig' : '' }}</td></tr></tbody>
+    </table>
 
-  <h3>Vermutung</h3>
-  <p>{{ TEXTE.vermutung[S.vermutung[teil]]?.[0] || '–' }}</p>
-  <p class="text">{{ S.warum }}</p>
+    <template v-if="L.rechnungen().length">
+      <h4>{{ t(['Berechnung', 'Rechnung']) }}: R = U : I</h4>
+      <p v-for="r in L.rechnungen()" :key="r.id">
+        {{ r.name }}{{ teil === 'D' ? ` (${genauOhneNull(r.wert.l)} cm)` : '' }}: {{ komma(r.wert.U, 2) }} V, {{ komma(r.wert.I) }} mA, also <b>{{ S.rechnung[r.id]?.text || '–' }} Ω</b>{{ L.rechnungStatus(r) === 'ok' ? '' : ' (offen oder falsch)' }}
+      </p>
+    </template>
 
-  <h3>Deutung</h3>
-  <p v-for="f in L.fragen" :key="f.id">{{ f.f[0] }} <b>{{ antwort(f) }}</b></p>
+    <h4>Diagramm</h4>
+    <div class="bildbreit"><Diagramm fest /></div>
+    <p v-if="L.vergleichR && L.vergleichR()">Vergleichsgerade: {{ S.vergleich }} Ω (Angabe der Gruppe)</p>
 
-  <h3>Eigener Text (von der Lehrkraft zu lesen)</h3>
-  <p class="text">{{ S.text || '–' }}</p>
+    <h4>{{ t(['Deutung', 'Das bedeutet es']) }}</h4>
+    <p v-for="f in L.fragen" :key="f.id">{{ t(f.f) }} <b>{{ antwort(f) }}</b>{{ falsch(f) ? ' (noch nicht richtig)' : '' }}</p>
+  </MappenBlatt>
 </template>

@@ -123,7 +123,7 @@ async function lade(feld) {
             <label class="eintrag datei"><Icon name="laden" />Stand laden<input id="laden" type="file" accept=".html,text/html" @change="lade($event.target)"></label>
             <button id="neubeginn" type="button" class="eintrag" @click="L.ui.loeschfrage = 'karte'"><Icon name="neu" />Neu beginnen</button>
             <Loeschfrage ort="karte" />
-            <Rueckmeldung v-if="!nachweis" zu="nachweis" />
+            <Rueckmeldung zu="nachweis" />
             <Rueckmeldung zu="laden" />
             <p v-if="L.ui.hinweis" class="klein" role="status">{{ L.ui.hinweis }}</p>
           </div>

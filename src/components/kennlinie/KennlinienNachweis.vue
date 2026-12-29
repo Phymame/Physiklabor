@@ -14,10 +14,12 @@ const Diagramm = mitLaenge ? DrahtDiagramm : KennlinienDiagramm;
 const strom = I => komma(I, I % 1 ? 1 : 0);
 const antwort = frage => { const a = frage.a.find(([wert]) => wert === S.deuten[frage.id]); return a ? t(a[1]) : '–'; };
 const falsch = frage => !!S.deuten[frage.id] && S.deuten[frage.id] !== frage.r;
+// Der letzte Punkt der Prüfliste ist das Deuten, alles davor gehört zur Durchführung.
+const gemacht = () => L.pruefliste().slice(0, -1).every(p => p.ok);
 </script>
 
 <template>
-  <MappenBlatt mit-code>
+  <MappenBlatt :gemacht="gemacht()" mit-code>
     <template #vermutung>
       <h4>{{ t(['Meine Vermutung', 'Das habe ich geglaubt']) }}</h4>
       <p>{{ S.vermutung[teil] ? t(TEXTE.vermutung[S.vermutung[teil]]) : '–' }}</p>

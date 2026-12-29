@@ -1,5 +1,5 @@
 // Arbeitsblatt in der App ausfüllen, leer und ausgefüllt drucken: node test/arbeitsblatt.js [Ordner für Bilder]
-const path = require('path'), fs = require('fs'), os = require('os'), { ok, mitApp } = require('./hilfe.js');
+const path = require('path'), fs = require('fs'), os = require('os'), { standSpeichern, pruefeEchtesPdf, ok, mitApp } = require('./hilfe.js');
 const bilder = process.argv[2], KLASSE7 = ['einfach', 'leiter', 'lampen', 'undoder', 'wechselschaltung'], KLASSE9 = ['kennlinie-widerstand', 'kennlinie-lampe'];
 mitApp(async ({ browser: br, adresse: url }) => {
   const kontext = await br.newContext({ viewport: { width: 1200, height: 850 }, acceptDownloads: true }), s = await kontext.newPage(), fehler = []; s.setDefaultTimeout(5000);
@@ -26,7 +26,7 @@ mitApp(async ({ browser: br, adresse: url }) => {
   ok(z.length === 3 && z[0].length === 4 && z[2].length > 8, 'gerade Linien und Freihand gezeichnet'); await bild('zeichnung'); await pdf('zeichnung'); await s.click('#strichZurueck'); ok((await S()).zeichnung.length === 2, 'letzter Strich zurückgenommen');
   await s.reload(); await s.waitForSelector('.blatt'); ok((await S()).zeichnung.length === 2 && (await S()).kopf.gruppe === '3', 'Zeichnung und Kopf nach dem Neuladen erhalten');
   await s.click('#teil-protokoll'); await s.click('#zumNachweis'); ok(await s.locator('#nachweis polyline').count() === 2, 'Zeichnung steht im Nachweis');
-  const [d] = await Promise.all([s.waitForEvent('download'), s.click('#speichern')]), datei = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ab-')), 'x.html'); await d.saveAs(datei); await s.click('#neufrage'); await s.click('#neuja'); ok((await S()).zeichnung.length === 0 && (await S()).kopf.gruppe === '', 'Leeren entfernt auch Zeichnung und Kopf');
+  await pruefeEchtesPdf(s, 'einfach-zeichnung', ['Unser Schaltplan']); const d = await standSpeichern(s), datei = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ab-')), 'x.html'); await d.saveAs(datei); await s.click('#neufrage'); await s.click('#neuja'); ok((await S()).zeichnung.length === 0 && (await S()).kopf.gruppe === '', 'Leeren entfernt auch Zeichnung und Kopf');
   await s.click('#einstellungen'); await s.setInputFiles('#laden', datei); await s.waitForFunction(() => labor.S.zeichnung.length === 2); ok(true, 'Zeichnung aus der Datei geladen');
 
   for (const id of KLASSE9) {

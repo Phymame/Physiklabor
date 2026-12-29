@@ -1,14 +1,12 @@
 <script setup>
 // Fertiger Schaltplan einer Schaltung, nur zum Ansehen
-import { inject } from 'vue';
 import { Stromkreis } from '../../core/index.js';
 import { GRUNDTEILE, MUSTERKABEL } from '../../lib/kennlinie/konstanten.js';
-import { istMessung } from '../../versuche.js';
 import Messplan from '../kennlinie/Messplan.vue';
 import Stromkreisplan from '../stromkreis/Stromkreisplan.vue';
 
-defineProps({ aufgabe: { type: String, required: true } });
-const messen = istMessung(inject('unterlagen').versuch);
+const props = defineProps({ aufgabe: { type: String, required: true } });
+const messen = !Stromkreis.AUFGABEN[props.aufgabe]; // R, L, D: Messversuche
 </script>
 
 <template>

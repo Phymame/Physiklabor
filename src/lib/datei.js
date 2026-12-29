@@ -1,4 +1,4 @@
-// Zwischenstand als eigenständige HTML-Datei: lesbar und später wieder ladbar. Den Nachweis der Simulation macht src/lib/nachweis/pdf.js.
+// Zwischenstand als eigenständige HTML-Datei: lesbar und später wieder ladbar. Den Nachweis als PDF macht src/lib/nachweis/pdf.js.
 const escape = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 function cssOhneSchriften() {
