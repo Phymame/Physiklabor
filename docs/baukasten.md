@@ -42,6 +42,7 @@ Vorbilder: `gleichfoermig` (Messreihe mit Ablauf, Diagramm, Rechnung), `schatten
 - `offen: { 1: [[,], [Satzanfänge]], 2: [[,], []], 3: [[,], []] }`
 - `hilfen: { aufbauen: [[,]], messen | beobachten: [[,]], auswerten: [[,]] }`, vom kleinen Hinweis zum großen.
 - `glossar: [[wort, [,], svg für 100 × 60]]`: zwei bis vier Wörter.
+- `auftrag?: { messen | beobachten | zeichnen | rechnen | …: [,] }`: eigener Arbeitsauftrag statt des allgemeinen Satzes, zum Beispiel welche Größe im Diagramm wohin gehört.
 - `status?(z) → [,]`: kurzer Hinweis in der Ansicht. `gefahr?(z) → [,]` oder nichts: Warnung.
 - `mappe: { weg: [,], echt: [,], merke: [,] }`: Durchführung (Ich / Wir) und Merksatz für das PDF.
 - `kamera?: { schraeg, oben, vorn: [Drehung, Neigung, Abstand], ziel: [x, y, z] }`

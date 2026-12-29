@@ -45,7 +45,7 @@ export default {
     anzeigen: z => [{ art: 'bild', name: ['Der Schirm von vorn', 'So sieht der Schirm aus'], flaeche: '0 0 600 160', svg: schirmbild(z.r) }],
   },
   deuten: [
-    { id: 'd1', f: ['Wie viel Licht kommt in den Kernschatten?', 'Kernschatten: Welches Licht kommt hin?'], r: 'keins', t: ['Schalte die Lampen einzeln ein: Welche beleuchtet diese Stelle?', 'Mach die Lampen einzeln an. Welche leuchtet dorthin?'], a: [['keins', ['Von keiner der beiden Lampen', 'Von keiner Lampe.']], ['eins', ['Von genau einer Lampe', 'Von einer Lampe.']], ['beide', ['Von beiden Lampen', 'Von beiden Lampen.']]] },
+    { id: 'd1', f: ['Von welcher Lampe kommt Licht in den Kernschatten?', 'Kernschatten: Welches Licht kommt hin?'], r: 'keins', t: ['Schalte die Lampen einzeln ein: Welche beleuchtet diese Stelle?', 'Mach die Lampen einzeln an. Welche leuchtet dorthin?'], a: [['eins', ['Von genau einer Lampe', 'Von einer Lampe.']], ['beide', ['Von beiden Lampen', 'Von beiden Lampen.']], ['keins', ['Von keiner der beiden Lampen', 'Von keiner Lampe.']]] },
     { id: 'd2', f: ['Warum ist der Halbschatten heller als der Kernschatten?', 'Warum ist der Halbschatten heller?'], r: 'eine', t: ['Der Gegenstand verdeckt dort nur eine der beiden Lampen.', 'Dort ist nur eine Lampe verdeckt. Und die andere?'], a: [['eine', ['Dorthin kommt noch Licht von einer der Lampen', 'Eine Lampe leuchtet noch dorthin.']], ['duenn', ['Der Gegenstand ist dort dünner', 'Der Gegenstand ist dort dünn.']], ['schirm', ['Der Schirm leuchtet dort selbst', 'Der Schirm leuchtet selbst.']]] },
   ],
   offen: {

@@ -194,7 +194,7 @@ svg.zeichenfeld{display:block;width:100%;height:auto;max-width:640px;background:
 .klasse{display:flex;align-items:center;gap:24px;padding:28px}
 .klasse b{font-size:72px;line-height:1;color:var(--akzent)}.klasse span{flex:1}.klasse strong{display:block;font-size:20px;font-weight:500}.klasse small{font-size:var(--t-text);color:var(--leise)}
 .menuekopf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
-.reiter{display:flex;gap:8px}.reiter a{display:flex;align-items:center;min-height:44px;padding:0 20px;border-radius:var(--radius);background:var(--flaeche);box-shadow:inset 0 0 0 1px var(--linie);color:var(--ink);font-weight:500}
+.reiter{display:flex;flex-wrap:wrap;gap:8px}.reiter a{white-space:nowrap;display:flex;align-items:center;min-height:44px;padding:0 20px;border-radius:var(--radius);background:var(--flaeche);box-shadow:inset 0 0 0 1px var(--linie);color:var(--ink);font-weight:500}
 .reiter [aria-current]{background:var(--hell);box-shadow:inset 0 0 0 2px var(--akzent);color:var(--akzent)}
 .versuche{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
 .karte{display:flex;flex-direction:column;gap:6px;height:100%;padding:16px 18px 18px}
@@ -223,12 +223,12 @@ svg.zeichenfeld{display:block;width:100%;height:auto;max-width:640px;background:
   #drucken{position:fixed;z-index:14;right:14px;bottom:80px}
   #bild{flex:none}
   #tisch{display:block}
-  .buehne{height:min(44vh,360px)}.kompakt .buehne{height:250px}
+  .buehne{display:flex;flex-direction:column}#c3d,#plan{position:relative;inset:auto;flex:none;height:min(42vh,340px)}.kompakt :is(#c3d,#plan){height:240px}
   /* Kamera nach oben: unten rechts lägen die Knöpfe auf Buchsen */
   .umschalter button{padding-inline:10px}
   #blick{top:12px;right:68px;bottom:auto;flex-direction:row;height:48px;align-items:center}#blick button.icon+button.icon{border-top:0}
   .blickwahl{top:68px;bottom:auto;right:12px}
-  #status{max-width:calc(100% - 24px)}
+  #status{position:static;max-width:none;min-height:36px;border-radius:0}
   #plan{padding:64px 8px 52px}
   #diagramm{display:block;padding:8px;container-type:inline-size}#diagramm svg{width:100%}
   #panel{width:auto;flex:1;border:0}

@@ -60,9 +60,9 @@ export default {
 
   deuten: [
     { id: 'd1', f: ['Was gilt für den Schatten?', 'Was stimmt?'], r: 'nah', t: ['Schau in dein Diagramm: Wo liegen die größten Werte?', 'Schau in dein Diagramm. Wo ist der Schatten am größten?'],
-      a: [['nah', ['Je näher die Figur an der Lampe steht, desto größer ist der Schatten', 'Figur nah an der Lampe: großer Schatten.']], ['fern', ['Je weiter die Figur von der Lampe entfernt ist, desto größer ist der Schatten', 'Figur weit weg von der Lampe: großer Schatten.']], ['egal', ['Der Abstand spielt keine Rolle', 'Der Abstand ist egal.']]] },
+      a: [['fern', ['Je weiter die Figur von der Lampe entfernt ist, desto größer ist der Schatten', 'Figur weit weg von der Lampe: großer Schatten.']], ['egal', ['Der Abstand spielt keine Rolle', 'Der Abstand ist egal.']], ['nah', ['Je näher die Figur an der Lampe steht, desto größer ist der Schatten', 'Figur nah an der Lampe: großer Schatten.']]] },
     { id: 'd2', f: ['Warum entsteht überhaupt ein Schatten?', 'Warum gibt es einen Schatten?'], r: 'gerade', t: ['Verfolge einen Lichtstrahl von der Lampe zum Rand der Figur und weiter.', 'Geh mit dem Finger den Weg vom Licht. Was passiert an der Figur?'],
-      a: [['gerade', ['Licht breitet sich geradlinig aus und kommt nicht durch die Figur', 'Licht geht gerade. Es kommt nicht durch die Figur.']], ['dunkel', ['Die Figur sendet Dunkelheit aus', 'Die Figur macht Dunkelheit.']], ['kurve', ['Das Licht läuft in einer Kurve um die Figur herum', 'Das Licht geht um die Figur herum.']]] },
+      a: [['kurve', ['Das Licht läuft in einer Kurve um die Figur herum', 'Das Licht geht um die Figur herum.']], ['gerade', ['Licht breitet sich geradlinig aus und kommt nicht durch die Figur', 'Licht geht gerade. Es kommt nicht durch die Figur.']], ['dunkel', ['Die Figur sendet Dunkelheit aus', 'Die Figur macht Dunkelheit.']]] },
   ],
   offen: {
     1: [['Schreibe auf, was du herausgefunden hast. Nutze die Satzanfänge.', 'Was hast du gelernt? Tippe auf einen Satzanfang und schreibe weiter.'], ['Je näher die Figur an der Lampe steht, …', 'Der Schatten entsteht, weil …']],

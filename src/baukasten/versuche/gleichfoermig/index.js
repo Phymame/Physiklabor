@@ -52,7 +52,7 @@ export default {
     },
   },
   deuten: [
-    { id: 'd1', f: ['Wie sieht das Weg-Zeit-Diagramm einer gleichförmigen Bewegung aus?', 'Wie sieht dein Diagramm aus?'], r: 'gerade', t: ['Schau, wie deine Punkte liegen.', 'Schau auf deine Punkte. Liegen sie auf einer Linie?'], a: [['gerade', ['Eine Gerade durch den Ursprung', 'Eine gerade Linie. Sie beginnt bei 0.']], ['kurve', ['Eine Kurve, die immer steiler wird', 'Eine Kurve. Sie wird steiler.']], ['waagerecht', ['Eine waagerechte Linie', 'Eine Linie ganz waagerecht.']]] },
+    { id: 'd1', f: ['Wie sieht das Weg-Zeit-Diagramm einer gleichförmigen Bewegung aus?', 'Wie sieht dein Diagramm aus?'], r: 'gerade', t: ['Schau, wie deine Punkte liegen.', 'Schau auf deine Punkte. Liegen sie auf einer Linie?'], a: [['waagerecht', ['Eine waagerechte Linie', 'Eine Linie ganz waagerecht.']], ['gerade', ['Eine Gerade durch den Ursprung', 'Eine gerade Linie. Sie beginnt bei 0.']], ['kurve', ['Eine Kurve, die immer steiler wird', 'Eine Kurve. Sie wird steiler.']]] },
     { id: 'd2', f: ['Ein zweiter Wagen ist schneller. Wie liegt seine Gerade im Diagramm?', 'Ein anderer Wagen ist schneller. Wie ist seine Linie?'], r: 'steiler', t: ['Der schnellere Wagen kommt in derselben Zeit weiter.', 'Schneller heißt: gleiche Zeit, mehr Weg.'], a: [['steiler', ['Sie ist steiler', 'Sie ist steiler.']], ['flacher', ['Sie ist flacher', 'Sie ist flacher.']], ['gleich', ['Sie ist genauso steil', 'Sie ist gleich.']]] },
   ],
   offen: {
