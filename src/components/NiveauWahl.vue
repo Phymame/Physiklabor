@@ -1,12 +1,9 @@
 <script setup>
 // Niveau wählen, gleich in Simulation und echtem Versuch
+import { NIVEAUS } from '../lib/niveaus.js';
+
 defineProps({ niveau: { type: Number, required: true } });
 defineEmits(['waehle']);
-const NIVEAUS = [
-  { wert: 1, name: 'Kreis', info: 'geführt', form: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z' },
-  { wert: 2, name: 'Dreieck', info: 'teilweise geführt', form: 'M12 3l10 18H2z' },
-  { wert: 3, name: 'Quadrat', info: 'offen', form: 'M4 4h16v16H4z' },
-];
 </script>
 
 <template>
