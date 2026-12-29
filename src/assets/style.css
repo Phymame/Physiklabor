@@ -127,18 +127,26 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 .nachweis .text{white-space:pre-wrap;overflow-wrap:anywhere}
 
 /* Echter Versuch: Unterlagen als Blatt, zum Lesen und Drucken */
-.unterlagen{max-width:900px;margin:0 auto;padding:20px;display:flex;flex-direction:column;gap:14px}
-.leiste{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px}
-.stufe,.gruppenzahl{display:flex;align-items:center;gap:10px}.stufe select{width:auto}.leiste .schalter{gap:12px}
+.tabs{flex:none;width:104px;padding:12px 6px;display:flex;flex-direction:column;gap:4px;background:var(--flaeche);border-right:1px solid var(--linie)}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0;border-color:transparent;background:none;font-size:var(--t-klein);line-height:18px;font-weight:500;color:var(--leise)}
+.tabs button[aria-pressed=true]{background:var(--hell);border-color:transparent;color:var(--akzent)}
+.planflaeche{position:relative;flex:1;padding:72px 24px 24px;background:var(--papier)}.planflaeche>svg{display:block;width:100%;height:100%}
+.verborgen{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;color:#1e2229}
+.lesen{flex:none;width:var(--spalte);overflow-y:auto;background:var(--flaeche);border-left:1px solid var(--linie)}
+.lesen .blatt{border:0;border-radius:0;padding:20px 20px 96px}
+.breit .lesen{flex:1;width:auto;padding:24px;border:0;background:none}
+.breit .blatt{max-width:820px;margin:0 auto;padding:clamp(16px,4vw,36px);border:1px solid var(--linie);border-radius:var(--radius-karte)}
+#drucken{right:20px;bottom:20px;width:56px;height:56px;color:var(--akzent)}
+.gruppenzahl{display:flex;align-items:center;gap:10px}
 input[type=number]{width:90px;min-height:44px;padding:8px 12px;border:1px solid var(--rand);border-radius:var(--radius);background:var(--flaeche)}
-.blatt{background:var(--flaeche);border:1px solid var(--linie);border-radius:var(--radius-karte);padding:clamp(16px,4vw,36px);display:flex;flex-direction:column;gap:18px}
+.blatt{background:var(--flaeche);display:flex;flex-direction:column;gap:18px}
 .blatt section{display:flex;flex-direction:column;gap:10px}
 .blatt h2{font-size:var(--t-aufgabe)}
 .blatt ul,.blatt ol{margin:0;padding-left:24px;display:grid;gap:6px;max-width:68ch}
 .blatt .sicherheit{padding:16px 18px;border:2px solid var(--akzent);border-radius:var(--radius)}
 .blatt .material{list-style:none;padding:0;gap:0 24px;max-width:none;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
 .material label{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 0;cursor:pointer}.material small{display:block;font-size:var(--t-klein);line-height:20px;color:var(--leise)}
-.blatt .muster svg{max-height:340px}
+.nurdruck{display:none}
 .blatt dl{margin:0;display:grid;gap:4px}.blatt dt{font-weight:500}.blatt dd{margin:0 0 8px}
 .kopfzeile{display:flex;flex-wrap:wrap;gap:8px 20px;max-width:none}.kopfzeile span{flex:1 1 150px;padding-bottom:4px;border-bottom:1px solid var(--rand)}
 .linien i{display:block;height:34px;border-bottom:1px solid var(--rand)}
@@ -173,7 +181,12 @@ input[type=number]{width:90px;min-height:44px;padding:8px 12px;border:1px solid 
   /* Umschalter in eigener Zeile, die beim Scrollen verschwindet */
   .kopf:has(.modus){top:-52px}.kopf:has(.modus) .appbar{height:auto;flex-wrap:wrap;padding-bottom:6px}
   .modus{order:-1;width:100%;margin-top:4px}.modus a{flex:1}
-  .unterlagen{padding:14px 12px}
+  /* Links fehlt der Platz: Tabs unten, Schaltplan über der Anleitung */
+  .tabs{position:fixed;z-index:15;left:0;right:0;bottom:0;width:auto;flex-direction:row;padding:4px 8px;border:0;border-top:1px solid var(--linie)}.tabs button{flex:1;gap:2px;padding:6px 0}
+  .planflaeche{flex:none;height:270px;padding:12px}.planflaeche:has(.umschalter){height:320px;padding-top:68px}
+  .lesen{width:auto;border:0;overflow:visible}.lesen .blatt{padding-bottom:150px}
+  .breit .lesen{padding:12px 12px 150px}.breit .blatt{padding-bottom:20px}
+  #drucken{position:fixed;z-index:14;right:14px;bottom:80px}
   #bild{flex:none}
   #tisch{display:block}
   .buehne{height:min(44vh,360px)}.kompakt .buehne{height:250px}
@@ -199,10 +212,11 @@ input[type=number]{width:90px;min-height:44px;padding:8px 12px;border:1px solid 
 @media print{
   :root,:root[data-theme]{color-scheme:light;--grund:#fff}
   @page{margin:14mm}
-  .echt .kopf,.leiste,.nichtdrucken,.gruppenzahl{display:none!important}
-  .unterlagen{max-width:none;padding:0}
-  .blatt{border:0;border-radius:0;padding:0;gap:14px}
-  .blatt .muster svg{max-height:62mm}
+  .echt .kopf,.tabs,.planflaeche,.echt .karte-tisch,.echt #drucken,.nichtdrucken,.gruppenzahl{display:none!important}
+  .versuch.echt{display:block;height:auto;min-height:0}.echt main{display:block!important}
+  .echt .lesen{width:auto;padding:0;border:0;overflow:visible}
+  .echt .blatt{max-width:none;border:0;border-radius:0;padding:0;gap:14px}
+  .nurdruck{display:block}.blatt .muster svg{max-height:62mm}
   .material label{min-height:0}.gitter{max-height:120mm}
   .sicherheit,.muster,.gitter,.zeichenfeld,.ausfuellen,tr,li,dd{break-inside:avoid}
   h2,h3,dt{break-after:avoid}

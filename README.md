@@ -53,6 +53,7 @@ Farben, Schriftgrößen und Radien stehen als Variablen in `src/assets/tokens.cs
 - **Rückmeldungen:** nie nur über Farbe, immer mit Icon und Text (`Meldung.vue`).
 - **Übersicht:** erst die Klasse (`#start`), dann ihre Versuche (`#klasse-7`).
 - **Versuchsseite:** App Bar mit Fortschritt, Tisch links, Aufgabe rechts. Einstellungen und Wörter liegen als Karte auf dem Tisch (`TischKarte.vue`). Bis 860 px Breite steht alles untereinander.
+- **Echter Versuch:** gleicher Aufbau. Tabs links (auf dem Handy unten), Schaltplan statt Tisch, Anleitung rechts, Einstellungen am Zahnrad, Drucken unten rechts.
 
 ## Tests
 
