@@ -177,6 +177,11 @@ input[type=number]{width:90px;min-height:44px;padding:8px 12px;border:1px solid 
 .karte progress{appearance:none;width:72px;height:4px;border:0;border-radius:2px;overflow:hidden;background:var(--linie)}.karte progress::-webkit-progress-bar{background:var(--linie)}.karte progress::-webkit-progress-value{background:var(--akzent)}.karte progress::-moz-progress-bar{background:var(--akzent)}
 @media(hover:hover){.klasse:hover,.karte:hover{border-color:var(--akzent)}}
 
+/* Textseite: Datenschutz */
+.menue.textseite{max-width:760px}.textseite section{display:flex;flex-direction:column;gap:10px}
+.textseite h2{font-size:var(--t-aufgabe)}.textseite ul{margin:0;padding-left:24px;display:grid;gap:6px;max-width:68ch}
+.textlink{display:inline-block;padding:12px 8px}
+
 /* Handy und schmales Tablet: untereinander, die Seite scrollt */
 @media(max-width:860px){
   .versuch{height:auto;min-height:100vh;min-height:100dvh}

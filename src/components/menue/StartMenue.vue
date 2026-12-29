@@ -22,7 +22,7 @@ defineProps({ auswahl: { type: Object, default: null } }); // gewählte Klasse
         </a>
       </li>
     </ul>
-    <p class="klein">Ohne Anmeldung. Alles bleibt in diesem Browser gespeichert.</p>
+    <p class="klein">Ohne Anmeldung. Alles bleibt in diesem Browser gespeichert. <a class="textlink" href="#datenschutz">Datenschutz</a></p>
   </main>
   <main v-else class="menue">
     <div class="menuekopf">
@@ -37,6 +37,6 @@ defineProps({ auswahl: { type: Object, default: null } }); // gewählte Klasse
         <VersuchKarte v-for="v in thema.versuche" :key="v.id" :versuch="v" :schritt="begonnen(v.id)" />
       </ul>
     </template>
-    <p class="klein">Ohne Anmeldung. Alles bleibt in diesem Browser gespeichert.</p>
+    <p class="klein">Ohne Anmeldung. Alles bleibt in diesem Browser gespeichert. <a class="textlink" href="#datenschutz">Datenschutz</a></p>
   </main>
 </template>

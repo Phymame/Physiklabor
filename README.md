@@ -2,6 +2,8 @@
 
 Virtuelle Physikversuche für die Gemeinschaftsschule als Web-App mit Vue 3 und Vite. Die App läuft vollständig im Browser, ohne Accounts und ohne fremde Dienste.
 
+**Zur App: <https://phymame.github.io/Physiklabor/>**
+
 ```bash
 npm install
 npm run dev      # zum Entwickeln
@@ -21,6 +23,12 @@ npm run build    # fertige App im Ordner dist/, gehört auf einen Webserver
 Jeder Versuch hat zwei Modi: **Simulation** und **Echter Versuch**. Der echte Versuch zeigt Material, Sicherheit, Aufbau, Arbeitsblatt und eine Seite für die Lehrkraft, alles druckbar. Er hat eine eigene Adresse mit dem Zusatz `/real`, zum Beispiel `#einfach/real`. In Klasse 7 trägt die Gruppe ihre Beobachtungen im Protokoll ein und speichert einen Nachweis. Messwerte der Kennlinien kommen bisher auf das Arbeitsblatt. Simulation und echter Versuch haben getrennte Speicherstände und Dateien.
 
 Maßstab für neue Versuche: eine Forscherfrage, ein Aufbau, eine Messreihe oder Beobachtung, ein kurzer Nachweis. Ziel ist eine Einzelstunde.
+
+## Veröffentlichung
+
+Jede Änderung an `main` wird automatisch getestet, gebaut und auf GitHub Pages veröffentlicht (`.github/workflows/pages.yml`).
+
+Die Datenschutzhinweise stehen unter `#datenschutz` (`src/components/Datenschutz.vue`), Name und Kontakt dafür in `src/betreiber.js`. Wer die App selbst veröffentlicht, passt beides an. Das gilt auch, wenn sich Hosting oder Speicherung ändern.
 
 ## Aufbau
 
@@ -59,3 +67,7 @@ Farben, Schriftgrößen und Radien stehen als Variablen in `src/assets/tokens.cs
 ## Tests
 
 `npm test` prüft Physik, Prüfregeln, Kabelwege und Unterlagen. `npm run test:e2e` baut die App und spielt alle Versuche im Browser durch (braucht Playwright, einmalig `npx playwright install chromium`). Einzelne Läufe: siehe Kopfzeile der Dateien in `test/`.
+
+## Lizenz
+
+[MIT](LICENSE). Mitgeliefert werden three.js (MIT) und die Schrift Atkinson Hyperlegible Next (SIL Open Font License), Lizenztexte in `public/lib/`.

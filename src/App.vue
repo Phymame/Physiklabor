@@ -1,12 +1,13 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
 import { klasseZu, versuchZu } from './versuche.js';
+import Datenschutz from './components/Datenschutz.vue';
 import StartMenue from './components/menue/StartMenue.vue';
 import VersuchLayout from './components/VersuchLayout.vue';
 import UnterlagenAnsicht from './components/unterlagen/UnterlagenAnsicht.vue';
 
 const app = document.getElementById('app');
-const seite = ref(null); // Kennung des Versuchs ('einfach', als echter Versuch 'einfach/real'), 'klasse-7' oder 'start'
+const seite = ref(null); // Kennung des Versuchs ('einfach', als echter Versuch 'einfach/real'), 'klasse-7', 'datenschutz' oder 'start'
 const stand = ref(null);
 const versuchAus = adresse => versuchZu(adresse?.split('/')[0]);
 const versuch = computed(() => versuchAus(seite.value));
@@ -16,12 +17,12 @@ const ausAdresse = () => location.hash.slice(1);
 async function zeigeSeite(id, neuerStand = null) {
   const vorher = seite.value;
   const v = versuchAus(id);
-  const neu = (v && v.id + (id.endsWith('/real') ? '/real' : '')) || klasseZu(id)?.id || 'start';
+  const neu = (v && v.id + (id.endsWith('/real') ? '/real' : '')) || klasseZu(id)?.id || (id === 'datenschutz' ? id : 'start');
   if (vorher === neu) return;
   stand.value = neuerStand;
   seite.value = neu;
   app.dataset.seite = neu;
-  document.title = v ? `${v.titel} – Physiklabor` : klasseZu(neu) ? `Klasse ${klasseZu(neu).klasse} – Physiklabor` : 'Physiklabor';
+  document.title = v ? `${v.titel} – Physiklabor` : klasseZu(neu) ? `Klasse ${klasseZu(neu).klasse} – Physiklabor` : neu === 'datenschutz' ? 'Datenschutz – Physiklabor' : 'Physiklabor';
   if (!vorher) return;
   await nextTick();
   scrollTo(0, 0);
@@ -48,5 +49,6 @@ onUnmounted(() => removeEventListener('hashchange', beiAdresse));
 <template>
   <UnterlagenAnsicht v-if="echt" :key="seite" :versuch="versuch" :stand="stand" />
   <VersuchLayout v-else-if="versuch" :key="versuch.id" :versuch="versuch" :stand="stand" />
+  <Datenschutz v-else-if="seite === 'datenschutz'" />
   <StartMenue v-else-if="seite" :auswahl="klasseZu(seite)" />
 </template>

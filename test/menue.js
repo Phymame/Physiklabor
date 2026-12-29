@@ -16,6 +16,10 @@ mitApp(async ({ browser: br, adresse: url }) => {
       for (const id of await s.locator('.karte').evaluateAll(a => a.map(x => x.hash.slice(1)))) { ids.push(id); klasseVon[id] = k; }
       await s.goBack(); await s.waitForSelector('.klasse'); ok(await s.evaluate(() => document.querySelectorAll('.karte').length) === 0, k + ': Zurück-Taste führt zur Klassenauswahl');
     }
+    await s.click('a[href="#datenschutz"]'); await s.waitForSelector('.textseite'); ok(await titel() === 'Datenschutzhinweise' && /Datenschutz/.test(await s.title()), 'Datenschutzhinweise vom Start aus erreichbar'); await bild('datenschutz');
+    await s.reload(); ok(await titel() === 'Datenschutzhinweise', 'Datenschutzhinweise haben eine eigene Adresse');
+    await s.setViewportSize({ width: 360, height: 760 }); ok(await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Datenschutzhinweise passen auf 360 px'); await s.setViewportSize({ width: 1200, height: 850 });
+    await s.click('#zumMenue'); await s.waitForSelector('.klasse');
     ok(new Set(ids).size === 7, 'alle sieben Versuche erreichbar');
     for (const id of ids) {
       await s.evaluate(h => { location.hash = h; }, klasseVon[id]); await s.waitForSelector('#v-' + id); const name = await s.textContent(`#v-${id} strong`); await s.click('#v-' + id); await s.waitForSelector('#schritte button');
