@@ -1,8 +1,9 @@
 <script setup>
 import { inject } from 'vue';
+import Einstellungen from './Einstellungen.vue';
 import Icon from './Icon.vue';
-import ModusWahl from './ModusWahl.vue';
 import SchritteNav from './SchritteNav.vue';
+import ZahnradKarte from './ZahnradKarte.vue';
 
 defineProps({ versuch: { type: Object, required: true } });
 const L = inject('labor');
@@ -16,11 +17,7 @@ const L = inject('labor');
         <h1 tabindex="-1">{{ versuch.titel }}</h1>
         <p id="frage">{{ L.t(L.frage) }}</p>
       </div>
-      <ModusWahl :versuch="versuch" />
-      <button
-        id="einstellungen" type="button" class="icon" aria-label="Einstellungen" title="Einstellungen"
-        :aria-expanded="L.ui.karte === 'einstellungen'" @click="L.schalteKarte('einstellungen')"
-      ><Icon name="zahnrad" /></button>
+      <ZahnradKarte :offen="L.ui.karte === 'einstellungen'" @schalte="L.schalteKarte('einstellungen')"><Einstellungen :digital="versuch.digital" /></ZahnradKarte>
     </div>
     <SchritteNav />
   </header>

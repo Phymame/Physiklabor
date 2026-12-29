@@ -30,7 +30,7 @@ async function lauf(br, basis, was, niveau) {
   if (was === 'einfach') {
     await klick('#g1-ja'); await klick('#pf-sicher'); ok(/230 V/.test(await text()), N + 'falsche Sicherheitsantwort wird erklärt'); await fragen('sicher'); await klick('#weiter');
     ok(await s.locator('.muster').count() === (niveau === 3 ? 0 : 1), N + 'Vorlage passend zum Niveau');
-    if (niveau === 1) { await kabel([['bat+', 'bat-']]); ok(/Kurzschluss/.test(await s.textContent('#status')), N + 'Kurzschluss sofort gemeldet'); await klick('#zurueck'); }
+    if (niveau === 1) { await kabel([['bat+', 'bat-']]); ok(/Kurzschluss/.test(await s.textContent('#status')), N + 'Kurzschluss sofort gemeldet'); await klick('#rueckgaengig'); }
     await baue('einfach'); ok((await hell()).lampe1 < 0.01, N + 'Lampe aus bei offenem Schalter'); await klick('#k-schalter1'); ok((await hell()).lampe1 > 0.9, N + 'Lampe an bei geschlossenem Schalter'); await klick('#naechster'); await fragen('zeichen'); await bild('bau'); await klick('#weiter');
     await fragen('energie'); await bild('deuten'); return abschluss();
   }

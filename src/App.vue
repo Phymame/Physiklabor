@@ -26,7 +26,7 @@ async function zeigeSeite(id, neuerStand = null) {
   if (!vorher) return;
   await nextTick();
   scrollTo(0, 0);
-  const ziel = document.getElementById(`v-${vorher.split('/')[0]}`) || app.querySelector('h1');
+  const ziel = document.getElementById(`v-${vorher.replace('/', '-')}`) || app.querySelector('h1');
   ziel?.focus({ preventScroll: !!v });
 }
 const beiAdresse = () => zeigeSeite(ausAdresse());

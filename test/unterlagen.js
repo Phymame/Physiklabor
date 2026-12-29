@@ -7,11 +7,10 @@ mitApp(async ({ browser: br, adresse: url }) => {
   const bild = n => bilder && s.screenshot({ path: path.join(bilder, `echt-${n}.png`), fullPage: true }), text = () => s.textContent('.blatt');
   const zuBreit = () => s.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
-  await s.goto(url + '#einfach'); await s.waitForSelector('#schritte'); await s.click('#ansicht2d'); await s.click('[data-buchse="bat+"]'); await s.click('#s2'); await s.click('#modusEcht'); await s.waitForSelector('.blatt');
-  ok(new URL(s.url()).hash === '#einfach/real' && await s.locator('canvas').count() === 0, 'Umschalten zeigt die Unterlagen unter eigener Adresse, ohne 3D');
+  await s.goto(url + '#einfach'); await s.waitForSelector('#schritte'); await s.click('#ansicht2d'); await s.click('[data-buchse="bat+"]'); await s.click('#s2'); ok(await s.locator('.modus').count() === 0, 'kein Umschalter mehr in der App Bar'); await s.click('#zumMenue'); await s.click('.karte:has(#v-einfach) strong'); ok(new URL(s.url()).hash === '#klasse-7', 'Klick auf die Karte selbst startet nichts'); await s.click('#v-einfach-real'); await s.waitForSelector('.blatt');
+  ok(new URL(s.url()).hash === '#einfach/real' && await s.locator('canvas').count() === 0, 'Knopf „Echter Versuch“ zeigt die Unterlagen unter eigener Adresse, ohne 3D');
   await s.reload(); await s.waitForSelector('.blatt'); ok(true, 'direkter Link öffnet den echten Versuch');
-  await s.click('#modusSimulation'); await s.waitForSelector('#schritte'); ok(await s.getAttribute('#s2', 'aria-current') === 'step', 'Simulation geht dort weiter, wo sie war');
-  await s.goBack(); await s.waitForSelector('.blatt'); await s.click('#zumMenue'); await s.waitForSelector('.karte'); ok(await s.evaluate(() => document.activeElement.id) === 'v-einfach', 'zurück im Menü liegt der Fokus auf der Karte');
+  await s.click('#zumMenue'); await s.waitForSelector('.karte'); ok(await s.evaluate(() => document.activeElement.id) === 'v-einfach-real', 'zurück im Menü liegt der Fokus auf dem Knopf „Echter Versuch“'); await s.click('#v-einfach'); await s.waitForSelector('#schritte'); ok(await s.getAttribute('#s2', 'aria-current') === 'step', 'Simulation geht dort weiter, wo sie war');
 
   for (const id of VERSUCHE) {
     await s.evaluate(h => { location.hash = h; }, id + '/real'); await s.waitForFunction(h => document.querySelector('#app').dataset.seite === h, id + '/real');
@@ -32,7 +31,7 @@ mitApp(async ({ browser: br, adresse: url }) => {
   await s.emulateMedia({ media: 'screen', colorScheme: 'light' });
   for (const w of [360, 720, 900]) { await s.setViewportSize({ width: w, height: 780 });
     for (const id of VERSUCHE) { await s.evaluate(h => { location.hash = h; }, id + '/real'); await s.waitForFunction(h => document.querySelector('#app').dataset.seite === h, id + '/real'); for (const teil of await s.locator('.tabs button').evaluateAll(b => b.map(x => x.id.slice(5)))) { await s.click('#teil-' + teil); const u = await zuBreit(); if (u > 0) ok(false, `${id}, ${teil} bei ${w}px zu breit: ${u}`); if (w === 360 && id === 'kennlinie-lampe') await bild('handy-' + teil); } } }
-  await s.setViewportSize({ width: 360, height: 780 }); await s.click('#modusSimulation'); await s.waitForSelector('#schritte'); await bild('handy-simulation'); ok(await zuBreit() <= 0, 'Simulation mit Umschalter passt auf 360 px');
-  await s.emulateMedia({ colorScheme: 'dark' }); await s.setViewportSize({ width: 1200, height: 850 }); await bild('simulation-dunkel'); await s.click('#modusEcht'); await s.waitForSelector('.blatt'); await bild('dunkel');
+  await s.setViewportSize({ width: 360, height: 780 }); await s.evaluate(() => { location.hash = 'kennlinie-lampe'; }); await s.waitForSelector('#schritte'); await bild('handy-simulation'); ok(await zuBreit() <= 0, 'Simulation passt auf 360 px');
+  await s.emulateMedia({ colorScheme: 'dark' }); await s.setViewportSize({ width: 1200, height: 850 }); await bild('simulation-dunkel'); await s.evaluate(() => { location.hash = 'kennlinie-lampe/real'; }); await s.waitForSelector('.blatt'); await bild('dunkel');
   ok(!fehler.length, 'keine Browserfehler ' + fehler.join(' | '));
 });

@@ -60,8 +60,8 @@ Farben, Schriftgrößen und Radien stehen als Variablen in `src/assets/tokens.cs
 - **Schrift:** 400 für Text, 500 für Beschriftungen, 600 nur für Überschriften und den Hauptknopf. Links sind nicht unterstrichen.
 - **Knöpfe:** `haupt` höchstens einmal je Ansicht, sonst Standard, `still` oder `icon` (immer mit `aria-label`). Icons stehen in `src/components/Icon.vue`.
 - **Rückmeldungen:** nie nur über Farbe, immer mit Icon und Text (`Meldung.vue`).
-- **Übersicht:** erst die Klasse (`#start`), dann ihre Versuche (`#klasse-7`).
-- **Versuchsseite:** App Bar mit Fortschritt, Tisch links, Aufgabe rechts. Einstellungen und Wörter liegen als Karte auf dem Tisch (`TischKarte.vue`). Bis 860 px Breite steht alles untereinander.
+- **Übersicht:** erst die Klasse (`#start`), dann ihre Versuche (`#klasse-7`). Jede Karte startet mit zwei Knöpfen: Simulation (`#einfach`) oder echter Versuch (`#einfach/real`).
+- **Versuchsseite:** App Bar mit Fortschritt, Tisch links, Aufgabe rechts. Einstellungen klappen unter dem Zahnrad auf (`ZahnradKarte.vue`), Wörter liegen als Karte auf dem Tisch (`TischKarte.vue`). „Rückgängig“ oben rechts auf dem Tisch nimmt die letzte Aktion im Schritt zurück (`useVerlauf.js`). Bis 860 px Breite steht alles untereinander.
 - **Echter Versuch:** gleicher Aufbau. Tabs links (auf dem Handy unten), Schaltplan statt Tisch, Anleitung rechts, Einstellungen am Zahnrad, Drucken unten rechts.
 
 ## Tests

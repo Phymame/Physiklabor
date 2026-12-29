@@ -41,16 +41,13 @@ legend{font-weight:500;padding:0;margin-bottom:8px}
 
 /* App Bar und Fortschritt */
 .kopf{position:sticky;top:0;z-index:20;background:var(--flaeche);border-bottom:1px solid var(--linie);flex:none}
-.appbar{display:flex;align-items:center;gap:4px;height:56px;padding:0 8px}
+.appbar{position:relative;display:flex;align-items:center;gap:4px;height:56px;padding:0 8px}
 .appbar .titel{flex:1;padding:0 4px}
 .appbar h1{font-size:17px;line-height:22px}
-.appbar p{font-size:var(--t-klein);line-height:18px;color:var(--leise);max-width:none}
-.appbar h1,.appbar p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.titel p{font-size:var(--t-klein);line-height:18px;color:var(--leise);max-width:none}
+.titel h1,.titel p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .appbar .marke{color:var(--ink);padding-left:12px;font-size:17px;font-weight:600}
 .appbar a.icon{display:flex;align-items:center;justify-content:center;width:44px;height:44px;color:var(--ink);border-radius:var(--radius);flex:none}
-.modus{display:flex;flex:none;gap:2px;padding:2px;border-radius:var(--radius);box-shadow:inset 0 0 0 1px var(--linie)}
-.modus a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:var(--radius);color:var(--leise);font-size:15px;font-weight:500;white-space:nowrap}
-.modus [aria-current]{background:var(--hell);color:var(--akzent)}
 #schritte{list-style:none;margin:0 auto;padding:4px 16px 8px;max-width:1040px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 #schritte li{position:relative}
 #schritte li:not(:last-child)::before{content:"";position:absolute;top:12px;left:50%;width:100%;height:4px;background:var(--linie)}
@@ -71,9 +68,10 @@ legend{font-weight:500;padding:0;margin-bottom:8px}
 #c3d{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 #plan{position:absolute;inset:0;background:var(--papier);padding:64px 72px 60px 16px}#plan svg{display:block;width:100%;height:100%}
 #plan [role=button]{cursor:pointer}#plan [role=button]:focus-visible{outline:none}#plan [role=button]:focus-visible .hof{stroke:#1746d1;stroke-width:5}
-.schwebt{position:absolute;z-index:2;background:var(--flaeche);border-radius:var(--radius);box-shadow:var(--schatten)}
+.schwebt{position:absolute;z-index:2;background:var(--flaeche);border-radius:var(--radius);box-shadow:var(--schatten)}button.schwebt{background:var(--flaeche)}
 .umschalter{left:12px;top:12px;padding:2px;display:flex}.umschalter button{min-height:44px;border-color:transparent;background:none;font-weight:500;color:var(--leise);padding-inline:14px;font-size:15px}
 .umschalter button[aria-pressed=true]{background:var(--hell);color:var(--akzent)}
+#rueckgaengig{right:12px;top:12px;width:48px;height:48px}#rueckgaengig:disabled{opacity:1;color:var(--rand)}
 #blick{right:12px;bottom:12px;display:flex;flex-direction:column}#blick button.icon+button.icon{border-top:1px solid var(--linie);border-radius:0 0 var(--radius) var(--radius)}
 .blickwahl{right:68px;bottom:12px;padding:4px;display:flex;flex-direction:column}.blickwahl button{border-color:transparent;background:none;text-align:left}
 #status{position:absolute;z-index:1;left:12px;bottom:12px;max-width:min(420px,calc(100% - 80px));padding:8px 12px;border-radius:var(--radius);background:rgba(30,34,41,.88);color:#fff;font-size:var(--t-klein);line-height:20px;pointer-events:none}
@@ -90,10 +88,10 @@ legend{font-weight:500;padding:0;margin-bottom:8px}
 .fuss .haupt{margin-left:auto}
 .fuss .still{display:flex;align-items:center;gap:8px;padding-inline:8px}
 
-/* Karte auf dem Tisch: Einstellungen und Wörter */
-.karte-tisch{position:absolute;z-index:10;top:12px;right:calc(var(--spalte) + 12px);width:330px;max-height:calc(100% - 24px);overflow-y:auto;padding:8px 18px 14px;background:var(--flaeche);border-radius:var(--radius-karte);box-shadow:var(--schatten-karte);display:flex;flex-direction:column;gap:14px}
-.breit .karte-tisch{right:12px}
-.karte-tisch header{display:flex;align-items:center;justify-content:space-between;margin-right:-10px}.karte-tisch h2{font-size:18px}
+/* Klappkarte: Einstellungen unter dem Zahnrad, Wörter auf dem Tisch (unter „Rückgängig“) */
+.klappkarte{position:absolute;z-index:10;top:52px;right:8px;width:min(330px,calc(100vw - 16px));max-height:calc(100dvh - 64px);overflow-y:auto;padding:8px 18px 14px;background:var(--flaeche);border-radius:var(--radius-karte);box-shadow:var(--schatten-karte);display:flex;flex-direction:column;gap:14px}
+.karte-tisch{top:68px;right:calc(var(--spalte) + 12px);max-height:calc(100% - 80px)}.breit .karte-tisch{right:12px}
+.klappkarte header{display:flex;align-items:center;justify-content:space-between;margin-right:-10px}.klappkarte h2{font-size:18px}
 .gruppe{display:flex;flex-direction:column;gap:6px}.gruppe legend,.gruppe>h3,.beschriftung{margin:0 0 2px;font-size:var(--t-klein);line-height:20px;font-weight:500;color:var(--leise)}
 .niveau{margin-bottom:8px}.niveau:last-child{margin-bottom:0}.niveau span{flex:1}.niveau small{font-size:var(--t-klein);color:var(--leise)}
 .niveau input{position:absolute;opacity:0;width:1px;height:1px}.niveau:has(:focus-visible),.datei:focus-within{outline:3px solid var(--fokus);outline-offset:2px}
@@ -171,11 +169,13 @@ input[type=number]{width:90px;min-height:44px;padding:8px 12px;border:1px solid 
 .reiter [aria-current]{background:var(--hell);box-shadow:inset 0 0 0 2px var(--akzent);color:var(--akzent)}
 .versuche{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
 .karte{display:flex;flex-direction:column;gap:6px;height:100%;padding:16px 18px 18px}
-.karte svg{display:block;width:100%;height:112px;margin-bottom:8px;background:var(--papier);border-radius:8px}
-.karte strong{font-size:var(--t-liste);line-height:24px;font-weight:500}.karte span{font-size:15px;line-height:22px;color:var(--leise)}
+.karte>svg{display:block;width:100%;height:112px;margin-bottom:8px;background:var(--papier);border-radius:8px}
+.karte strong{font-size:var(--t-liste);line-height:24px;font-weight:500}.karte>span{font-size:15px;line-height:22px;color:var(--leise)}
 .karte em{display:flex;align-items:center;gap:10px;font-style:normal;font-size:var(--t-klein);color:var(--leise)}
+.starten{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:10px}.starten a{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 8px;border:1px solid var(--akzent);border-radius:var(--radius);color:var(--akzent);font-size:15px;font-weight:500;white-space:nowrap}
+@media(hover:hover){.starten a:hover{background:var(--hell)}}
 .karte progress{appearance:none;width:72px;height:4px;border:0;border-radius:2px;overflow:hidden;background:var(--linie)}.karte progress::-webkit-progress-bar{background:var(--linie)}.karte progress::-webkit-progress-value{background:var(--akzent)}.karte progress::-moz-progress-bar{background:var(--akzent)}
-@media(hover:hover){.klasse:hover,.karte:hover{border-color:var(--akzent)}}
+@media(hover:hover){.klasse:hover{border-color:var(--akzent)}}
 
 /* Textseite: Datenschutz */
 .menue.textseite{max-width:760px}.textseite section{display:flex;flex-direction:column;gap:10px}
@@ -186,9 +186,6 @@ input[type=number]{width:90px;min-height:44px;padding:8px 12px;border:1px solid 
 @media(max-width:860px){
   .versuch{height:auto;min-height:100vh;min-height:100dvh}
   .versuch main{flex-direction:column}
-  /* Umschalter in eigener Zeile, die beim Scrollen verschwindet */
-  .kopf:has(.modus){top:-52px}.kopf:has(.modus) .appbar{height:auto;flex-wrap:wrap;padding-bottom:6px}
-  .modus{order:-1;width:100%;margin-top:4px}.modus a{flex:1}
   /* Links fehlt der Platz: Tabs unten, Schaltplan über der Anleitung */
   .tabs{position:fixed;z-index:15;left:0;right:0;bottom:0;width:auto;flex-direction:row;padding:4px 8px;border:0;border-top:1px solid var(--linie)}.tabs button{flex:1;gap:2px;padding:6px 0}
   .planflaeche{flex:none;height:270px;padding:12px}.planflaeche:has(.umschalter){height:320px;padding-top:68px}
@@ -199,7 +196,8 @@ input[type=number]{width:90px;min-height:44px;padding:8px 12px;border:1px solid 
   #tisch{display:block}
   .buehne{height:min(44vh,360px)}.kompakt .buehne{height:250px}
   /* Kamera nach oben: unten rechts lägen die Knöpfe auf Buchsen */
-  #blick{top:12px;bottom:auto;flex-direction:row;height:48px;align-items:center}#blick button.icon+button.icon{border-top:0}
+  .umschalter button{padding-inline:10px}
+  #blick{top:12px;right:68px;bottom:auto;flex-direction:row;height:48px;align-items:center}#blick button.icon+button.icon{border-top:0}
   .blickwahl{top:68px;bottom:auto;right:12px}
   #status{max-width:calc(100% - 24px)}
   #plan{padding:64px 8px 52px}
@@ -220,7 +218,7 @@ input[type=number]{width:90px;min-height:44px;padding:8px 12px;border:1px solid 
 @media print{
   :root,:root[data-theme]{color-scheme:light;--grund:#fff}
   @page{margin:14mm}
-  .echt .kopf,.tabs,.planflaeche,.echt .karte-tisch,.echt #drucken,.blatt:has(#nachweis)>:not(#nachweis),.nichtdrucken,.gruppenzahl{display:none!important}
+  .echt .kopf,.tabs,.planflaeche,.echt #drucken,.blatt:has(#nachweis)>:not(#nachweis),.nichtdrucken,.gruppenzahl{display:none!important}
   .versuch.echt{display:block;height:auto;min-height:0}.echt main{display:block!important}
   .echt .lesen{width:auto;padding:0;border:0;overflow:visible}
   .echt .blatt{max-width:none;border:0;border-radius:0;padding:0;gap:14px}

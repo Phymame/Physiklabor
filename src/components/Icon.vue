@@ -9,6 +9,7 @@ defineProps({
 <script>
 const PFADE = {
   zurueck: 'M19 12H5M12 19l-7-7 7-7',
+  rueckgaengig: 'M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 010 11H11',
   schliessen: 'M18 6L6 18M6 6l12 12',
   plus: 'M12 5v14M5 12h14',
   minus: 'M5 12h14',

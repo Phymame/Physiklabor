@@ -1,16 +1,16 @@
 <script setup>
 // Echter Versuch im Klassenraum: Unterlagen statt Simulation. Gedruckt wird immer der gewählte Teil.
-import { computed, nextTick, provide, reactive, ref, watch } from 'vue';
+import { computed, provide, reactive, ref, watch } from 'vue';
 import { useProtokoll } from '../../composables/useProtokoll.js';
 import { TEXTE_STROMKREIS } from '../../core/index.js';
 import { MIT_TABELLE } from '../../lib/stromkreis/konstanten.js';
 import { UNTERLAGEN } from '../../lib/unterlagen/texte.js';
 import Icon from '../Icon.vue';
 import Loeschfrage from '../Loeschfrage.vue';
-import ModusWahl from '../ModusWahl.vue';
 import NachweisSchritt from '../NachweisSchritt.vue';
 import NiveauWahl from '../NiveauWahl.vue';
 import Rueckmeldung from '../Rueckmeldung.vue';
+import ZahnradKarte from '../ZahnradKarte.vue';
 import ProtokollTeil from '../protokoll/ProtokollTeil.vue';
 import ArbeitsBlatt from './ArbeitsBlatt.vue';
 import AufbauTeil from './AufbauTeil.vue';
@@ -73,13 +73,6 @@ const drucke = () => window.print();
 
 // ---------- Einstellungen ----------
 const karte = ref(false);
-const kartentitel = ref(null);
-const zahnrad = ref(null);
-async function schalteKarte() {
-  karte.value = !karte.value;
-  await nextTick();
-  (karte.value ? kartentitel : zahnrad).value.focus({ preventScroll: true });
-}
 async function lade(feld) {
   await L.laden(feld.files[0]);
   feld.value = ''; // dieselbe Datei darf noch einmal gewählt werden
@@ -95,8 +88,23 @@ async function lade(feld) {
           <h1 tabindex="-1">{{ versuch.titel }}</h1>
           <p id="frage">{{ t(V.frage) }}</p>
         </div>
-        <ModusWahl :versuch="versuch" echt />
-        <button id="einstellungen" ref="zahnrad" type="button" class="icon" aria-label="Einstellungen" title="Einstellungen" :aria-expanded="karte" @click="schalteKarte"><Icon name="zahnrad" /></button>
+        <ZahnradKarte :offen="karte" @schalte="karte = !karte">
+          <NiveauWahl :niveau="S.niveau" @waehle="S.niveau = $event" />
+          <div class="gruppe">
+            <h3>Darstellung</h3>
+            <label class="schalter">Einfache Sprache<input id="einfach" v-model="S.einfach" type="checkbox" role="switch"></label>
+          </div>
+          <div v-if="L.protokoll" class="gruppe">
+            <h3>Dieses Protokoll</h3>
+            <button id="zwischenstand" type="button" class="eintrag" @click="L.speichern()"><Icon name="speichern" />Stand speichern</button>
+            <label class="eintrag datei"><Icon name="laden" />Stand laden<input id="laden" type="file" accept=".html,text/html" @change="lade($event.target)"></label>
+            <button id="neubeginn" type="button" class="eintrag" @click="L.ui.loeschfrage = 'karte'"><Icon name="neu" />Neu beginnen</button>
+            <Loeschfrage ort="karte" />
+            <Rueckmeldung v-if="!nachweis" zu="nachweis" />
+            <Rueckmeldung zu="laden" />
+            <p v-if="L.ui.hinweis" class="klein" role="status">{{ L.ui.hinweis }}</p>
+          </div>
+        </ZahnradKarte>
       </div>
     </header>
     <main :class="{ breit: !mitPlan }">
@@ -115,27 +123,6 @@ async function lade(feld) {
         </article>
       </div>
       <button v-if="offen !== 'protokoll' || nachweis" id="drucken" type="button" class="icon schwebt" aria-label="Drucken" title="Drucken" @click="drucke"><Icon name="drucken" :groesse="24" /></button>
-      <section v-if="karte" id="karte" class="karte-tisch" aria-labelledby="kartentitel" @keydown.esc="schalteKarte">
-        <header>
-          <h2 id="kartentitel" ref="kartentitel" tabindex="-1">Einstellungen</h2>
-          <button id="karteZu" type="button" class="icon" aria-label="Schließen" title="Schließen" @click="schalteKarte"><Icon name="schliessen" /></button>
-        </header>
-        <NiveauWahl :niveau="S.niveau" @waehle="S.niveau = $event" />
-        <div class="gruppe">
-          <h3>Darstellung</h3>
-          <label class="schalter">Einfache Sprache<input id="einfach" v-model="S.einfach" type="checkbox" role="switch"></label>
-        </div>
-        <div v-if="L.protokoll" class="gruppe">
-          <h3>Dieses Protokoll</h3>
-          <button id="zwischenstand" type="button" class="eintrag" @click="L.speichern()"><Icon name="speichern" />Stand speichern</button>
-          <label class="eintrag datei"><Icon name="laden" />Stand laden<input id="laden" type="file" accept=".html,text/html" @change="lade($event.target)"></label>
-          <button id="neubeginn" type="button" class="eintrag" @click="L.ui.loeschfrage = 'karte'"><Icon name="neu" />Neu beginnen</button>
-          <Loeschfrage ort="karte" />
-          <Rueckmeldung v-if="!nachweis" zu="nachweis" />
-          <Rueckmeldung zu="laden" />
-          <p v-if="L.ui.hinweis" class="klein" role="status">{{ L.ui.hinweis }}</p>
-        </div>
-      </section>
     </main>
   </div>
 </template>
