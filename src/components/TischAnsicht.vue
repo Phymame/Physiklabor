@@ -1,5 +1,6 @@
 <script setup>
 import { computed, inject, ref } from 'vue';
+import Icon from './Icon.vue';
 
 defineProps({ diagramm: { type: Boolean, default: false } }); // Diagramm statt Tisch zeigen
 
@@ -7,29 +8,39 @@ const L = inject('labor');
 const canvas = ref(null);
 defineExpose({ canvas });
 const dreiD = computed(() => L.ui.ansicht === '3d' && L.ui.szene !== null);
+
+const blickOffen = ref(false);
+const BLICKE = [['bSchraeg', 'schraeg', 'Schräg'], ['bOben', 'oben', 'Von oben'], ['bVorn', 'vorn', 'Von vorn']];
+function schaueVon(art) {
+  L.ui.szene.blick(art);
+  blickOffen.value = false;
+}
 </script>
 
 <template>
   <section id="bild" aria-label="Versuchstisch">
     <div v-show="!diagramm" id="tisch">
-      <div class="leiste">
-        <div class="umschalter" role="group" aria-label="Ansicht">
-          <button id="ansicht3d" type="button" :disabled="!L.ui.szene" :aria-pressed="dreiD" @click="L.ui.ansicht = '3d'">3D-Ansicht</button>
+      <div class="buehne">
+        <canvas v-show="dreiD" id="c3d" ref="canvas" aria-label="3D-Ansicht des Aufbaus. Mit der Tastatur bitte die Ansicht Schaltplan nutzen."></canvas>
+        <div v-if="!dreiD" id="plan"><slot name="plan" /></div>
+        <div class="schwebt umschalter" role="group" aria-label="Ansicht">
+          <button id="ansicht3d" type="button" :disabled="!L.ui.szene" :aria-pressed="dreiD" @click="L.ui.ansicht = '3d'">3D</button>
           <button id="ansicht2d" type="button" :aria-pressed="!dreiD" @click="L.ui.ansicht = '2d'">Schaltplan</button>
         </div>
-        <div v-show="dreiD" id="blick" class="umschalter" role="group" aria-label="Blickrichtung">
-          <button id="bSchraeg" type="button" @click="L.ui.szene.blick('schraeg')">Schräg</button>
-          <button id="bOben" type="button" @click="L.ui.szene.blick('oben')">Oben</button>
-          <button id="bVorn" type="button" @click="L.ui.szene.blick('vorn')">Vorn</button>
-          <button id="bPlus" type="button" aria-label="Näher heran" @click="L.ui.szene.zoom(0.85)">+</button>
-          <button id="bMinus" type="button" aria-label="Weiter weg" @click="L.ui.szene.zoom(1.18)">−</button>
-        </div>
+        <template v-if="dreiD">
+          <div id="blick" class="schwebt" role="group" aria-label="Kamera">
+            <button id="blickKnopf" type="button" class="icon" aria-label="Blickrichtung" title="Blickrichtung" :aria-expanded="blickOffen" @click="blickOffen = !blickOffen"><Icon name="blick" /></button>
+            <button id="bPlus" type="button" class="icon" aria-label="Näher heran" title="Näher heran" @click="L.ui.szene.zoom(0.85)"><Icon name="plus" /></button>
+            <button id="bMinus" type="button" class="icon" aria-label="Weiter weg" title="Weiter weg" @click="L.ui.szene.zoom(1.18)"><Icon name="minus" /></button>
+          </div>
+          <div v-if="blickOffen" class="schwebt blickwahl" role="group" aria-label="Blickrichtung" @keydown.esc="blickOffen = false">
+            <button v-for="[id, art, name] in BLICKE" :id="id" :key="id" type="button" @click="schaueVon(art)">{{ name }}</button>
+          </div>
+        </template>
+        <p id="status" role="status" :class="{ warnung: L.gefahr() }">{{ L.ui.hinweis || L.status() }}</p>
       </div>
-      <canvas v-show="dreiD" id="c3d" ref="canvas" aria-label="3D-Ansicht des Aufbaus. Mit der Tastatur bitte die Ansicht Schaltplan nutzen."></canvas>
-      <div v-if="!dreiD" id="plan"><slot name="plan" /></div>
-      <p id="status" role="status">{{ L.ui.hinweis || L.status() }}</p>
       <div v-if="L.kasten().length" id="kasten" role="group" aria-label="Geräte bedienen">
-        <button v-for="k in L.kasten()" :id="k.id" :key="k.id" type="button" :aria-pressed="k.gedrueckt" @click="k.tun()">{{ k.text }}</button>
+        <button v-for="k in L.kasten()" :id="k.id" :key="k.id" type="button" :disabled="k.aus" :aria-pressed="k.gedrueckt" @click="k.tun()">{{ k.text }}</button>
       </div>
     </div>
     <div v-if="diagramm" id="diagramm"><slot name="diagramm" /></div>

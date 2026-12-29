@@ -1,22 +1,19 @@
 <script setup>
+// Erst bauen, dann Tabelle oder Fragen dazu
 import { inject } from 'vue';
-import { MIT_TABELLE } from '../../lib/stromkreis/konstanten.js';
 import BauAufgabe from './BauAufgabe.vue';
 import FragenGruppe from './FragenGruppe.vue';
 import Helligkeitsvergleich from './Helligkeitsvergleich.vue';
 import Schaltertabelle from './Schaltertabelle.vue';
-import StromkreisFuss from './StromkreisFuss.vue';
 
-const { schritt } = inject('labor');
+const L = inject('labor');
 </script>
 
 <template>
-  <BauAufgabe />
-  <Schaltertabelle v-if="MIT_TABELLE.includes(schritt.a)" />
-  <Helligkeitsvergleich v-if="schritt.a === 'reihe' || schritt.a === 'parallel'" />
-  <template v-if="schritt.f">
-    <h3>{{ schritt.fh }}</h3>
-    <FragenGruppe :gruppe="schritt.f" />
+  <BauAufgabe v-if="L.abschnitt.value.art === 'bauen'" />
+  <Schaltertabelle v-else-if="L.abschnitt.value.art === 'tabelle'" />
+  <template v-else>
+    <Helligkeitsvergleich v-if="L.S.aktiv === 'reihe' || L.S.aktiv === 'parallel'" />
+    <FragenGruppe :gruppe="L.schritt.value.f" />
   </template>
-  <StromkreisFuss />
 </template>

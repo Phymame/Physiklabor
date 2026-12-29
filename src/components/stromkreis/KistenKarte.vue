@@ -35,7 +35,7 @@ const aufloesung = computed(() => {
       <Meldung v-if="probe.offen" art="gut" :text="aufloesung" />
       <template v-else-if="probe.v">
         <Meldung :art="passt ? 'gut' : 'fehler'" :text="L.t(TEXTE.meldung[passt ? 'passt' : 'passtNicht'])" />
-        <button v-if="passt" :id="'o-' + stoff" type="button" class="haupt" @click="L.oeffneKiste(stoff)">Kiste öffnen</button>
+        <button v-if="passt" :id="'o-' + stoff" type="button" @click="L.oeffneKiste(stoff)">Kiste öffnen</button>
       </template>
     </template>
   </div>

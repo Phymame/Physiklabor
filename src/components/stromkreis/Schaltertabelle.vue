@@ -9,7 +9,6 @@ const name = zu => (aufgabe === 'wechsel' ? 'Weg ' : '') + stellungsname(aufgabe
 </script>
 
 <template>
-  <h3>Tabelle</h3>
   <table class="wahrheit">
     <thead><tr><th>Schalter 1</th><th>Schalter 2</th><th>Lampe</th></tr></thead>
     <tbody>
@@ -27,5 +26,4 @@ const name = zu => (aufgabe === 'wechsel' ? 'Weg ' : '') + stellungsname(aufgabe
     </tbody>
   </table>
   <Rueckmeldung zu="tab" />
-  <button id="pruefeTab" type="button" class="haupt" @click="L.pruefeTabelle()">Tabelle prüfen</button>
 </template>

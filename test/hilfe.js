@@ -26,4 +26,11 @@ async function mitApp(test) {
   }
 }
 
-module.exports = { ok, mitApp };
+// Führt tun() bei offener Karte „Einstellungen“ aus und schließt sie danach wieder.
+async function mitEinstellungen(s, tun) {
+  if (!await s.locator('#niveau').count()) await s.click('#einstellungen');
+  await tun();
+  if (await s.locator('#karteZu').count()) await s.click('#karteZu');
+}
+
+module.exports = { ok, mitApp, mitEinstellungen };

@@ -13,12 +13,14 @@ const kurz = computed(() => props.antworten.every(([, text]) => text.length < 14
 
 <template>
   <fieldset class="frage">
-    <legend>{{ frage }}</legend>
-    <slot name="bild" />
-    <div :class="{ auswahl: kurz }">
-      <label v-for="[wert, text] in antworten" :key="wert" class="wahl">
-        <input :id="`${name}-${wert}`" type="radio" :name="name" :value="wert" :checked="gewaehlt === wert" @change="$emit('waehle', wert)">{{ text }}
-      </label>
+    <legend :class="{ nurlesen: $slots.bild }">{{ frage }}</legend>
+    <div class="zeichenzeile">
+      <slot name="bild" />
+      <div class="antworten" :class="{ kurz }">
+        <label v-for="[wert, text] in antworten" :key="wert" class="wahl">
+          <input :id="`${name}-${wert}`" type="radio" :name="name" :value="wert" :checked="gewaehlt === wert" @change="$emit('waehle', wert)">{{ text }}
+        </label>
+      </div>
     </div>
     <slot />
   </fieldset>

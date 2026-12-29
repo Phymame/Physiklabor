@@ -1,5 +1,5 @@
 export const NIVEAU = { 1: 'Kreis (geführt)', 2: 'Dreieck (teilweise geführt)', 3: 'Quadrat (offen)' };
-export const SCHRIFT = 'Atkinson Hyperlegible,Verdana,sans-serif';
+export const SCHRIFT = 'Atkinson Hyperlegible Next,Verdana,sans-serif';
 export const TINTE = '#141a2e';
 
 export const komma = (zahl, stellen = 1) => zahl.toFixed(stellen).replace('.', ',');

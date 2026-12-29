@@ -26,5 +26,4 @@ const ansatz = ({ U, I }) => (S.niveau === 1
     </div>
     <Rueckmeldung :zu="'r' + id" />
   </template>
-  <div class="knoepfe"><button id="pruefeR" type="button" class="haupt" @click="L.pruefeRechnungen()">Rechnung prüfen</button></div>
 </template>

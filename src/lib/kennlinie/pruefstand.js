@@ -55,5 +55,5 @@ export function erstellePruefstand(S, teil, fragen) {
     ];
   }
 
-  return { werte, guteWerte, messreihe, naechsteSpannung, punkteSoll, achsenOk, gezeichnet, naechsterPunkt, rechnungen, rechnungStatus, fertig, pruefliste };
+  return { werte, guteWerte, messreihe, naechsteSpannung, punkteSoll, achsenOk, gezeichnet, naechsterPunkt, rechnungen, rechnungStatus, gerechnet, gedeutet, fertig, pruefliste };
 }

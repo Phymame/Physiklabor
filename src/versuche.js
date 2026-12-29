@@ -1,3 +1,6 @@
+import { TEXTE_STROMKREIS } from './core/index.js';
+import { SCHRITTE } from './lib/kennlinie/konstanten.js';
+
 // Neuer Versuch: hier eintragen. Das Menü sortiert nach Klasse und gruppiert nach Thema.
 // art: Bausteine aus src/components/<art>/index.js
 export const VERSUCHE = [
@@ -17,7 +20,20 @@ export const VERSUCHE = [
     bild: '<path d="M40 8v110h250"/><path d="M40 118L275 22" stroke="#1746d1" stroke-dasharray="12 9"/><path d="M40 118C70 50 160 35 275 18" stroke="#c01530"/>' },
 ];
 
+// Worum es in einer Klassenstufe geht, für die Klassenauswahl
+const INHALT = { 7: 'zu Stromkreisen', 9: 'zu Kennlinien' };
+
+export const KLASSEN = [...new Set(VERSUCHE.map(v => v.klasse))].sort((a, b) => a - b).map(klasse => {
+  const versuche = VERSUCHE.filter(v => v.klasse === klasse);
+  const themen = [...new Set(versuche.map(v => v.thema))].map(name => ({ name, versuche: versuche.filter(v => v.thema === name) }));
+  const text = `${versuche.length} ${versuche.length === 1 ? 'Versuch' : 'Versuche'} ${INHALT[klasse] || ''}`.trim();
+  return { klasse, id: `klasse-${klasse}`, text, themen };
+});
+export const klasseZu = id => KLASSEN.find(k => k.id === id) || null;
+
 export const versuchZu = id => VERSUCHE.find(v => v.id === id) || null;
+
+export const schrittzahl = ({ id, art }) => (art === 'kennlinie' ? SCHRITTE : TEXTE_STROMKREIS.versuche[id].schritte).length;
 
 // Schritt, bis zu dem auf diesem Gerät gearbeitet wurde (0: noch nicht begonnen)
 export function begonnen(id) {

@@ -6,6 +6,7 @@ import { BUCHSEN, MIT_TABELLE, anordnungVon } from '../lib/stromkreis/konstanten
 import { erstellePruefstand } from '../lib/stromkreis/pruefstand.js';
 import { standFuer } from '../lib/stromkreis/stand.js';
 import StromkreisNachweis from '../components/stromkreis/StromkreisNachweis.vue';
+import { useAbschnitte } from './useAbschnitte.js';
 import { useVersuchsstand } from './useVersuchsstand.js';
 
 const { AUFGABEN, STOFFE, TEILE } = Stromkreis;
@@ -29,7 +30,7 @@ export function useStromkreis({ versuch, stand }) {
 
   function raeumeAuf() {
     Object.assign(tisch, { schalter: {}, entfernt: {}, stoff: null });
-    Object.assign(ui, { wahl: null, meldung: {}, hinweis: '' });
+    Object.assign(ui, { wahl: null, meldung: {}, hinweis: '', abschnitt: 0, karte: '' });
   }
 
   function zeigeTisch() {
@@ -56,6 +57,7 @@ export function useStromkreis({ versuch, stand }) {
     bau.value.ok = false;
     ui.meldung = {};
     ui.wahl = null;
+    ui.abschnitt = 0;
   }
 
   // Getippt auf eine Buchse (3D oder Schaltplan) oder auf eine Probe am Tisch ("stoff:holz")
@@ -98,9 +100,9 @@ export function useStromkreis({ versuch, stand }) {
   function kasten() {
     const { schalter, entfernt, stoff } = tisch;
     const knoepfe = [];
-    if (testet() && stoff) {
-      if (ui.szene && ui.ansicht === '3d') knoepfe.push({ id: 'nah', text: 'Probe aus der Nähe', tun: () => ui.szene.blick('probe') });
-      knoepfe.push({ id: 'raus', text: `${TEXTE.stoffe[stoff]} herausnehmen`, tun: () => { tisch.stoff = null; } });
+    if (testet()) {
+      if (stoff && ui.szene && ui.ansicht === '3d') knoepfe.push({ id: 'nah', text: 'Probe aus der Nähe', tun: () => ui.szene.blick('probe') });
+      knoepfe.push({ id: 'raus', text: `${stoff ? TEXTE.stoffe[stoff] : 'Probe'} herausnehmen`, aus: !stoff, tun: () => { tisch.stoff = null; } });
     }
     if (!steckbar()) return knoepfe;
     for (const teil of teile.value) {
@@ -115,7 +117,7 @@ export function useStromkreis({ versuch, stand }) {
         });
       }
     }
-    if (bau.value.kabel.length) knoepfe.push({ id: 'zurueck', text: 'Letztes Kabel entfernen', tun: () => entferneKabel(bau.value.kabel.length - 1) });
+    knoepfe.push({ id: 'zurueck', text: 'Letztes Kabel entfernen', aus: !bau.value.kabel.length, tun: () => entferneKabel(bau.value.kabel.length - 1) });
     return knoepfe;
   }
 
@@ -136,6 +138,11 @@ export function useStromkreis({ versuch, stand }) {
   // Wer die Vorlage schon sieht, braucht die dritte Hilfe („Baue nach Plan“) nicht.
   const hilfenMoeglich = () => Math.max(bau.value.hilfen, mitVorlage() ? 2 : 3);
   const oeffneHilfe = () => { bau.value.hilfen++; };
+  function hilfen() {
+    if (abschnitt.value.art !== 'bauen') return { offen: [], weitere: false };
+    const offen = [...TEXTE.hilfen[S.aktiv], TEXTE.hilfen.plan].slice(0, bau.value.hilfen).map(t);
+    return { offen, weitere: bau.value.hilfen < hilfenMoeglich() };
+  }
 
   function pruefeSchaltung() {
     const { ok, fehler } = Stromkreis.pruefe(S.aktiv, bau.value.kabel);
@@ -190,6 +197,25 @@ export function useStromkreis({ versuch, stand }) {
     tisch.stoff = kiste;
   }
 
+  // ---------- Abschnitte und Hauptknopf ----------
+  const abschnitte = computed(() => {
+    const { art, a, f } = schritt.value;
+    const liste = [];
+    if (art === 'bau') {
+      liste.push({ art: 'bauen', pruefung: { id: 'pruefe', text: 'Schaltung prüfen', fertig: bau.value.ok, tun: pruefeSchaltung } });
+      if (MIT_TABELLE.includes(a)) liste.push({ art: 'tabelle', pruefung: { id: 'pruefeTab', text: 'Tabelle prüfen', fertig: pruefstand.tabelleOk(a), tun: pruefeTabelle } });
+    }
+    if (f) liste.push({ art: 'fragen', pruefung: { id: `pf-${f}`, text: 'Antworten prüfen', fertig: pruefstand.fragenOk(f), tun: () => pruefeFragen(f) } });
+    return liste.length ? liste : [{ art }];
+  });
+  const { abschnitt, abschnittText, hauptknopf } = useAbschnitte({ ui, abschnitte, weiter });
+
+  function schrittKopf() {
+    const { art, id, titel, f } = schritt.value;
+    const extra = art === 'bau' && TEXTE.abschnitt[abschnitt.value.art === 'fragen' ? f : abschnitt.value.art];
+    return extra ? { titel: extra[0], text: extra[1] } : { titel, text: TEXTE.schritt[id] };
+  }
+
   // ---------- Nachweis ----------
   const alsText = () => [
     `${V.titel}, ${S.kuerzel || 'ohne Kürzel'}${V.mitCode ? `, Startcode ${S.code}` : ''}, Niveau ${NIVEAU[S.niveau]}`,
@@ -204,13 +230,14 @@ export function useStromkreis({ versuch, stand }) {
     glossar: TEXTE.glossar.filter(([, , bild]) => V.woerter.includes(bild)).map(([wort, satz, bild]) => ({ wort, satz, bild: WORTBILDER[bild] })),
     schrittNamen: V.schritte.map(s => s.name),
     schrittFertig: nummer => pruefstand.fertig(V.schritte[nummer - 1]),
-    schrittKopf: () => ({ titel: schritt.value.titel, text: TEXTE.schritt[schritt.value.id] }),
+    schrittKopf, abschnitt, abschnittText, hauptknopf,
+    gefahr: () => ergebnis.value.kurz,
     art: () => schritt.value.art,
     zeigtDiagramm: () => false,
     tischplan: () => ({ aufgabe: S.aktiv, kabel: bau.value.kabel }),
     start, status, kasten, buchse, geheZu, weiter,
     setzeNiveau: niveau => { S.niveau = niveau; },
-    entferneKabel, zeigtVorlage, hilfenMoeglich, oeffneHilfe, pruefeSchaltung,
+    entferneKabel, zeigtVorlage, hilfen, oeffneHilfe, pruefeSchaltung,
     antworte, pruefeFragen, trageEin, pruefeTabelle,
     legeEin, vermute, beobachte, oeffneKiste,
     Nachweis: StromkreisNachweis,

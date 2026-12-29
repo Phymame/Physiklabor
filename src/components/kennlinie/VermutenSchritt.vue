@@ -3,8 +3,7 @@ import { computed, inject } from 'vue';
 import { TEXTE_KENNLINIE as TEXTE } from '../../core/index.js';
 import { BAUTEIL } from '../../lib/kennlinie/konstanten.js';
 import Auswahlfrage from '../Auswahlfrage.vue';
-import SchrittFuss from '../SchrittFuss.vue';
-import SpeicherStand from '../SpeicherStand.vue';
+import Startcode from '../Startcode.vue';
 
 const L = inject('labor');
 const { S, teil } = L;
@@ -17,8 +16,9 @@ const codeHinweis = computed(() => 'Jeder Code hat eigene Bauteilwerte. Mit dems
     :name="'v' + teil" :frage="`${BAUTEIL[teil]}: Die Spannung wird größer. Was passiert?`"
     :antworten="antworten" :gewaehlt="S.vermutung[teil]" @waehle="S.vermutung[teil] = $event"
   />
-  <label for="warum">{{ S.niveau === 1 ? 'Begründung (freiwillig). Satzanfang: „Ich vermute das, weil …“' : 'Begründe deine Vermutung' }}</label>
-  <textarea id="warum" v-model="S.warum"></textarea>
-  <SpeicherStand titel="Startcode" :hinweis="codeHinweis" mit-code :code-fest="L.werte().length > 0" />
-  <SchrittFuss :speichern="false" />
+  <div class="gruppe">
+    <label for="warum">{{ S.niveau === 1 ? 'Begründung (freiwillig). Satzanfang: „Ich vermute das, weil …“' : 'Begründe deine Vermutung' }}</label>
+    <textarea id="warum" v-model="S.warum"></textarea>
+  </div>
+  <Startcode :hinweis="codeHinweis" :fest="L.werte().length > 0" />
 </template>

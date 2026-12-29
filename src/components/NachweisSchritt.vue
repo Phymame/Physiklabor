@@ -13,9 +13,9 @@ const L = inject('labor');
     </label>
     <button id="speichern" type="button" class="haupt" @click="L.speichern()">Nachweis speichern</button>
     <button id="kopieren" type="button" @click="L.kopieren()">Als Text kopieren</button>
-    <button id="neufrage" type="button" @click="L.ui.loeschfrage = true">Für die Nächsten leeren</button>
+    <button id="neufrage" type="button" class="still" @click="L.ui.loeschfrage = 'nachweis'">Für die Nächsten leeren</button>
   </div>
-  <Loeschfrage />
+  <Loeschfrage ort="nachweis" />
   <Rueckmeldung zu="nachweis" />
   <div id="nachweis" class="nachweis"><component :is="L.Nachweis" /></div>
 </template>

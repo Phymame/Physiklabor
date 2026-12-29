@@ -1,14 +1,14 @@
 // Texte und Ablauf der Stromkreis-Versuche (Klasse 7). [Standard, einfache Sprache]
 window.TEXTE7 = {
   // Ein Versuch = eine Frage, passend für eine Einzelstunde.
-  // schritte: id (Text unten), art (Komponente, siehe src/components/stromkreis/index.js), a: Aufgabe am Tisch, f: Fragengruppe, fh: Überschrift dazu
+  // schritte: id (Text unten), art (Komponente, siehe src/components/stromkreis/index.js), a: Aufgabe am Tisch, f: Fragengruppe
   versuche: {
     einfach: {
       titel: 'Einfacher Stromkreis', woerter: ['kreis', 'kurz'],
       frage: ['Wie muss ein Stromkreis gebaut sein, damit die Lampe leuchtet?', 'Wann leuchtet die Lampe?'],
       schritte: [
         { id: 'sicher', art: 'sicher', name: 'Sicherheit', titel: 'Sicher experimentieren', a: 'einfach', f: 'sicher' },
-        { id: 'kreis', art: 'bau', name: 'Stromkreis', titel: 'Baue den Stromkreis', a: 'einfach', f: 'zeichen', fh: 'Schaltzeichen' },
+        { id: 'kreis', art: 'bau', name: 'Stromkreis', titel: 'Baue den Stromkreis', a: 'einfach', f: 'zeichen' },
         { id: 'energie', art: 'text', name: 'Deuten', titel: 'Was fließt im Stromkreis?', a: 'einfach', f: 'energie' },
         { id: 'nachweis', art: 'nachweis', name: 'Nachweis', titel: 'Dein Versuchsnachweis', a: 'einfach' }],
       offen: {
@@ -36,8 +36,8 @@ window.TEXTE7 = {
       titel: 'Reihen- und Parallelschaltung', woerter: ['kreis', 'reihe', 'parallel', 'knoten'],
       frage: ['Was ändert sich, wenn zwei Lampen in Reihe oder parallel geschaltet sind?', 'Zwei Lampen: hintereinander oder nebeneinander. Was ist anders?'],
       schritte: [
-        { id: 'reihe', art: 'bau', name: 'Reihe', titel: 'Zwei Lampen in Reihe', a: 'reihe', f: 'reihe', fh: 'Beobachtungen' },
-        { id: 'parallel', art: 'bau', name: 'Parallel', titel: 'Zwei Lampen parallel', a: 'parallel', f: 'parallel', fh: 'Beobachtungen' },
+        { id: 'reihe', art: 'bau', name: 'Reihe', titel: 'Zwei Lampen in Reihe', a: 'reihe', f: 'reihe' },
+        { id: 'parallel', art: 'bau', name: 'Parallel', titel: 'Zwei Lampen parallel', a: 'parallel', f: 'parallel' },
         { id: 'knoten', art: 'text', name: 'Deuten', titel: 'Wie verteilt sich der Strom?', a: 'parallel', f: 'knoten' },
         { id: 'nachweis', art: 'nachweis', name: 'Nachweis', titel: 'Dein Versuchsnachweis', a: 'parallel' }],
       offen: {
@@ -76,7 +76,7 @@ window.TEXTE7 = {
   },
   schritt: {
     sicher: ['Bevor du experimentierst, klären wir die Sicherheit. Entscheide bei jeder Aussage.', 'Zuerst: die Sicherheit. Was ist richtig? Was ist falsch?'],
-    kreis: ['Baue einen Stromkreis, in dem du die Lampe mit dem Schalter ein- und ausschalten kannst. Ordne danach die Schaltzeichen zu.', 'Baue den Stromkreis. Der Schalter soll die Lampe an und aus machen. Danach: Welches Zeichen gehört zu welchem Teil?'],
+    kreis: ['Baue einen Stromkreis, in dem du die Lampe mit dem Schalter ein- und ausschalten kannst.', 'Baue den Stromkreis. Der Schalter soll die Lampe an und aus machen.'],
     energie: ['Unterscheide, was im Stromkreis im Kreis fließt und was an die Lampe abgegeben wird.', 'Was fließt im Kreis? Was bekommt die Lampe? Wähle die richtigen Antworten.'],
     pruefkreis: ['Verbinde Batterie, Probenhalter und Lampe zu einem Stromkreis. Solche Tests macht man nur mit einer Batterie, nie an der Steckdose.', 'Baue den Stromkreis mit dem Probenhalter. Wichtig: Teste nur mit der Batterie. Nie an der Steckdose!'],
     stoffe: ['Vermute bei jedem Gegenstand, ob er leitet. Lege ihn dann ein und beobachte die Lampe.', 'Was glaubst du: Leitet der Gegenstand? Lege ihn ein. Schau auf die Lampe.'],
@@ -91,6 +91,13 @@ window.TEXTE7 = {
     wechsel: ['Ein Wechselschalter verbindet immer einen von zwei Wegen, A oder B. Baue die Schaltung, teste alle vier Stellungen und fülle die Tabelle aus.', 'Der Wechselschalter hat zwei Wege: A und B. Einer ist immer verbunden. Baue die Schaltung. Teste alle 4 Stellungen. Fülle die Tabelle aus.'],
     erklaeren: ['Erkläre, was Wechselschalter besser können als einfache Schalter.', 'Was kann der Wechselschalter? Wähle die richtige Antwort.'],
     nachweis: ['Kontrolliere deinen Versuchsnachweis, speichere ihn und gib ihn bei deiner Lehrkraft ab.', 'Hier siehst du alles, was du gemacht hast. Speichere die Datei. Gib sie bei deiner Lehrkraft ab.'],
+  },
+  // Überschrift und Text, wenn nach dem Bauen eine Tabelle oder eine Fragengruppe folgt
+  abschnitt: {
+    tabelle: ['Fülle die Tabelle aus', ['Stelle die Schalter wie in jeder Zeile und beobachte die Lampe.', 'Stelle die Schalter ein. Schau auf die Lampe. Ist sie an oder aus?']],
+    zeichen: ['Ordne die Schaltzeichen zu', ['Welches Zeichen gehört zu welchem Teil?', 'Welches Zeichen gehört zu welchem Teil?']],
+    reihe: ['Was beobachtest du?', ['Vergleiche die Helligkeit und drehe unter dem Tisch eine Lampe heraus.', 'Wie hell sind die Lampen? Drehe eine Lampe heraus. Der Knopf ist unter dem Tisch.']],
+    parallel: ['Was beobachtest du?', ['Vergleiche die Helligkeit und drehe unter dem Tisch eine Lampe heraus.', 'Wie hell sind die Lampen? Drehe eine Lampe heraus. Der Knopf ist unter dem Tisch.']],
   },
   aufgabe: {
     einfach: ['Einfacher Stromkreis', ['Schalter geschlossen: Lampe an. Schalter offen: Lampe aus.', 'Schalter zu: Lampe an. Schalter auf: Lampe aus.']],
@@ -179,7 +186,7 @@ window.TEXTE7 = {
     nochmal: ['Lege den Stoff noch einmal ein und schau genau auf die Lampe.', 'Lege den Stoff noch einmal ein. Schau auf die Lampe.'],
     tabelleOk: ['Die Tabelle stimmt.', 'Richtig!'], tabelleNein: ['Mindestens eine Zeile stimmt nicht. Stelle die Schalter genau so ein und schau auf die Lampe.', 'Eine Zeile ist falsch. Teste die Schalter noch einmal.'],
     tabelleErst: ['Prüfe zuerst die Schaltung.', 'Tippe zuerst auf „Schaltung prüfen“.'],
-    gespeichert: ['Die Datei wurde zum Speichern übergeben. Du kannst sie öffnen, drucken oder später im ersten Schritt wieder laden.', 'Die Datei ist fertig. Du kannst sie später im ersten Schritt wieder laden.'],
+    gespeichert: ['Die Datei wurde zum Speichern übergeben. Du kannst sie öffnen, drucken oder später in den Einstellungen wieder laden.', 'Die Datei ist fertig. Du kannst sie später beim Zahnrad wieder laden.'],
     geladen: ['Dein Stand ist geladen.', 'Dein Stand ist wieder da.'], ladefehler: ['Diese Datei ist kein Stand aus diesem Versuch.', 'Das ist die falsche Datei.'],
   },
   glossar: [

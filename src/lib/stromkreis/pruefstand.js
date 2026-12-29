@@ -53,5 +53,5 @@ export function erstellePruefstand(S, schritte) {
   };
   const pruefliste = () => schritte.filter(s => s.art !== 'nachweis').map(s => ({ name: s.name, ok: erfuellt(s), info: INFO[s.art](s) }));
 
-  return { probenliste, proben, leitet, inhalt, beobachtet, schlussPasst, tabelleOk, fertig, pruefliste };
+  return { probenliste, proben, leitet, inhalt, beobachtet, schlussPasst, fragenOk, tabelleOk, fertig, pruefliste };
 }

@@ -1,11 +1,11 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
-import { versuchZu } from './versuche.js';
+import { klasseZu, versuchZu } from './versuche.js';
 import StartMenue from './components/menue/StartMenue.vue';
 import VersuchLayout from './components/VersuchLayout.vue';
 
 const app = document.getElementById('app');
-const seite = ref(null); // Kennung des Versuchs oder 'start'
+const seite = ref(null); // Kennung des Versuchs, 'klasse-7' oder 'start'
 const stand = ref(null);
 const versuch = computed(() => versuchZu(seite.value));
 const ausAdresse = () => location.hash.slice(1);
@@ -13,12 +13,12 @@ const ausAdresse = () => location.hash.slice(1);
 async function zeigeSeite(id, neuerStand = null) {
   const vorher = seite.value;
   const v = versuchZu(id);
-  const neu = v?.id || 'start';
+  const neu = v?.id || klasseZu(id)?.id || 'start';
   if (vorher === neu) return;
   stand.value = neuerStand;
   seite.value = neu;
   app.dataset.seite = neu;
-  document.title = v ? `${v.titel} – Physiklabor` : 'Physiklabor';
+  document.title = v ? `${v.titel} – Physiklabor` : klasseZu(neu) ? `Klasse ${klasseZu(neu).klasse} – Physiklabor` : 'Physiklabor';
   if (!vorher) return;
   await nextTick();
   scrollTo(0, 0);
@@ -43,6 +43,6 @@ onUnmounted(() => removeEventListener('hashchange', beiAdresse));
 </script>
 
 <template>
-  <StartMenue v-if="seite === 'start'" />
-  <VersuchLayout v-else-if="versuch" :key="versuch.id" :versuch="versuch" :stand="stand" />
+  <VersuchLayout v-if="versuch" :key="versuch.id" :versuch="versuch" :stand="stand" />
+  <StartMenue v-else-if="seite" :auswahl="klasseZu(seite)" />
 </template>

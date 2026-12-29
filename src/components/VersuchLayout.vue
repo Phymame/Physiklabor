@@ -1,10 +1,11 @@
 <script setup>
 import { nextTick, onMounted, provide, ref, watch } from 'vue';
-import VersuchKopf from './VersuchKopf.vue';
-import SchritteNav from './SchritteNav.vue';
+import HilfeListe from './HilfeListe.vue';
+import SchrittFuss from './SchrittFuss.vue';
 import SchrittKopf from './SchrittKopf.vue';
-import Glossar from './Glossar.vue';
 import TischAnsicht from './TischAnsicht.vue';
+import TischKarte from './TischKarte.vue';
+import VersuchKopf from './VersuchKopf.vue';
 import kennlinie from './kennlinie/index.js';
 import stromkreis from './stromkreis/index.js';
 
@@ -17,32 +18,35 @@ const { useLabor, schritte, Tischplan, Diagramm } = { kennlinie, stromkreis }[pr
 const L = useLabor({ versuch: props.versuch.id, stand: props.stand });
 provide('labor', L);
 
-const glossarOffen = ref(false);
 const tisch = ref(null);
+const inhalt = ref(null);
 onMounted(() => L.start(tisch.value.canvas));
 
-// Verschwindet mit dem Schritt auch der Knopf, der ihn gewechselt hat, geht es bei der Überschrift weiter.
-watch(() => L.S.schritt, async () => {
+// Neue Aufgabe: von oben lesen. Ist mit der alten auch der benutzte Knopf verschwunden, geht es bei der Überschrift weiter.
+watch(() => [L.S.schritt, L.abschnitt.value.art], async () => {
   await nextTick();
+  inhalt.value.scrollTop = 0;
   if (document.activeElement === document.body) document.querySelector('#panel h2')?.focus({ preventScroll: true });
 });
 </script>
 
 <template>
-  <VersuchKopf :titel="versuch.titel" :digital="versuch.digital" :glossar-offen="glossarOffen" @glossar="glossarOffen = !glossarOffen" />
-  <SchritteNav />
-  <Glossar :eintraege="L.glossar" :offen="glossarOffen" />
-  <main :class="{ breit: L.art() === 'nachweis', kompakt: L.art() === 'messen' }">
-    <TischAnsicht v-show="L.art() !== 'nachweis'" ref="tisch" :diagramm="L.zeigtDiagramm()">
-      <template #plan><component :is="Tischplan" v-bind="L.tischplan()" bedienbar /></template>
-      <template #diagramm><component :is="Diagramm" /></template>
-    </TischAnsicht>
-    <section id="panel">
-      <SchrittKopf />
-      <component :is="schritte[L.art()]" :key="L.S.schritt" />
-    </section>
-  </main>
-  <footer>
-    <p>Prototyp. Alles bleibt in diesem Browser gespeichert. Es werden keine Daten an eine Schule oder Lehrkraft übertragen.</p>
-  </footer>
+  <div class="versuch">
+    <VersuchKopf :versuch="versuch" />
+    <main :class="{ breit: L.art() === 'nachweis', kompakt: L.art() === 'messen' }">
+      <TischAnsicht v-show="L.art() !== 'nachweis'" ref="tisch" :diagramm="L.zeigtDiagramm()">
+        <template #plan><component :is="Tischplan" v-bind="L.tischplan()" bedienbar /></template>
+        <template #diagramm><component :is="Diagramm" /></template>
+      </TischAnsicht>
+      <TischKarte :digital="versuch.digital" />
+      <section id="panel" aria-label="Aufgabe">
+        <div ref="inhalt" class="inhalt">
+          <SchrittKopf />
+          <component :is="schritte[L.art()]" :key="L.S.schritt" />
+          <HilfeListe />
+        </div>
+        <SchrittFuss />
+      </section>
+    </main>
+  </div>
 </template>

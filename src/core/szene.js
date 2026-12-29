@@ -31,7 +31,7 @@ window.baueSzene = function (canvas, { teile, weg: plan, beiBuchse, stoffe = [],
   };
   const schild = (g, text, x, y, z, s = 0.42, farbe = '#fff', grund = '#14204a') => {
     const { t, neu } = tafel(512, 96, (k, w, h) => {
-      k.font = 'bold 54px "Atkinson Hyperlegible",Arial,sans-serif';
+      k.font = 'bold 54px "Atkinson Hyperlegible Next",Arial,sans-serif';
       const b = Math.min(w, k.measureText(text).width + 50);
       k.fillStyle = grund; k.beginPath(); k.rect((w - b) / 2, 6, b, h - 12); k.fill();
       k.fillStyle = farbe; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(text, w / 2, h / 2 + 3);

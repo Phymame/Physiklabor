@@ -39,7 +39,7 @@ window.TEXTE = {
     3: [
       ['Ein kleiner Strich bedeutet beim Voltmeter 0,5 V und beim Amperemeter 5 mA. Zwischen zwei Strichen darfst du schätzen.', 'Kleiner Strich beim Voltmeter: 0,5 V. Kleiner Strich beim Amperemeter: 5 mA.'],
       ['Miss in Schritten von etwa 2 V: 0, 2, 4, 6, 8, 10 und 12 V.', 'Miss bei 0, 2, 4, 6, 8, 10 und 12 V.'],
-      ['Schalte die Digitalanzeige ein. Dann kannst du die Zahlen direkt lesen.', 'Du kannst die Digitalanzeige einschalten. Dann siehst du die Zahlen.'],
+      ['Schalte in den Einstellungen die Digitalanzeige ein. Dann kannst du die Zahlen direkt lesen.', 'Tippe auf das Zahnrad. Schalte die Digitalanzeige ein. Dann siehst du die Zahlen.'],
     ],
     4: [
       ['Die Größe, die du einstellst, kommt nach rechts. Die Größe, die du dazu misst, kommt nach oben.', 'Spannung: nach rechts. Stromstärke: nach oben.'],
@@ -103,8 +103,8 @@ window.TEXTE = {
     achsenOk: ['Die Achsen stimmen.', 'Richtig!'],
     achsenNein: ['So wird es keine U-I-Kennlinie. Welche Größe stellst du ein, welche misst du dazu?', 'Noch nicht richtig. Was stellst du am Regler ein? Das kommt nach rechts.'],
     richtig: ['Richtig.', 'Richtig!'],
-    pause: ['Deine Messreihe ist vollständig. Wenn die Stunde zu Ende ist, speichere deinen Zwischenstand und mach beim nächsten Mal weiter.', 'Du hast alles gemessen! Ist die Stunde zu Ende? Dann speichere deinen Stand. Nächstes Mal machst du weiter.'],
-    gespeichert: ['Die Datei wurde zum Speichern übergeben. Du kannst sie öffnen, drucken oder später unter „Vermuten“ wieder laden.', 'Die Datei ist fertig. Du kannst sie später bei „Vermuten“ wieder laden.'],
+    pause: ['Deine Messreihe ist vollständig. Wenn die Stunde zu Ende ist, speichere deinen Stand in den Einstellungen und mach beim nächsten Mal weiter.', 'Du hast alles gemessen! Ist die Stunde zu Ende? Dann speichere deinen Stand beim Zahnrad. Nächstes Mal machst du weiter.'],
+    gespeichert: ['Die Datei wurde zum Speichern übergeben. Du kannst sie öffnen, drucken oder später in den Einstellungen wieder laden.', 'Die Datei ist fertig. Du kannst sie später beim Zahnrad wieder laden.'],
     geladen: ['Dein Stand ist geladen. Mach dort weiter, wo du aufgehört hast.', 'Dein Stand ist wieder da. Du kannst weitermachen.'],
     ladefehler: ['Diese Datei ist kein Stand aus diesem Versuch.', 'Das ist die falsche Datei.'],
   },

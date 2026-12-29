@@ -1,5 +1,6 @@
 <script setup>
 import { inject } from 'vue';
+import Icon from '../Icon.vue';
 import { komma } from '../../lib/anzeige.js';
 import { BAUTEIL } from '../../lib/kennlinie/konstanten.js';
 
@@ -15,7 +16,7 @@ const L = inject('labor');
         <td>{{ komma(w.U) }}</td>
         <td>{{ komma(w.I, w.I % 1 ? 1 : 0) }}</td>
         <td>{{ w.ok ? 'passt' : 'prüfen' }}</td>
-        <td><button :id="'ww' + i" type="button" :aria-label="`Messwert ${komma(w.U)} Volt löschen`" @click="L.loescheWert(i)">×</button></td>
+        <td><button :id="'ww' + i" type="button" class="icon" title="Messwert löschen" :aria-label="`Messwert ${komma(w.U)} Volt löschen`" @click="L.loescheWert(i)"><Icon name="schliessen" :groesse="18" /></button></td>
       </tr>
     </tbody>
   </table>

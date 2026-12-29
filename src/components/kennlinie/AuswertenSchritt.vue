@@ -2,10 +2,9 @@
 import { computed, inject } from 'vue';
 import { komma } from '../../lib/anzeige.js';
 import { ACHSEN, BAUTEIL } from '../../lib/kennlinie/konstanten.js';
+import Meldung from '../Meldung.vue';
 import Rueckmeldung from '../Rueckmeldung.vue';
-import SchrittFuss from '../SchrittFuss.vue';
 import RechnenAufgabe from './RechnenAufgabe.vue';
-import SchrittHilfen from './SchrittHilfen.vue';
 
 const L = inject('labor');
 const { S, teil } = L;
@@ -13,7 +12,7 @@ const punkt = computed(() => L.naechsterPunkt());
 </script>
 
 <template>
-  <div v-if="!L.guteWerte().length" class="meldung fehler">Dir fehlen noch Messwerte. Geh zurück zu „Messen“.</div>
+  <Meldung v-if="!L.guteWerte().length" art="fehler" text="Dir fehlen noch Messwerte. Geh zurück zu „Messen“." />
   <h3>Achsen</h3>
   <div class="zeile">
     <label v-for="[achse, name] in [['x', 'Nach rechts'], ['y', 'Nach oben']]" :key="achse" :for="'a' + achse">{{ name }}
@@ -36,6 +35,4 @@ const punkt = computed(() => L.naechsterPunkt());
   </template>
 
   <RechnenAufgabe v-if="L.gezeichnet()" />
-  <SchrittHilfen />
-  <SchrittFuss />
 </template>

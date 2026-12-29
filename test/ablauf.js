@@ -16,7 +16,7 @@ mitApp(async ({ browser: br, adresse }) => {
   ok(/Voltmeter misst noch nichts/.test(await s.textContent('#panel')), 'fehlendes Voltmeterkabel erkannt');
   await s.click('#ansicht2d'); await s.focus('[data-buchse="volt-"]'); await s.keyboard.press('Enter'); await s.focus('[data-buchse="halter2"]'); await s.keyboard.press('Enter');
   await s.click('#pruefeAufbau'); ok((await S()).aufbau.ok, 'Aufbau richtig, letztes Kabel per Tastatur im Schaltplan'); await bild('2-plan');
-  await s.click('#ansicht3d'); await s.mouse.move(300, 400); await bild('2');
+  await s.click('#ansicht3d'); await s.click('#einstellungen'); await bild('2-einstellungen'); await s.keyboard.press('Escape'); ok(await s.evaluate(() => document.activeElement.id) === 'einstellungen', 'Escape schließt die Einstellungen, Fokus zurück am Zahnrad'); await s.mouse.move(300, 400); await bild('2');
   await s.click('#weiter');
   {
     for (const r of [0, 17, 33, 49, 65, 81, 97]) {

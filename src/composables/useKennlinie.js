@@ -6,6 +6,7 @@ import { ANORDNUNG, BAUTEIL, BUCHSEN, GRUNDTEILE, SCHRITTE } from '../lib/kennli
 import { erstellePruefstand } from '../lib/kennlinie/pruefstand.js';
 import { fragenZu, standFuer } from '../lib/kennlinie/stand.js';
 import KennlinienNachweis from '../components/kennlinie/KennlinienNachweis.vue';
+import { useAbschnitte } from './useAbschnitte.js';
 import { useVersuchsstand } from './useVersuchsstand.js';
 
 /** Ablauf der Kennlinien-Versuche. Texte und Fragen stehen in src/core/kennlinie-texte.js. */
@@ -88,7 +89,7 @@ export function useKennlinie({ versuch, stand }) {
   // ---------- Schritte ----------
   function geheZu(nummer) {
     S.schritt = nummer;
-    Object.assign(ui, { wahl: null, meldung: {}, hinweis: '' });
+    Object.assign(ui, { wahl: null, meldung: {}, hinweis: '', abschnitt: 0, karte: '' });
   }
   function weiter() {
     geheZu(Math.min(SCHRITTE.length, S.schritt + 1));
@@ -102,6 +103,11 @@ export function useKennlinie({ versuch, stand }) {
   function setzeDigital(an) {
     S.digital = an;
     if (an) S.digitalGenutzt = true;
+  }
+  function hilfen() {
+    const alle = TEXTE.hilfen[S.schritt] || [];
+    const offen = alle.slice(0, S.hilfen[S.schritt] || 0).map(t);
+    return { offen, weitere: offen.length < alle.length };
   }
   function oeffneHilfe() {
     S.hilfen[S.schritt] = (S.hilfen[S.schritt] || 0) + 1;
@@ -197,6 +203,15 @@ export function useKennlinie({ versuch, stand }) {
     ui.meldung = Object.fromEntries(fragen.map(f => [f.id, S.deuten[f.id] === f.r ? ['gut', t(TEXTE.meldung.richtig)] : ['fehler', t(f.t)]]));
   }
 
+  // ---------- Hauptknopf ----------
+  const PRUEFUNG = {
+    aufbauen: () => ({ id: 'pruefeAufbau', text: 'Aufbau prüfen', fertig: S.aufbau.ok, tun: pruefeAufbau }),
+    auswerten: () => (pruefstand.gezeichnet() && pruefstand.rechnungen().length
+      ? { id: 'pruefeR', text: 'Rechnung prüfen', fertig: pruefstand.gerechnet(), tun: pruefeRechnungen } : undefined),
+    deuten: () => ({ id: 'pruefeDeuten', text: 'Antworten prüfen', fertig: pruefstand.gedeutet(), tun: pruefeDeutung }),
+  };
+  const abschnitte = computed(() => [{ art: schritt.value.art, pruefung: PRUEFUNG[schritt.value.art]?.() }]);
+
   // ---------- Nachweis ----------
   const alsText = () => [
     `${V.titel}, ${S.kuerzel || 'ohne Kürzel'}, Startcode ${S.code}, Niveau ${NIVEAU[S.niveau]}`,
@@ -207,7 +222,7 @@ export function useKennlinie({ versuch, stand }) {
   ].join('\n');
 
   const labor = {
-    ...basis, ...pruefstand,
+    ...basis, ...pruefstand, ...useAbschnitte({ ui, abschnitte, weiter }),
     V, teil, fragen, anzeige, aufbaubild,
     frage: V.frage, offen: V.offen,
     glossar: TEXTE.glossar.map(([wort, extra, satz, bild]) => ({ wort, extra, satz, bild: WORTBILDER[bild] })),
@@ -217,8 +232,9 @@ export function useKennlinie({ versuch, stand }) {
     art: () => schritt.value.art,
     zeigtDiagramm: () => schritt.value.art === 'auswerten' || schritt.value.art === 'deuten',
     tischplan: () => ({ teile: S.teile, kabel: S.kabel, bauteil: teil, schalterZu: S.schalterZu }),
+    gefahr: () => !!anzeige.value.sicherung,
     start, status, kasten, buchse, geheZu, weiter, setzeNiveau, setzeDigital,
-    entferneKabel, oeffneHilfe, pruefeAufbau, stelleRegler, trageEin, loescheWert,
+    entferneKabel, hilfen, oeffneHilfe, pruefeAufbau, stelleRegler, trageEin, loescheWert,
     setzeAchse, setzePunkt, rechne, pruefeRechnungen, deute, pruefeDeutung,
     Nachweis: KennlinienNachweis,
     speichern: () => basis.speichern(labor),

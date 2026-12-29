@@ -1,0 +1,29 @@
+/* Design System: Schrift, Farben und Maße. Komponenten nutzen nur diese Namen, keine eigenen Farbwerte. */
+@font-face{font-family:"Atkinson Hyperlegible Next";src:url(/lib/atkinson-next.woff2);font-weight:200 800;font-display:swap}
+:root{
+  color-scheme:light dark;
+  /* Flächen und Text */
+  --grund:light-dark(#f5f6f8,#14161a);
+  --flaeche:light-dark(#fff,#1d2026);
+  --ink:light-dark(#1e2229,#eceef2);
+  --leise:light-dark(#565e6b,#b1b8c4);
+  --linie:light-dark(#dde1e7,#363b45);
+  --rand:light-dark(#7a828f,#8a92a0); /* Ränder von Eingabefeldern, 3:1 zur Fläche */
+  /* Orange: Knopf mit weißer Schrift, Akzent als Text und Linie, Hell für Ausgewähltes */
+  --knopf:#b84300;
+  --akzent:light-dark(#b84300,#ff9a4d);
+  --hell:light-dark(#fff0e5,#3b2414);
+  /* Rückmeldungen, immer zusammen mit Icon und Text */
+  --gut:light-dark(#0b6e4f,#7fdcab);--gut-flaeche:light-dark(#e6f4ee,#15302a);
+  --rot:light-dark(#a8122b,#ff9dab);--rot-flaeche:light-dark(#fcebee,#3a1a21);
+  --fokus:light-dark(#1746d1,#9db6ff);
+  --tisch:#cfdcf7;
+  --papier:#fff; /* Zeichnungen bleiben auch im Dunkeln auf weißem Grund */
+  /* Schriftgrößen */
+  --t-seite:30px;--t-aufgabe:22px;--t-liste:18px;--t-text:16px;--t-klein:14px;
+  /* Schriftstärken: 400 Text, 500 Beschriftung, 600 Überschrift */
+  --radius:10px;--radius-karte:14px;
+  --schatten:0 1px 3px rgba(20,24,32,.2);--schatten-karte:0 4px 20px rgba(20,24,32,.24);
+}
+:root[data-theme=light],.nachweis{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
