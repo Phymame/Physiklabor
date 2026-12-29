@@ -1,49 +1,48 @@
 <script setup>
-import { computed, nextTick, onMounted, onUnmounted, provide, ref } from 'vue';
+import { nextTick, onMounted, provide, ref, watch } from 'vue';
 import VersuchKopf from './VersuchKopf.vue';
 import SchritteNav from './SchritteNav.vue';
+import SchrittKopf from './SchrittKopf.vue';
 import Glossar from './Glossar.vue';
 import TischAnsicht from './TischAnsicht.vue';
-import StromkreisPanel from './stromkreis/StromkreisPanel.vue';
-import KennliniePanel from './kennlinie/KennliniePanel.vue';
-import { useStromkreis } from '../composables/useStromkreis.js';
-import { useKennlinie } from '../composables/useKennlinie.js';
+import kennlinie from './kennlinie/index.js';
+import stromkreis from './stromkreis/index.js';
 
 const props = defineProps({
   versuch: { type: Object, required: true },
-  stand: { type: [Object, null], default: null },
+  stand: { type: Object, default: null },
 });
 
-const controller = new AbortController();
-const L = props.versuch.id === 'kennlinie'
-  ? useKennlinie({ versuch: props.versuch.id, stand: props.stand, signal: controller.signal })
-  : useStromkreis({ versuch: props.versuch.id === 'schalter' ? 'schalter' : 'stromkreis', stand: props.stand, signal: controller.signal });
-
+const { useLabor, schritte, Tischplan, Diagramm } = { kennlinie, stromkreis }[props.versuch.art];
+const L = useLabor({ versuch: props.versuch.id, stand: props.stand });
 provide('labor', L);
+
 const glossarOffen = ref(false);
 const tisch = ref(null);
-const klass = computed(() => L.istDiagramm?.() ? 'breit' : '');
+onMounted(() => L.start(tisch.value.canvas));
 
-onMounted(async () => {
+// Verschwindet mit dem Schritt auch der Knopf, der ihn gewechselt hat, geht es bei der Überschrift weiter.
+watch(() => L.S.schritt, async () => {
   await nextTick();
-  L.start(tisch.value?.c3d);
-});
-
-onUnmounted(() => {
-  controller.abort();
-  window.speechSynthesis?.cancel();
+  if (document.activeElement === document.body) document.querySelector('#panel h2')?.focus({ preventScroll: true });
 });
 </script>
 
 <template>
-  <VersuchKopf :titel="L.V?.titel || 'U-I-Kennlinie'" :digital="props.versuch.id === 'kennlinie'" :glossar-offen="glossarOffen" @glossar="glossarOffen = !glossarOffen" />
+  <VersuchKopf :titel="versuch.titel" :digital="versuch.digital" :glossar-offen="glossarOffen" @glossar="glossarOffen = !glossarOffen" />
   <SchritteNav />
-  <main :class="klass" :data-schritt="L.S.schritt">
-    <TischAnsicht ref="tisch" :diagramm="L.istDiagramm?.()" />
-    <section id="panel" aria-live="polite">
-      <StromkreisPanel v-if="props.versuch.id !== 'kennlinie'" />
-      <KennliniePanel v-else />
+  <Glossar :eintraege="L.glossar" :offen="glossarOffen" />
+  <main :class="{ breit: L.art() === 'nachweis', kompakt: L.art() === 'messen' }">
+    <TischAnsicht v-show="L.art() !== 'nachweis'" ref="tisch" :diagramm="L.zeigtDiagramm()">
+      <template #plan><component :is="Tischplan" v-bind="L.tischplan()" bedienbar /></template>
+      <template #diagramm><component :is="Diagramm" /></template>
+    </TischAnsicht>
+    <section id="panel">
+      <SchrittKopf />
+      <component :is="schritte[L.art()]" :key="L.S.schritt" />
     </section>
   </main>
-  <Glossar :eintraege="L.glossar" :offen="glossarOffen" />
+  <footer>
+    <p>Prototyp. Alles bleibt in diesem Browser gespeichert. Es werden keine Daten an eine Schule oder Lehrkraft übertragen.</p>
+  </footer>
 </template>

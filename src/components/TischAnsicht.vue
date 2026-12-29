@@ -1,25 +1,23 @@
 <script setup>
-import { inject, ref } from 'vue';
-import Schaltplan from './Schaltplan.vue';
+import { computed, inject, ref } from 'vue';
 
-defineProps({
-  diagramm: { type: Boolean, default: false },
-});
+defineProps({ diagramm: { type: Boolean, default: false } }); // Diagramm statt Tisch zeigen
+
 const L = inject('labor');
-const c3d = ref(null);
-defineExpose({ c3d });
-const dreiD = () => L.ui.ansicht === '3d' && L.ui.szene;
+const canvas = ref(null);
+defineExpose({ canvas });
+const dreiD = computed(() => L.ui.ansicht === '3d' && L.ui.szene !== null);
 </script>
 
 <template>
-  <section id="bild" aria-label="Versuchstisch" :hidden="L.ohneTisch()">
-    <div id="tisch" :hidden="diagramm">
+  <section id="bild" aria-label="Versuchstisch">
+    <div v-show="!diagramm" id="tisch">
       <div class="leiste">
         <div class="umschalter" role="group" aria-label="Ansicht">
-          <button id="ansicht3d" type="button" :disabled="!L.ui.szene" :aria-pressed="dreiD() ? 'true' : 'false'" @click="L.ui.ansicht = '3d'">3D-Ansicht</button>
-          <button id="ansicht2d" type="button" :aria-pressed="!dreiD() ? 'true' : 'false'" @click="L.ui.ansicht = '2d'">Schaltplan</button>
+          <button id="ansicht3d" type="button" :disabled="!L.ui.szene" :aria-pressed="dreiD" @click="L.ui.ansicht = '3d'">3D-Ansicht</button>
+          <button id="ansicht2d" type="button" :aria-pressed="!dreiD" @click="L.ui.ansicht = '2d'">Schaltplan</button>
         </div>
-        <div id="blick" class="umschalter" role="group" aria-label="Blickrichtung" :hidden="!dreiD()">
+        <div v-show="dreiD" id="blick" class="umschalter" role="group" aria-label="Blickrichtung">
           <button id="bSchraeg" type="button" @click="L.ui.szene.blick('schraeg')">Schräg</button>
           <button id="bOben" type="button" @click="L.ui.szene.blick('oben')">Oben</button>
           <button id="bVorn" type="button" @click="L.ui.szene.blick('vorn')">Vorn</button>
@@ -27,17 +25,13 @@ const dreiD = () => L.ui.ansicht === '3d' && L.ui.szene;
           <button id="bMinus" type="button" aria-label="Weiter weg" @click="L.ui.szene.zoom(1.18)">−</button>
         </div>
       </div>
-      <canvas id="c3d" ref="c3d" aria-label="3D-Ansicht des Aufbaus. Mit der Tastatur bitte die Ansicht Schaltplan nutzen." :hidden="!dreiD()"></canvas>
-      <div id="plan" :hidden="dreiD()">
-        <Schaltplan :html="L.planHtml()" @buchse="L.buchse" />
-      </div>
-      <p id="status" role="status">{{ L.statusText() }}</p>
-      <div id="kasten" role="group" aria-label="Geräte bedienen">
-        <template v-for="b in L.kasten()" :key="b.id">
-          <button type="button" :id="b.id" :aria-pressed="b.pressed" @click="b.run()">{{ b.label }}</button>
-        </template>
+      <canvas v-show="dreiD" id="c3d" ref="canvas" aria-label="3D-Ansicht des Aufbaus. Mit der Tastatur bitte die Ansicht Schaltplan nutzen."></canvas>
+      <div v-if="!dreiD" id="plan"><slot name="plan" /></div>
+      <p id="status" role="status">{{ L.ui.hinweis || L.status() }}</p>
+      <div v-if="L.kasten().length" id="kasten" role="group" aria-label="Geräte bedienen">
+        <button v-for="k in L.kasten()" :id="k.id" :key="k.id" type="button" :aria-pressed="k.gedrueckt" @click="k.tun()">{{ k.text }}</button>
       </div>
     </div>
-    <div id="diagramm" :hidden="!diagramm" v-html="diagramm ? L.diagrammHtml?.() : ''" @click="L.diagrammKlick?.($event)" @keydown="L.diagrammTaste?.($event)"></div>
+    <div v-if="diagramm" id="diagramm"><slot name="diagramm" /></div>
   </section>
 </template>

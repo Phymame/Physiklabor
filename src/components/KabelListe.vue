@@ -1,20 +1,20 @@
 <script setup>
+import { KABELFARBEN } from '../core/index.js';
+
 defineProps({
   kabel: { type: Array, required: true },
-  namen: { type: Object, required: true },
-  leer: { type: String, default: 'Noch kein Kabel gesteckt. Tippe auf zwei Buchsen.' },
+  namen: { type: Object, required: true }, // Buchse: Name
 });
-const emit = defineEmits(['entfernen']);
-const farben = () => window.KABELFARBEN;
+defineEmits(['entferne']);
 </script>
 
 <template>
   <ul v-if="kabel.length" class="kabel">
-    <li v-for="([x, y], i) in kabel" :key="i">
-      <i :style="{ background: farben()[i % 6] }"></i>
-      <span>{{ namen[x] }} mit {{ namen[y] }}</span>
-      <button type="button" :id="'kw' + i" :aria-label="'Kabel ' + namen[x] + ' mit ' + namen[y] + ' entfernen'" @click="emit('entfernen', i)">Entfernen</button>
+    <li v-for="([von, nach], i) in kabel" :key="i">
+      <i :style="{ background: KABELFARBEN[i % KABELFARBEN.length] }"></i>
+      <span>{{ namen[von] }} mit {{ namen[nach] }}</span>
+      <button :id="'kw' + i" type="button" :aria-label="`Kabel ${namen[von]} mit ${namen[nach]} entfernen`" @click="$emit('entferne', i)">Entfernen</button>
     </li>
   </ul>
-  <p v-else>{{ leer }}</p>
+  <p v-else>Noch kein Kabel gesteckt. Tippe auf zwei Buchsen.</p>
 </template>

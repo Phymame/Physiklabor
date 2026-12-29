@@ -1,40 +1,48 @@
 <script setup>
-import { inject, onMounted, ref } from 'vue';
-const props = defineProps({
+import { inject, onUnmounted } from 'vue';
+
+defineProps({
   titel: { type: String, required: true },
   digital: { type: Boolean, default: false },
   glossarOffen: { type: Boolean, default: false },
 });
-const emit = defineEmits(['glossar']);
+defineEmits(['glossar']);
+
 const L = inject('labor');
-const kannVorlesen = ref(true);
+const sprachausgabe = window.speechSynthesis;
 
-onMounted(() => { if (!window.speechSynthesis) kannVorlesen.value = false; });
-
+// Liest vor, was im aktuellen Schritt zu sehen ist: Überschrift, Aufgabe, Fragen und Rückmeldungen
 function vorlesen() {
-  if (speechSynthesis.speaking) return speechSynthesis.cancel();
-  L.vorlesen();
+  if (sprachausgabe.speaking) return sprachausgabe.cancel();
+  const teile = document.querySelectorAll('#panel h2, #panel h2 + p, #panel legend, #panel .meldung');
+  const ansage = new SpeechSynthesisUtterance([...teile].map(e => e.textContent.trim()).join('. '));
+  ansage.lang = 'de-DE';
+  ansage.rate = 0.9;
+  sprachausgabe.speak(ansage);
 }
+onUnmounted(() => sprachausgabe?.cancel());
 </script>
 
 <template>
   <header>
     <div class="kopf">
-      <a class="zurueck" id="zumMenue" href="#start">Alle Versuche</a>
+      <a id="zumMenue" class="zurueck" href="#start">Alle Versuche</a>
       <h1 tabindex="-1">{{ titel }}</h1>
-      <p id="frage">{{ L.frageText() }}</p>
+      <p id="frage">{{ L.t(L.frage) }}</p>
       <div class="optionen">
         <label for="niveau">Niveau
-          <select id="niveau" :value="L.S.niveau" @change="L.setNiveau(+$event.target.value)">
+          <select id="niveau" :value="L.S.niveau" @change="L.setzeNiveau(+$event.target.value)">
             <option value="1">Kreis – geführt</option>
             <option value="2">Dreieck – teilweise geführt</option>
             <option value="3">Quadrat – offen</option>
           </select>
         </label>
-        <label class="schalter"><input type="checkbox" id="einfach" :checked="L.S.einfach" @change="L.S.einfach = $event.target.checked">Einfache Sprache</label>
-        <label v-if="digital" class="schalter"><input type="checkbox" id="digital" :checked="L.S.digital" @change="L.setDigital($event.target.checked)">Digitalanzeige</label>
-        <button v-show="kannVorlesen" id="vorlesen" type="button" @click="vorlesen">Vorlesen</button>
-        <button id="glossarKnopf" type="button" :aria-expanded="glossarOffen ? 'true' : 'false'" aria-controls="glossar" @click="emit('glossar')">Wörter</button>
+        <label class="schalter"><input id="einfach" v-model="L.S.einfach" type="checkbox">Einfache Sprache</label>
+        <label v-if="digital" class="schalter">
+          <input id="digital" type="checkbox" :checked="L.S.digital" @change="L.setzeDigital($event.target.checked)">Digitalanzeige
+        </label>
+        <button v-if="sprachausgabe" id="vorlesen" type="button" @click="vorlesen">Vorlesen</button>
+        <button id="glossarKnopf" type="button" :aria-expanded="glossarOffen" aria-controls="glossar" @click="$emit('glossar')">Wörter</button>
       </div>
     </div>
   </header>

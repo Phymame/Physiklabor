@@ -1,57 +1,48 @@
 <script setup>
-import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
 import { versuchZu } from './versuche.js';
-import StartMenue from './components/StartMenue.vue';
+import StartMenue from './components/menue/StartMenue.vue';
 import VersuchLayout from './components/VersuchLayout.vue';
 
 const app = document.getElementById('app');
-const seite = ref(null);
-const stand = ref(undefined);
-const vorher = ref(null);
-let hashHandler = null;
+const seite = ref(null); // Kennung des Versuchs oder 'start'
+const stand = ref(null);
+const versuch = computed(() => versuchZu(seite.value));
+const ausAdresse = () => location.hash.slice(1);
 
-function ausAdresse() {
-  return location.hash.slice(1);
-}
-
-function zeigeSeite(id, neuStand) {
+async function zeigeSeite(id, neuerStand = null) {
+  const vorher = seite.value;
   const v = versuchZu(id);
   const neu = v?.id || 'start';
-  const erster = !app.dataset.seite;
-  if (app.dataset.seite === neu) return;
-  vorher.value = seite.value;
+  if (vorher === neu) return;
+  stand.value = neuerStand;
   seite.value = neu;
-  stand.value = neuStand;
   app.dataset.seite = neu;
   document.title = v ? `${v.titel} – Physiklabor` : 'Physiklabor';
-  if (erster) return;
+  if (!vorher) return;
+  await nextTick();
   scrollTo(0, 0);
-  nextTick(() => {
-    (document.getElementById('v-' + vorher.value) || app.querySelector('h1'))?.focus({ preventScroll: !!v });
-  });
+  const ziel = document.getElementById(`v-${vorher}`) || app.querySelector('h1');
+  ziel?.focus({ preventScroll: !!v });
+}
+const beiAdresse = () => zeigeSeite(ausAdresse());
+
+function start(daten) {
+  zeigeSeite(ausAdresse() || daten?.seite, daten?.stand);
+  addEventListener('hashchange', beiAdresse);
 }
 
 onMounted(() => {
-  const start = d => {
-    zeigeSeite(ausAdresse() || d?.seite, d?.stand);
-    hashHandler = () => zeigeSeite(ausAdresse());
-    addEventListener('hashchange', hashHandler);
-  };
-  window.claude?.hot?.snapshot?.(() => ({ seite: seite.value === 'start' ? undefined : seite.value, stand: window.labor?.S }));
-  window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);
+  // Läuft die App als Artefakt, bleibt der Stand bei einer Aktualisierung der Seite erhalten.
+  const hot = window.claude?.hot;
+  hot?.snapshot?.(() => (versuch.value ? { seite: seite.value, stand: JSON.parse(JSON.stringify(window.labor.S)) } : {}));
+  if (hot?.ready) hot.ready(start);
+  else start(hot?.data);
 });
-
-onUnmounted(() => {
-  if (hashHandler) removeEventListener('hashchange', hashHandler);
-  window.speechSynthesis?.cancel();
-});
-
-const versuch = () => versuchZu(seite.value);
-
-watch(seite, () => { window.speechSynthesis?.cancel(); });
+onUnmounted(() => removeEventListener('hashchange', beiAdresse));
 </script>
 
 <template>
   <StartMenue v-if="seite === 'start'" />
-  <VersuchLayout v-else-if="versuch()" :key="versuch().id" :versuch="versuch()" :stand="stand" />
+  <VersuchLayout v-else-if="versuch" :key="versuch.id" :versuch="versuch" :stand="stand" />
 </template>

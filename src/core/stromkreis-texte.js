@@ -1,7 +1,7 @@
 // Texte und Ablauf der Stromkreis-Versuche (Klasse 7). [Standard, einfache Sprache]
 window.TEXTE7 = {
   // Ein Versuch = eine Frage, passend für eine Einzelstunde.
-  // schritte: id (Text unten), art (Bereich in stromkreis.js), a: Aufgabe am Tisch, f: Fragengruppe, fh: Überschrift dazu
+  // schritte: id (Text unten), art (Komponente, siehe src/components/stromkreis/index.js), a: Aufgabe am Tisch, f: Fragengruppe, fh: Überschrift dazu
   versuche: {
     einfach: {
       titel: 'Einfacher Stromkreis', woerter: ['kreis', 'kurz'],

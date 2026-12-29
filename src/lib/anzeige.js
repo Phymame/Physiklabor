@@ -1,0 +1,11 @@
+export const NIVEAU = { 1: 'Kreis (geführt)', 2: 'Dreieck (teilweise geführt)', 3: 'Quadrat (offen)' };
+export const SCHRIFT = 'Atkinson Hyperlegible,Verdana,sans-serif';
+export const TINTE = '#141a2e';
+
+export const komma = (zahl, stellen = 1) => zahl.toFixed(stellen).replace('.', ',');
+export const zahlAus = text => parseFloat(String(text).trim().replace(',', '.'));
+export const heute = () => new Date().toLocaleDateString('de-DE');
+
+// Attribute für Text in Zeichnungen
+export const schrift = (groesse = 16, anker = 'middle') => ({ 'font-size': groesse, 'text-anchor': anker, fill: TINTE, stroke: 'none' });
+export const alsPfad = punkte => 'M' + punkte.map(p => p.join(' ')).join('L');

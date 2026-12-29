@@ -1,15 +1,7 @@
 // Startmenü im Browser: Reihenfolge, Hin- und Herwechseln, Zurück-Taste, Aufräumen. Aufruf: node test/menue.js [Ordner für Bilder]
-const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), { spawn } = require('child_process');
-const wurzel = path.join(__dirname, '..'), bilder = process.argv[2];
-const typ = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2' };
-const ok = (b, s) => { console.log((b ? 'ok   ' : 'FEHLER ') + s); if (!b) process.exitCode = 1; };
-(async () => {
-  const srv = spawn(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['run', 'dev', '--', '--host', '127.0.0.1', '--port', '4173'], { cwd: wurzel, stdio: 'ignore' });
-  for (let i = 0; i < 50; i++) {
-    try { if ((await fetch('http://127.0.0.1:4173')).ok) break; } catch {}
-    await new Promise(r => setTimeout(r, 100));
-  }
-  const br = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), url = 'http://127.0.0.1:4173/';
+const path = require('path'), { ok, mitApp } = require('./hilfe.js');
+const bilder = process.argv[2];
+mitApp(async ({ browser: br, adresse: url }) => {
   const s = await br.newPage({ viewport: { width: 1200, height: 850 } }), fehler = []; s.setDefaultTimeout(5000);
   s.on('pageerror', e => fehler.push(e.message)); s.on('console', m => /Too many active WebGL|context/i.test(m.text()) && !/Context Lost/i.test(m.text()) && fehler.push(m.text()));
   const bild = n => bilder && s.screenshot({ path: path.join(bilder, `menue-${n}.png`), fullPage: true }), titel = () => s.textContent('h1');
@@ -34,5 +26,5 @@ const ok = (b, s) => { console.log((b ? 'ok   ' : 'FEHLER ') + s); if (!b) proce
     await s.goto(url + '#gibtsnicht'); await s.reload(); ok(await s.locator('.karte').count() === ids.length, 'unbekannte Adresse zeigt das Menü');
     await s.setViewportSize({ width: 360, height: 760 }); ok(await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'passt auf 360 px'); await bild('handy');
   } catch (e) { ok(false, String(e.stack).slice(0, 700)); }
-  ok(!fehler.length, 'keine Browserfehler ' + fehler.join(' | ')); await br.close(); srv.kill();
-})();
+  ok(!fehler.length, 'keine Browserfehler ' + fehler.join(' | '));
+});

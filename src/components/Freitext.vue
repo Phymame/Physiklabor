@@ -1,23 +1,25 @@
 <script setup>
-import { inject, nextTick } from 'vue';
-const L = inject('labor');
-const o = () => L.offen();
+import { computed, inject, nextTick, ref } from 'vue';
 
-async function satz(i) {
-  L.satz(i);
+const L = inject('labor');
+const feld = ref(null);
+const aufgabe = computed(() => L.offen[L.S.niveau][0]);
+const satzanfaenge = computed(() => L.offen[L.S.niveau][1]);
+
+async function ergaenze(satz) {
+  L.ergaenzeSatz(satz);
   await nextTick();
-  const f = document.getElementById('text');
-  f?.focus();
-  f?.setSelectionRange(f.value.length, f.value.length);
+  feld.value.focus();
+  feld.value.setSelectionRange(L.S.text.length, L.S.text.length);
 }
 </script>
 
 <template>
   <h3>Dein Ergebnis in eigenen Worten</h3>
-  <label for="text">{{ L.t(o()[0]) }}</label>
-  <div v-if="o()[1].length" class="knoepfe">
-    <button v-for="(s, i) in o()[1]" :key="i" type="button" :id="'satz' + i" @click="satz(i)">{{ s }}</button>
+  <label for="text">{{ L.t(aufgabe) }}</label>
+  <div v-if="satzanfaenge.length" class="knoepfe">
+    <button v-for="(satz, i) in satzanfaenge" :id="'satz' + i" :key="satz" type="button" @click="ergaenze(satz)">{{ satz }}</button>
   </div>
-  <textarea id="text" :value="L.S.text" @input="L.S.text = $event.target.value"></textarea>
+  <textarea id="text" ref="feld" v-model="L.S.text"></textarea>
   <p>Diesen Text prüft nicht die App, sondern deine Lehrkraft.</p>
 </template>
