@@ -16,7 +16,7 @@ mitApp(async ({ browser: br, adresse: url }) => {
     await s.evaluate(h => { location.hash = h; }, id + '/real'); await s.waitForFunction(h => document.querySelector('#app').dataset.seite === h, id + '/real');
     ok(await s.locator('.sicherheit li').count() >= 4 && await s.locator('.material li').count() >= 3 && await s.isVisible('.planflaeche svg'), id + ': Sicherheit, Material und Schaltplan'); await bild(id + '-aufbau');
     await s.click('#teil-blatt'); ok(await s.locator('.ausfuellen').count() >= 1, id + ': Arbeitsblatt'); await bild(id + '-blatt');
-    await s.click('#teil-lehrkraft'); ok(/Erwartetes Ergebnis/.test(await text()), id + ': Lehrkraft'); await bild(id + '-lehrkraft');
+    await s.click('#teil-lehrkraft'); ok(/Erwartetes Ergebnis/.test(await text()), id + ': Lehrkraft'); ok((await s.locator('.blatt>.blattkarte').evaluateAll(k => k.map(x => x.querySelector('h3').textContent))).join() === 'Material für die Klasse,Vor der Stunde,Alle Zettel drucken', id + ': Karten für Material (oben) und Drucken (unten)'); await bild(id + '-lehrkraft');
   }
   await s.evaluate(() => { location.hash = 'lampen/real'; }); await s.waitForFunction(() => document.querySelector('#app').dataset.seite === 'lampen/real');
   await s.click('#teil-lehrkraft'); await s.fill('#gruppen', '6'); await s.press('#gruppen', 'Tab'); ok(/12 × gleiche Lampen/.test(await text()) && /1 × Vergleichslampe/.test(await text()), 'Mengen für 6 Gruppen, Vergleichslampe nur einmal');
