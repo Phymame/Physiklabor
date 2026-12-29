@@ -1,5 +1,5 @@
 // Durchläufe Niveau 2 (einfache Sprache, Touch, Unterbrechung mit Datei) und Niveau 3 (alles selbst holen): node test/niveaus.js [R|L] [Bildordner]
-const fs = require('fs'), path = require('path'), { ok, mitApp } = require('./hilfe.js');
+const fs = require('fs'), path = require('path'), { ok, mitApp, mitEinstellungen } = require('./hilfe.js');
 const [, , TEIL = 'R', bilder] = process.argv, NAME = { R: 'widerstand', L: 'lampe' }[TEIL];
 const KABEL = [['netz+', 'schalter1'], ['schalter2', 'ampere+'], ['ampere-', 'halter1'], ['halter2', 'netz-'], ['volt+', 'halter1'], ['volt-', 'halter2']];
 async function lauf(br, url, niveau) {
@@ -7,10 +7,10 @@ async function lauf(br, url, niveau) {
   const opt = { viewport: touch ? { width: 390, height: 800 } : { width: 1200, height: 850 }, hasTouch: touch, isMobile: touch, acceptDownloads: true };
   let k = await br.newContext(opt), s = await k.newPage(); const fehler = [];
   const horch = () => { s.setDefaultTimeout(5000); s.on('pageerror', e => fehler.push(e.message)); };
-  const S = () => s.evaluate(() => labor.S), text = () => s.textContent('#panel'), klick = q => touch ? s.tap(q) : s.click(q);
+  const S = () => s.evaluate(() => labor.S), text = () => s.textContent('#panel'), klick = async q => { if (!touch) return s.click(q); if (/#(weiter|naechster)/.test(q)) await s.waitForTimeout(500); return s.tap(q); } /* sonst zählt es als Doppeltipp */;
   const bild = n => bilder && s.screenshot({ path: path.join(bilder, `n${TEIL}${niveau}-${n}.png`), fullPage: true });
-  horch(); await s.goto(url); await s.selectOption('#niveau', String(niveau)); await s.fill('#code', 'MOND' + niveau);
-  if (touch) { await klick('#einfach'); ok(/Was glaubst du/.test(await text()), N + 'einfache Sprache aktiv'); }
+  horch(); await s.goto(url); await mitEinstellungen(s, async () => { await s.check('#niveau-' + niveau); if (touch) await klick('#einfach'); }); await s.fill('#code', 'MOND' + niveau);
+  if (touch) { ok(/Was glaubst du/.test(await text()), N + 'einfache Sprache aktiv'); }
   await klick(`#v${TEIL}-prop`); await klick('#weiter');
   if (!touch) { ok((await S()).teile.length === 1 && await s.locator('.muster').count() === 0, N + 'nur Netzgerät, keine Vorlage'); await klick('#pruefeAufbau'); ok(/Es fehlt noch/.test(await text()), N + 'fehlendes Teil gemeldet'); for (const t of ['ampere', 'volt', 'halter', 'schalter']) await klick('#t-' + t); }
   for (const [a, b] of touch ? [['netz+', 'ampere+'], ...KABEL.slice(2)] : KABEL) for (const id of [a, b]) {
@@ -19,20 +19,20 @@ async function lauf(br, url, niveau) {
   }
   await klick('#pruefeAufbau'); ok((await S()).aufbau.ok, N + 'Aufbau richtig'); await klick('#weiter');
   if (!touch) { await klick('#schalten'); await s.fill('#regler', '50'); ok(await s.evaluate(() => Physik.anzeige(labor.S).I < 0.01), N + 'offener Schalter unterbricht den Strom'); await klick('#schalten'); }
-  await s.check('#digital'); await s.uncheck('#digital');
+  await mitEinstellungen(s, async () => { await s.check('#digital'); await s.uncheck('#digital'); });
   { for (const r of [4, 20, 36, 52, 68, 84, 100]) { await s.fill('#regler', String(r)); const a = await s.evaluate(() => Physik.anzeige(labor.S)); await s.fill('#eU', a.U.toFixed(1).replace('.', ',')); await s.fill('#eI', String(Math.round(a.I))); await klick('#eintragen'); } }
-  ok(await s.locator('#s3', { hasText: '✓' }).count() === 1, N + 'Messreihe vollständig'); await bild('messen');
+  ok(await s.locator('#s3', { hasText: 'erledigt' }).count() === 1, N + 'Messreihe vollständig'); await bild('messen');
   if (touch) { // Ende der Stunde: speichern, auf anderem Gerät weitermachen
-    const vorher = await S(), [dl] = await Promise.all([s.waitForEvent('download'), klick('#speichern')]), datei = fs.readFileSync(await dl.path());
-    await k.close(); k = await br.newContext(opt); s = await k.newPage(); horch(); await s.goto(url);
+    const vorher = await S(), dl = await new Promise((fertig, fehler) => mitEinstellungen(s, async () => fertig((await Promise.all([s.waitForEvent('download'), klick('#zwischenstand')]))[0])).catch(fehler)), datei = fs.readFileSync(await dl.path());
+    await k.close(); k = await br.newContext(opt); s = await k.newPage(); horch(); await s.goto(url); await klick('#einstellungen');
     await s.setInputFiles('#laden', { name: 'x.html', mimeType: 'text/html', buffer: Buffer.from('<p>nichts</p>') }); await s.waitForSelector('.meldung.fehler'); ok(true, N + 'fremde Datei abgelehnt');
     await s.setInputFiles('#laden', { name: 'y.html', mimeType: 'text/html', buffer: Buffer.from(datei.toString().replaceAll('kennlinie-' + NAME, 'kennlinie-anders')) }); ok(await s.locator('#regler').count() === 0, N + 'Stand aus anderem Versuch abgelehnt');
     await s.setInputFiles('#laden', { name: 'stand.html', mimeType: 'text/html', buffer: datei }); await s.waitForSelector('#regler');
     const nach = await S(); ok(JSON.stringify(nach.werte) === JSON.stringify(vorher.werte) && nach.schritt === 3 && nach.aufbau.ok, N + 'Stand auf neuem Gerät fortgesetzt');
     const boese = { ...vorher, schritt: 'x', niveau: '<img>', achsen: { x: '<b>', y: 1 }, kabel: [['a', 'b'], 7], aufbau: { versuche: '<img src=x onerror=window.boese=1>', fehler: ['toString'] }, rechnung: { versuche: '<i>' } };
-    await klick('#s1'); await s.setInputFiles('#laden', { name: 'b.html', mimeType: 'text/html', buffer: Buffer.from(`<script id="daten" type="application/json">${JSON.stringify(boese).replace(/</g, '\\u003c')}</script>`) }); await s.waitForFunction(() => labor.S.kabel.length === 0);
+    await klick('#s1'); await klick('#einstellungen'); await s.setInputFiles('#laden', { name: 'b.html', mimeType: 'text/html', buffer: Buffer.from(`<script id="daten" type="application/json">${JSON.stringify(boese).replace(/</g, '\\u003c')}</script>`) }); await s.waitForFunction(() => labor.S.kabel.length === 0);
     await klick('#s6'); ok(await s.locator('#nachweis i, #nachweis img[src=x]').count() === 0 && !await s.evaluate(() => window.boese), N + 'manipulierte Datei bleibt harmlos');
-    await klick('#s1'); await s.setInputFiles('#laden', { name: 'stand.html', mimeType: 'text/html', buffer: datei }); await s.waitForSelector('#regler');
+    await klick('#s1'); await klick('#einstellungen'); await s.setInputFiles('#laden', { name: 'stand.html', mimeType: 'text/html', buffer: datei }); await s.waitForSelector('#regler');
   }
   await klick('#s4'); await s.selectOption('#ax', 'U'); await s.selectOption('#ay', 'I');
   let n = 0;
@@ -47,7 +47,7 @@ async function lauf(br, url, niveau) {
   const Q = TEIL === 'R' ? ['#q1-kurve', '#q1-gerade', '#q2-konst'] : ['#q4-auch', '#q4-flacher', '#q3-heiss']; await klick(Q[0]); await klick('#pruefeDeuten'); await bild('deuten'); await klick(Q[1]); await klick(Q[2]); await klick('#pruefeDeuten'); await s.fill('#text', 'Die Lampe wird heiß und R steigt.'); await klick('#weiter');
   ok(await s.locator('.nachweis .krit .ja').count() === 5, N + 'Nachweis vollständig'); ok(/Digitalanzeige genutzt/.test(await s.textContent('#nachweis')), N + 'Nachweis nennt genutzte Digitalanzeige');
   ok(await s.locator('#nachweis img').count() === 1, N + '3D-Bild im Nachweis');
-  if (touch) { await klick('#glossarKnopf'); await bild('woerter'); }
+  if (touch) { await klick('#glossarKnopf'); await bild('woerter'); await klick('#karteZu'); }
   ok(await s.evaluate(() => { const r = document.querySelector('#s6').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }), N + 'aktiver Schritt sichtbar');
   await klick('#neufrage'); await klick('#neuja'); ok((await S()).werte[TEIL].length === 0 && (await S()).schritt === 1, N + 'Gerät für die Nächsten geleert');
   ok(await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth), N + 'kein seitliches Scrollen'); ok(!fehler.length, N + 'keine Browserfehler ' + fehler.join(' | ')); await k.close();

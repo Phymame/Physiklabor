@@ -24,7 +24,9 @@ export function useVersuchsstand({ versuch, stand, neu, lies, meldung, Nachweis 
     hinweis: '', // einmaliger Text in der Statuszeile
     ansicht: '3d',
     szene: undefined, // undefined: noch nicht gestartet, null: 3D nicht verfügbar
-    loeschfrage: false,
+    loeschfrage: '', // wo gefragt wird: karte oder nachweis
+    karte: '', // auf dem Tisch: einstellungen oder woerter
+    abschnitt: 0, // Aufgabe innerhalb des Schritts
   });
   let downloads = null;
   window.claude?.use?.('downloads').then(d => { downloads = d; }, () => {});
@@ -40,7 +42,7 @@ export function useVersuchsstand({ versuch, stand, neu, lies, meldung, Nachweis 
   function ersetze(neuerStand) {
     for (const feld of Object.keys(S)) delete S[feld];
     Object.assign(S, neuerStand);
-    Object.assign(ui, { wahl: null, meldung: {}, hinweis: '', loeschfrage: false });
+    Object.assign(ui, { wahl: null, meldung: {}, hinweis: '', loeschfrage: '', karte: '', abschnitt: 0 });
   }
 
   const t = paar => paar[S.einfach ? 1 : 0]; // [Standardsprache, einfache Sprache]
@@ -94,6 +96,8 @@ export function useVersuchsstand({ versuch, stand, neu, lies, meldung, Nachweis 
 
   const leeren = () => ersetze({ ...neu(S.niveau), einfach: S.einfach });
 
+  const schalteKarte = name => { ui.karte = ui.karte === name ? '' : name; };
+
   function ergaenzeSatz(satz) {
     S.text += (S.text && !/\s$/.test(S.text) ? '\n' : '') + satz;
   }
@@ -110,5 +114,5 @@ export function useVersuchsstand({ versuch, stand, neu, lies, meldung, Nachweis 
     ui.szene = null;
   });
 
-  return { S, ui, t, sage, speichern, kopieren, laden, leeren, ergaenzeSatz, starteSzene };
+  return { S, ui, t, sage, speichern, kopieren, laden, leeren, ergaenzeSatz, schalteKarte, starteSzene };
 }

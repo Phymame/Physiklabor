@@ -31,5 +31,4 @@ const fragen = computed(() => TEXTE.fragen[props.gruppe].map(frage => {
     </template>
     <Meldung v-if="L.S.gruppe[gruppe]?.geprueft" :art="f.richtig ? 'gut' : 'fehler'" :text="f.rueckmeldung" />
   </Auswahlfrage>
-  <button :id="'pf-' + gruppe" type="button" class="haupt" @click="L.pruefeFragen(gruppe)">Antworten prüfen</button>
 </template>

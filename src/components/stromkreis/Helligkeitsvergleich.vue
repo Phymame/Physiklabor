@@ -9,7 +9,6 @@ const allein = Stromkreis.loese({ teile, kabel: muster, schalter: { schalter1: t
 </script>
 
 <template>
-  <h3>Helligkeit vergleichen</h3>
   <div class="vergleich">
     <Lampenbild :hell="allein" text="Zum Vergleich: eine Lampe allein" />
     <Lampenbild

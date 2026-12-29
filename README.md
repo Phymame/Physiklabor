@@ -26,10 +26,11 @@ Maßstab für neue Versuche: eine Forscherfrage, ein Aufbau, eine Messreihe oder
 |---|---|
 | `src/versuche.js` | Liste aller Versuche für das Menü |
 | `src/core/` | Berechnung, Prüfregeln, Texte, Kabelwege und 3D-Tisch, ohne Vue |
-| `src/composables/` | Ablauf: `useVersuchsstand` (gemeinsam: sichern, speichern, laden), `useStromkreis`, `useKennlinie` |
+| `src/composables/` | Ablauf: `useVersuchsstand` (gemeinsam: sichern, speichern, laden), `useAbschnitte` (Aufgaben eines Schritts und der eine Hauptknopf), `useStromkreis`, `useKennlinie` |
 | `src/lib/` | Hilfen ohne Oberfläche, je Versuchsart: `stand` (leerer und geladener Stand), `pruefstand` (was ist erledigt?), `konstanten`, `bilder` |
 | `src/components/` | Gemeinsame Bausteine, dazu `menue/`, `stromkreis/` und `kennlinie/` |
-| `public/lib/` | three.js r128 (MIT) und Schrift Atkinson Hyperlegible |
+| `public/lib/` | three.js r128 (MIT) und Schrift Atkinson Hyperlegible Next (OFL) |
+| `src/assets/` | `tokens.css` (Design System: Farben, Schrift, Maße) und `style.css` |
 | `test/` | Logik- und Browsertests |
 
 Jede Versuchsart hat in `src/components/<art>/index.js` ein Verzeichnis ihrer Bausteine: Ablauf, Schaltplan und eine Komponente je Schritt. Alle Komponenten eines Versuchs bekommen Stand und Aktionen mit `inject('labor')`.
@@ -38,6 +39,17 @@ Jede Versuchsart hat in `src/components/<art>/index.js` ein Verzeichnis ihrer Ba
 - Neue Versuchsart: eigenen Ordner mit `index.js` anlegen und in `VersuchLayout.vue` eintragen.
 
 Alle Texte liegen als Paar vor: Standardsprache und einfache Sprache.
+
+## Design System
+
+Farben, Schriftgrößen und Radien stehen als Variablen in `src/assets/tokens.css`, jeweils für hell und dunkel. Komponenten nutzen nur diese Namen.
+
+- **Orange:** `--knopf` für den Hauptknopf (weiße Schrift), `--akzent` für Text und Linien, `--hell` für Ausgewähltes.
+- **Schrift:** 400 für Text, 500 für Beschriftungen, 600 nur für Überschriften und den Hauptknopf. Links sind nicht unterstrichen.
+- **Knöpfe:** `haupt` höchstens einmal je Ansicht, sonst Standard, `still` oder `icon` (immer mit `aria-label`). Icons stehen in `src/components/Icon.vue`.
+- **Rückmeldungen:** nie nur über Farbe, immer mit Icon und Text (`Meldung.vue`).
+- **Übersicht:** erst die Klasse (`#start`), dann ihre Versuche (`#klasse-7`).
+- **Versuchsseite:** App Bar mit Fortschritt, Tisch links, Aufgabe rechts. Einstellungen und Wörter liegen als Karte auf dem Tisch (`TischKarte.vue`). Bis 860 px Breite steht alles untereinander.
 
 ## Tests
 

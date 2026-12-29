@@ -1,88 +1,168 @@
-@font-face{font-family:"Atkinson Hyperlegible";src:url(/lib/atkinson-400.woff2);font-weight:400;font-display:swap}
-@font-face{font-family:"Atkinson Hyperlegible";src:url(/lib/atkinson-700.woff2);font-weight:700;font-display:swap}
-:root{color-scheme:light dark;--bg:light-dark(#fff,#12141c);--ink:light-dark(#141a2e,#eef0f8);--leise:light-dark(#4b536b,#b3bad0);--linie:light-dark(#c3cadd,#3d4560);--flaeche:light-dark(#e9eefb,#1e2333);--blau:#1746d1;--link:light-dark(#1746d1,#9db6ff);--rot:light-dark(#c01530,#ff8d9c);--gut:light-dark(#0b6b3a,#7fdcab);--holz:light-dark(#f3dfbf,#3a2d1c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
-header{background:var(--blau);color:#fff}
-.kopf,main,nav ol,#glossar,footer p{max-width:1240px;margin:0 auto;padding-inline:max(16px,3vw)}
-.kopf{padding-block:18px 16px}
-h1{font-size:clamp(30px,5vw,42px);line-height:1.05;margin:0 0 6px}
-h2{font-size:25px;line-height:1.15;margin:0 0 8px}h3{font-size:18px;margin:22px 0 6px}
-p{margin:0 0 12px;max-width:68ch}
-.optionen{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
-button,select,input,textarea{font:inherit;font-size:16px;color:var(--ink)}
-button,select{min-height:44px;padding:8px 14px;border:2px solid var(--linie);border-radius:8px;background:var(--bg);cursor:pointer}
-select{max-width:100%}
-button.haupt{background:var(--blau);border-color:var(--blau);color:#fff;font-weight:700}
-button[aria-pressed=true]{background:var(--blau);border-color:var(--blau);color:#fff}
+body{margin:0;background:var(--grund);color:var(--ink);font:400 var(--t-text)/1.55 "Atkinson Hyperlegible Next",Verdana,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:600;line-height:1.25;margin:0}
+h3{font-size:var(--t-liste);font-weight:500;margin:4px 0 0}
+p{margin:0;max-width:68ch}
+b{font-weight:500}
+a{color:var(--akzent);text-decoration:none}
+:focus-visible{outline:3px solid var(--fokus);outline-offset:2px}
+h1:focus,h2:focus{outline:none}
+.nurlesen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Knöpfe: haupt (einer je Ansicht), Standard mit Rand, still ohne Rand, icon nur mit Bild */
+button,select,input,textarea{font:inherit;color:var(--ink)}
+button,.knopf{min-height:44px;padding:8px 16px;border:1px solid var(--rand);border-radius:var(--radius);background:var(--flaeche);cursor:pointer}
+button.haupt{background:var(--knopf);border-color:var(--knopf);color:#fff;font-weight:600;min-height:48px;padding-inline:22px}
+button.still{border-color:transparent;background:none}
+button.icon{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;padding:0;border-color:transparent;background:none}
+button[aria-pressed=true],button.icon[aria-expanded=true]{background:var(--hell);border-color:var(--akzent);color:var(--akzent)}
+button.icon[aria-pressed=true],button.icon[aria-expanded=true]{border-color:transparent}
 button:disabled{opacity:.5;cursor:default}
-:focus-visible{outline:4px solid #ffb300;outline-offset:2px}
-.schalter{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
-input[type=checkbox],input[type=radio]{width:22px;height:22px;accent-color:var(--blau);flex:none}
-header input[type=checkbox]{color-scheme:light;accent-color:#fff}
-input[type=text],textarea{border:2px solid var(--linie);border-radius:8px;background:var(--bg);padding:8px 10px;min-height:44px;width:100%}
-textarea{min-height:110px;resize:vertical}
-nav{background:var(--flaeche)}
-nav ol{display:flex;list-style:none;overflow-x:auto;gap:4px;padding-block:6px}
-nav li{flex:none}
-nav button{border-color:transparent;background:none;white-space:nowrap}
-nav button[aria-current=step]{background:var(--ink);color:var(--bg);font-weight:700}
-main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:26px;padding-block:20px 32px;align-items:start}
-main.breit{grid-template-columns:minmax(0,1fr)}
-main.breit #bild{position:static}
-#bild{position:sticky;top:10px}
-.leiste{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-bottom:8px}
-.umschalter{display:flex;gap:4px;flex-wrap:wrap}.umschalter button{padding-inline:11px}
-#c3d{display:block;width:100%;height:min(56vh,500px);border-radius:10px;touch-action:none;cursor:grab;background:#cfdcf7}
-#plan{background:#fff;border-radius:10px;border:2px solid var(--linie)}#plan svg,.muster svg{display:block;width:100%;height:auto}
-.muster{background:#fff;border:2px solid var(--linie);border-radius:10px;margin-bottom:12px}
-#plan [role=button]{cursor:pointer}#plan [role=button]:focus-visible{outline:none}#plan [role=button]:focus-visible .hof{stroke:#ffb300;stroke-width:5}
-#status{margin:10px 0;min-height:1.5em;font-weight:700}
-#kasten{background:var(--holz);border-radius:10px;padding:12px;display:flex;flex-wrap:wrap;gap:8px}
-#kasten:empty{display:none}
-.kabel{list-style:none;padding:0;margin:0 0 12px}.kabel li{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--linie);padding:4px 0}.kabel span{flex:1}.kabel i{border:1px solid var(--leise);width:26px;height:8px;border-radius:4px;flex:none}
-fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:700;padding:0;margin-bottom:4px}
-.wahl{display:flex;gap:10px;align-items:center;min-height:44px;padding:6px 10px;border-radius:8px;cursor:pointer}.wahl:has(:checked){background:var(--flaeche)}
-.meldung{padding:12px 14px;border-radius:8px;background:var(--flaeche);margin-bottom:12px}
-.meldung.gut{color:var(--gut);font-weight:700}.meldung.fehler{color:var(--rot);font-weight:700}
-.skalen{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.skalen svg{width:100%;height:auto;display:block;background:#fff;border:2px solid var(--linie);border-radius:10px}
-input[type=range]{width:100%;height:44px;accent-color:var(--blau)}
+@media(hover:hover){button:not(:disabled):hover{filter:brightness(.95)}}
+.knoepfe{display:flex;flex-wrap:wrap;gap:8px}
+
+/* Eingaben */
+select,input[type=text],textarea{min-height:44px;width:100%;padding:8px 12px;border:1px solid var(--rand);border-radius:var(--radius);background:var(--flaeche)}
+textarea{min-height:110px;resize:vertical;display:block}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;margin:0;accent-color:var(--akzent);flex:none}
+input[type=range]{width:100%;height:44px;accent-color:var(--akzent)}
 .regler{display:flex;gap:8px;align-items:center}
-.zeile{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}.zeile label{flex:1 1 110px}
-table{border-collapse:collapse;width:100%;margin-bottom:12px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--linie)}td button{min-height:44px;padding:4px 10px}
-.krit{list-style:none;padding:0;margin:0 0 14px}.krit li{padding:2px 0}.krit b{display:inline-block;min-width:4.6em}.ja b{color:var(--gut)}.nein b{color:var(--leise)}
-.knoepfe{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
-#diagramm svg{display:block;width:100%;height:auto;background:#fff;border:2px solid var(--linie);border-radius:10px;touch-action:manipulation}
-#glossar{padding-block:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px 24px}#glossar p{margin:0;font-size:16px}
-.nachweis{background:#fff;color:#141a2e;border:2px solid var(--linie);border-radius:10px;padding:clamp(14px,3vw,30px);--ink:#141a2e;--linie:#c3cadd;--gut:#0b6b3a;--rot:#c01530;--leise:#4b536b}
+.zeile{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.zeile label{flex:1 1 110px}
+.ergebnis{flex:1;width:auto!important}
+fieldset{border:0;padding:0;margin:0}
+legend{font-weight:500;padding:0;margin-bottom:8px}
+.antworten{display:grid;gap:8px}.antworten.kurz{display:flex;flex-wrap:wrap}
+.wahl{display:flex;gap:10px;align-items:center;min-height:44px;padding:8px 14px;border-radius:var(--radius);box-shadow:inset 0 0 0 1px var(--rand);background:var(--flaeche);cursor:pointer}
+.wahl:has(:checked){background:var(--hell);box-shadow:inset 0 0 0 2px var(--akzent)}
+.frage .meldung{margin-top:8px}
+.zeichenzeile{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.frage .zeichen{width:92px;flex:none;background:var(--papier);border-radius:8px}
+
+/* App Bar und Fortschritt */
+.kopf{position:sticky;top:0;z-index:20;background:var(--flaeche);border-bottom:1px solid var(--linie);flex:none}
+.appbar{display:flex;align-items:center;gap:4px;height:56px;padding:0 8px}
+.appbar .titel{flex:1;padding:0 4px}
+.appbar h1{font-size:17px;line-height:22px}
+.appbar p{font-size:var(--t-klein);line-height:18px;color:var(--leise);max-width:none}
+.appbar h1,.appbar p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appbar .marke{color:var(--ink);padding-left:12px;font-size:17px;font-weight:600}
+.appbar a.icon{display:flex;align-items:center;justify-content:center;width:44px;height:44px;color:var(--ink);border-radius:var(--radius);flex:none}
+#schritte{list-style:none;margin:0 auto;padding:4px 16px 8px;max-width:1040px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+#schritte li{position:relative}
+#schritte li:not(:last-child)::before{content:"";position:absolute;top:12px;left:50%;width:100%;height:4px;background:var(--linie)}
+#schritte li.fertig:not(:last-child)::before{background:var(--akzent)}
+#schritte button{position:relative;width:100%;min-height:48px;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:var(--t-klein);line-height:20px;color:var(--leise)}
+#schritte i{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border:2px solid var(--rand);border-radius:50%;background:var(--flaeche);font-style:normal;font-weight:600}
+#schritte .fertig button{color:var(--ink)}#schritte .fertig i{background:var(--knopf);border-color:var(--knopf);color:#fff}
+#schritte [aria-current]{color:var(--ink);font-weight:600}#schritte [aria-current] i{border-color:var(--akzent)}
+#schritte li:not(.fertig) [aria-current] i{color:var(--akzent)}
+#schritte .fertig [aria-current] i{box-shadow:0 0 0 2px var(--flaeche),0 0 0 4px var(--akzent)}
+
+/* Versuchsseite: Tisch links, Aufgabe rechts. Auf breiten Geräten füllt sie genau das Fenster. */
+.versuch{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:560px;--spalte:clamp(360px,35vw,460px)}
+.versuch main{flex:1;min-height:0;display:flex;position:relative}
+#bild{flex:1;display:flex;flex-direction:column}
+#tisch{flex:1;min-height:0;display:flex;flex-direction:column}
+.buehne{position:relative;flex:1;min-height:0;background:var(--tisch);overflow:hidden}
+#c3d{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#plan{position:absolute;inset:0;background:var(--papier);padding:64px 72px 60px 16px}#plan svg{display:block;width:100%;height:100%}
+#plan [role=button]{cursor:pointer}#plan [role=button]:focus-visible{outline:none}#plan [role=button]:focus-visible .hof{stroke:#1746d1;stroke-width:5}
+.schwebt{position:absolute;z-index:2;background:var(--flaeche);border-radius:var(--radius);box-shadow:var(--schatten)}
+.umschalter{left:12px;top:12px;padding:2px;display:flex}.umschalter button{min-height:44px;border-color:transparent;background:none;font-weight:500;color:var(--leise);padding-inline:14px;font-size:15px}
+.umschalter button[aria-pressed=true]{background:var(--hell);color:var(--akzent)}
+#blick{right:12px;bottom:12px;display:flex;flex-direction:column}#blick button.icon+button.icon{border-top:1px solid var(--linie);border-radius:0 0 var(--radius) var(--radius)}
+.blickwahl{right:68px;bottom:12px;padding:4px;display:flex;flex-direction:column}.blickwahl button{border-color:transparent;background:none;text-align:left}
+#status{position:absolute;z-index:1;left:12px;bottom:12px;max-width:min(420px,calc(100% - 80px));padding:8px 12px;border-radius:var(--radius);background:rgba(30,34,41,.88);color:#fff;font-size:var(--t-klein);line-height:20px;pointer-events:none}
+#status.warnung{background:#a8122b}
+#kasten{flex:none;display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px;background:var(--flaeche);border-top:1px solid var(--linie)}#kasten button{font-size:15px;padding-inline:12px}
+#diagramm{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px;background:var(--papier);container-type:size}
+#diagramm svg{display:block;width:min(100cqw,calc(100cqh*570/432));height:auto;touch-action:manipulation}
+#panel{flex:none;width:var(--spalte);display:flex;flex-direction:column;background:var(--flaeche);border-left:1px solid var(--linie)}
+.inhalt{position:relative;flex:1;min-height:0;overflow-y:auto;padding:14px 12px 24px 20px;display:flex;flex-direction:column;gap:16px}
+.breit #panel{width:100%;border:0}.breit .inhalt>*{width:100%;max-width:960px;margin-inline:auto}
+.aufgabenkopf{display:flex;align-items:flex-start;gap:0}.aufgabenkopf h2{flex:1;font-size:var(--t-aufgabe);padding-top:8px}
+.abschnitt{font-size:var(--t-klein);color:var(--leise);margin-bottom:-14px}
+.fuss{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;background:var(--flaeche);border-top:1px solid var(--linie)}
+.fuss .haupt{margin-left:auto}
+.fuss .still{display:flex;align-items:center;gap:8px;padding-inline:8px}
+
+/* Karte auf dem Tisch: Einstellungen und Wörter */
+.karte-tisch{position:absolute;z-index:10;top:12px;right:calc(var(--spalte) + 12px);width:330px;max-height:calc(100% - 24px);overflow-y:auto;padding:8px 18px 14px;background:var(--flaeche);border-radius:var(--radius-karte);box-shadow:var(--schatten-karte);display:flex;flex-direction:column;gap:14px}
+.breit .karte-tisch{right:12px}
+.karte-tisch header{display:flex;align-items:center;justify-content:space-between;margin-right:-10px}.karte-tisch h2{font-size:18px}
+.gruppe{display:flex;flex-direction:column;gap:6px}.gruppe legend,.gruppe>h3,.beschriftung{margin:0 0 2px;font-size:var(--t-klein);line-height:20px;font-weight:500;color:var(--leise)}
+.niveau{margin-bottom:8px}.niveau:last-child{margin-bottom:0}.niveau span{flex:1}.niveau small{font-size:var(--t-klein);color:var(--leise)}
+.niveau input{position:absolute;opacity:0;width:1px;height:1px}.niveau:has(:focus-visible),.datei:focus-within{outline:3px solid var(--fokus);outline-offset:2px}
+.schalter{display:flex;align-items:center;justify-content:space-between;min-height:44px;cursor:pointer}
+.schalter input{appearance:none;width:44px;height:26px;border-radius:13px;background:var(--rand);position:relative}
+.schalter input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+.schalter input:checked{background:var(--knopf)}.schalter input:checked::after{left:21px}
+@media(prefers-reduced-motion:no-preference){.schalter input::after{transition:left .15s}}
+.eintrag{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0;border:0;background:none;text-align:left;border-radius:var(--radius);cursor:pointer}
+.datei input{position:absolute;opacity:0;width:1px;height:1px}
+.klein{font-size:var(--t-klein);line-height:20px;color:var(--leise)}
+.wort{display:grid;grid-template-columns:80px minmax(0,1fr);gap:12px;align-items:start}.wort svg{width:100%;background:var(--papier);border-radius:8px}
+
+/* Bausteine der Aufgaben */
+.meldung{display:flex;gap:10px;padding:12px 14px;border-radius:var(--radius);background:var(--grund)}.meldung svg{margin-top:2px}.meldung>div{flex:1}
+.meldung.gut{color:var(--gut);background:var(--gut-flaeche)}.meldung.fehler{color:var(--rot);background:var(--rot-flaeche)}
+.meldung .knoepfe{margin-top:10px}
+.muster{background:var(--papier);border:1px solid var(--linie);border-radius:var(--radius);overflow:hidden}.muster svg{display:block;width:100%;height:auto;max-height:190px}
+.kabel{list-style:none;padding:0;margin:0}.kabel li{display:flex;align-items:center;gap:12px;min-height:44px;border-bottom:1px solid var(--linie)}.kabel span{flex:1}.kabel i{width:20px;height:5px;border-radius:3px;outline:1px solid var(--linie);flex:none}.kabel .icon{color:var(--leise)}
+.skalen{display:grid;grid-template-columns:1fr 1fr;gap:10px}.skalen svg{width:100%;height:auto;display:block;background:var(--papier);border:1px solid var(--linie);border-radius:var(--radius)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--linie)}th{font-weight:500;font-size:var(--t-klein);color:var(--leise)}
+.krit{list-style:none;padding:0;margin:0}.krit li{padding:2px 0}.krit b{display:inline-block;min-width:4.6em}.ja b{color:var(--gut)}.nein b{color:var(--leise)}
+.stoff{border:1px solid var(--linie);border-radius:var(--radius-karte);padding:14px;display:grid;gap:12px}.stoff.aktiv{border-color:var(--akzent);box-shadow:inset 0 0 0 1px var(--akzent)}.stoff em{color:var(--akzent);font-style:normal}
+.stoffkopf{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center}.stoffbild{width:100%;background:var(--papier);border-radius:8px}
+.lampenbild{margin:0;max-width:170px}.lampenbild svg{display:block;width:100%;background:var(--papier);border:1px solid var(--linie);border-radius:8px}.lampenbild figcaption{font-size:var(--t-klein);line-height:1.35;margin-top:4px}.vergleich{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+
+/* Nachweis: immer hell, auch in der gespeicherten Datei */
+.nachweis{background:var(--papier);color:var(--ink);border:1px solid var(--linie);border-radius:var(--radius);padding:clamp(14px,3vw,30px);display:flex;flex-direction:column;gap:12px;font-family:"Atkinson Hyperlegible Next",Verdana,sans-serif}
+.nachweis h3{margin-top:12px}
 .nachweis .paar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;align-items:start}.nachweis img,.nachweis svg{width:100%;height:auto;border-radius:8px}
 .nachweis .text{white-space:pre-wrap;overflow-wrap:anywhere}
-footer{background:var(--flaeche);color:var(--leise)}footer p{padding-block:16px;font-size:15px;max-width:1240px}
-.wort{display:grid;grid-template-columns:90px minmax(0,1fr);gap:12px;align-items:start}.wort svg{width:100%;background:#fff;border:2px solid var(--linie);border-radius:8px}
-input[type=file]{width:100%;min-height:44px;padding:6px 0;margin-bottom:12px}
-@media(max-width:860px){main.kompakt #c3d{height:250px}main{grid-template-columns:minmax(0,1fr);gap:16px}#bild{position:static}#c3d{height:min(46vh,380px)}}
-.frage{display:grid;grid-template-columns:minmax(0,1fr)}.frage .zeichen{width:150px;background:#fff;border:2px solid var(--linie);border-radius:8px;margin:4px 0 8px}
-.auswahl{display:flex;flex-wrap:wrap;gap:4px 10px}
-.stoff{border:2px solid var(--linie);border-radius:10px;padding:12px;margin-bottom:12px;display:grid;gap:10px}.stoff.aktiv{border-color:var(--link)}.stoff .meldung{margin:0}.stoff select{width:100%}.stoff em{color:var(--link);font-style:normal;font-weight:700}
-.stoffkopf{display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;align-items:center}.stoffbild{width:100%;background:#fff;border:2px solid var(--linie);border-radius:8px}
-.reiter{margin-bottom:14px}
-.wahrheit select{padding:4px 8px}
-.lampenbild{margin:0;max-width:170px}.lampenbild svg{display:block;width:100%;background:#fff;border:2px solid var(--linie);border-radius:8px}.lampenbild figcaption{font-size:15px;line-height:1.3;margin-top:4px}.vergleich{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
-.kopf a{color:#fff}
-#app h1:focus,#panel h2:focus{outline:none}
-.kopf .zurueck{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
-main.menue{display:block;padding-block:8px 40px}
-.menue section{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px 26px;padding-block:28px;border-bottom:2px solid var(--linie)}.menue section:last-child{border:0}
-.menue h2{font-size:34px;margin:0}
-.menue ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px}
-.karte{display:block;height:100%;background:var(--flaeche);border-radius:10px;padding:16px;color:var(--ink);text-decoration:none}
-.karte svg{display:block;width:100%;background:#fff;border-radius:8px;margin-bottom:12px}
-.karte strong{display:block;font-size:22px;line-height:1.2;color:var(--link);text-decoration:underline;margin-bottom:4px}
-.karte em{display:block;font-style:normal;font-weight:700;color:var(--gut);margin-top:8px}
-@media(max-width:760px){.menue section{grid-template-columns:minmax(0,1fr)}}
-@media(hover:hover){.karte:hover strong{text-decoration-thickness:3px}}
-.menue h3{font-size:20px;margin:6px 0 12px}.menue ul+h3{margin-top:28px}
-.ergebnis{flex:1;width:auto}
-#hilfe{margin-bottom:12px}
+
+/* Übersicht: erst die Klasse, dann die Versuche */
+.menue{max-width:1080px;margin:0 auto;padding:40px 20px;display:flex;flex-direction:column;gap:24px}
+.menue h1{font-size:var(--t-seite)}
+.menue.klassen{max-width:800px;padding-top:80px}
+.klassenwahl{display:flex;flex-wrap:wrap;gap:16px;list-style:none;margin:0;padding:0}.klassenwahl li{flex:1 1 280px}
+.klasse,.karte{background:var(--flaeche);border:1px solid var(--linie);border-radius:var(--radius-karte);color:var(--ink)}
+.klasse{display:flex;align-items:center;gap:24px;padding:28px}
+.klasse b{font-size:72px;line-height:1;color:var(--akzent)}.klasse span{flex:1}.klasse strong{display:block;font-size:20px;font-weight:500}.klasse small{font-size:var(--t-text);color:var(--leise)}
+.menuekopf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.reiter{display:flex;gap:8px}.reiter a{display:flex;align-items:center;min-height:44px;padding:0 20px;border-radius:var(--radius);background:var(--flaeche);box-shadow:inset 0 0 0 1px var(--linie);color:var(--ink);font-weight:500}
+.reiter [aria-current]{background:var(--hell);box-shadow:inset 0 0 0 2px var(--akzent);color:var(--akzent)}
+.versuche{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.karte{display:flex;flex-direction:column;gap:6px;height:100%;padding:16px 18px 18px}
+.karte svg{display:block;width:100%;height:112px;margin-bottom:8px;background:var(--papier);border-radius:8px}
+.karte strong{font-size:var(--t-liste);line-height:24px;font-weight:500}.karte span{font-size:15px;line-height:22px;color:var(--leise)}
+.karte em{display:flex;align-items:center;gap:10px;font-style:normal;font-size:var(--t-klein);color:var(--leise)}
+.karte progress{appearance:none;width:72px;height:4px;border:0;border-radius:2px;overflow:hidden;background:var(--linie)}.karte progress::-webkit-progress-bar{background:var(--linie)}.karte progress::-webkit-progress-value{background:var(--akzent)}.karte progress::-moz-progress-bar{background:var(--akzent)}
+@media(hover:hover){.klasse:hover,.karte:hover{border-color:var(--akzent)}}
+
+/* Handy und schmales Tablet: untereinander, die Seite scrollt */
+@media(max-width:860px){
+  .versuch{height:auto;min-height:100vh;min-height:100dvh}
+  .versuch main{flex-direction:column}
+  #bild{flex:none}
+  #tisch{display:block}
+  .buehne{height:min(44vh,360px)}.kompakt .buehne{height:250px}
+  /* Kamera nach oben: unten rechts lägen die Knöpfe auf Buchsen */
+  #blick{top:12px;bottom:auto;flex-direction:row;height:48px;align-items:center}#blick button.icon+button.icon{border-top:0}
+  .blickwahl{top:68px;bottom:auto;right:12px}
+  #status{max-width:calc(100% - 24px)}
+  #plan{padding:64px 8px 52px}
+  #diagramm{display:block;padding:8px;container-type:inline-size}#diagramm svg{width:100%}
+  #panel{width:auto;flex:1;border:0}
+  .inhalt{overflow:visible;padding:10px 8px 24px 16px}
+  .fuss{position:sticky;bottom:0;z-index:5}
+  .karte-tisch,.breit .karte-tisch{position:fixed;z-index:30;top:64px;left:12px;right:12px;width:auto;max-height:calc(100dvh - 76px)}
+  #schritte{padding-inline:4px}
+  #schritte.viele li button:not([aria-current]) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #schritte button span{white-space:nowrap}
+  .menue,.menue.klassen{padding:24px 16px}
+  .menue{--t-seite:26px}
+  .klasse{padding:20px}.klasse b{font-size:56px}
+}

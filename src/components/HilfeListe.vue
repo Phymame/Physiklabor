@@ -1,12 +1,18 @@
 <script setup>
-defineProps({
-  hilfen: { type: Array, required: true }, // schon geöffnete Hilfen
-  knopf: { type: String, default: '' }, // leer: keine weitere Hilfe
+// Schon geöffnete Hilfen. Eine neue rückt ins Bild.
+import { inject, nextTick, ref, watch } from 'vue';
+import Meldung from './Meldung.vue';
+
+const L = inject('labor');
+const liste = ref(null);
+watch(() => L.hilfen().offen.length, async (neu, alt) => {
+  await nextTick();
+  if (neu > alt) liste.value?.lastElementChild?.scrollIntoView({ block: 'nearest' });
 });
-defineEmits(['mehr']);
 </script>
 
 <template>
-  <div v-for="(text, i) in hilfen" :key="i" class="meldung">Hilfe {{ i + 1 }}: {{ text }}</div>
-  <button v-if="knopf" id="hilfe" type="button" @click="$emit('mehr')">{{ knopf }}</button>
+  <div v-if="L.hilfen().offen.length" ref="liste" class="gruppe">
+    <Meldung v-for="(text, i) in L.hilfen().offen" :key="i" art="tipp" :text="`Hilfe ${i + 1}: ${text}`" />
+  </div>
 </template>

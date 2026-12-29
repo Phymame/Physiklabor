@@ -1,36 +1,42 @@
 <script setup>
-import { VERSUCHE, begonnen } from '../../versuche.js';
+// Erst die Klasse, dann ihre Versuche. Beides hat eine eigene Adresse, damit die Zurück-Taste funktioniert.
+import { KLASSEN, begonnen } from '../../versuche.js';
+import Icon from '../Icon.vue';
 import VersuchKarte from './VersuchKarte.vue';
 
-const einmalig = werte => [...new Set(werte)];
-const klassen = einmalig(VERSUCHE.map(v => v.klasse)).sort((a, b) => a - b).map(klasse => {
-  const versuche = VERSUCHE.filter(v => v.klasse === klasse);
-  const themen = einmalig(versuche.map(v => v.thema)).map(name => ({ name, versuche: versuche.filter(v => v.thema === name) }));
-  return { klasse, themen };
-});
+defineProps({ auswahl: { type: Object, default: null } }); // gewählte Klasse
 </script>
 
 <template>
-  <header>
-    <div class="kopf">
-      <h1 tabindex="-1">Physiklabor</h1>
-      <p>Wähle deine Klassenstufe und dann einen Versuch.</p>
-    </div>
+  <header class="kopf">
+    <div class="appbar"><a class="marke" href="#start">Physiklabor</a></div>
   </header>
-  <main class="menue">
-    <section v-for="{ klasse, themen } in klassen" :key="klasse" :aria-labelledby="'k' + klasse">
-      <h2 :id="'k' + klasse">Klasse {{ klasse }}</h2>
-      <div>
-        <template v-for="thema in themen" :key="thema.name">
-          <h3>{{ thema.name }}</h3>
-          <ul>
-            <VersuchKarte v-for="v in thema.versuche" :key="v.id" :versuch="v" :schritt="begonnen(v.id)" />
-          </ul>
-        </template>
-      </div>
-    </section>
+  <main v-if="!auswahl" class="menue klassen">
+    <h1 tabindex="-1">In welcher Klasse bist du?</h1>
+    <ul class="klassenwahl">
+      <li v-for="k in KLASSEN" :key="k.id">
+        <a :id="k.id" class="klasse" :href="'#' + k.id">
+          <b aria-hidden="true">{{ k.klasse }}</b>
+          <span><strong>Klasse {{ k.klasse }}</strong><small>{{ k.text }}</small></span>
+          <Icon name="weiter" :groesse="24" />
+        </a>
+      </li>
+    </ul>
+    <p class="klein">Ohne Anmeldung. Alles bleibt in diesem Browser gespeichert.</p>
   </main>
-  <footer>
-    <p>Prototyp. Ohne Anmeldung, alles bleibt in diesem Browser gespeichert.</p>
-  </footer>
+  <main v-else class="menue">
+    <div class="menuekopf">
+      <h1 tabindex="-1">Welchen Versuch möchtest du machen?</h1>
+      <nav class="reiter" aria-label="Klasse">
+        <a v-for="k in KLASSEN" :key="k.id" :href="'#' + k.id" :aria-current="k.id === auswahl.id ? 'page' : undefined">Klasse {{ k.klasse }}</a>
+      </nav>
+    </div>
+    <template v-for="thema in auswahl.themen" :key="thema.name">
+      <h2 v-if="auswahl.themen.length > 1">{{ thema.name }}</h2>
+      <ul class="versuche">
+        <VersuchKarte v-for="v in thema.versuche" :key="v.id" :versuch="v" :schritt="begonnen(v.id)" />
+      </ul>
+    </template>
+    <p class="klein">Ohne Anmeldung. Alles bleibt in diesem Browser gespeichert.</p>
+  </main>
 </template>
