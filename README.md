@@ -40,6 +40,7 @@ Die Datenschutzhinweise stehen unter `#datenschutz` (`src/components/Datenschutz
 | `src/versuche.js` | Liste aller Versuche für das Menü |
 | `src/core/` | Berechnung, Prüfregeln, Texte, Kabelwege und 3D-Tisch, ohne Vue |
 | `src/composables/` | Ablauf: `useVersuchsstand` (gemeinsam: sichern, speichern, laden), `useAbschnitte` (Aufgaben eines Schritts und der eine Hauptknopf), `useStromkreis`, `useKennlinie` (alle Messversuche), `useAuswertung` (zeichnen, rechnen, deuten, in beiden Modi), `useProtokoll` und `useMessprotokoll` (echter Versuch) |
+| `src/baukasten/` | Baukasten: ein Versuch je Ordner in `versuche/`, siehe `docs/baukasten.md` |
 | `src/lib/` | Hilfen ohne Oberfläche, je Versuchsart: `stand` (leerer und geladener Stand), `pruefstand` (was ist erledigt?), `konstanten`, `bilder` |
 | `src/lib/messarten.js` | Was die Messversuche unterscheidet: Größen, Achsen, Messbereiche, Ziele der Messreihe, Grenzen für echte Geräte |
 | `src/lib/unterlagen/` | Echter Versuch: Material, Sicherheit, Bauschritte und Hinweise für die Lehrkraft (`texte.js`), Mengen je Gruppe und Klasse (`material.js`) |
@@ -52,6 +53,7 @@ Die Datenschutzhinweise stehen unter `#datenschutz` (`src/components/Datenschutz
 Jede Versuchsart hat in `src/components/<art>/index.js` ein Verzeichnis ihrer Bausteine: Ablauf, Schaltplan und eine Komponente je Schritt. Alle Komponenten eines Versuchs bekommen Stand und Aktionen mit `inject('labor')`.
 
 - Angaben für einen neuen Versuch sammeln: [Checkliste für Lehrkräfte](docs/checkliste-neuer-versuch.md).
+- **Neuer Versuch, der normale Weg:** Ordner im Baukasten anlegen, siehe [docs/baukasten.md](docs/baukasten.md). Die folgenden Wege gelten nur für die ersten acht Versuche.
 - Weiterer Stromkreis-Versuch: Schritte und Texte in `src/core/stromkreis-texte.js` ergänzen, Versuch in `src/versuche.js` eintragen, Unterlagen in `src/lib/unterlagen/texte.js` anlegen.
 - Weiterer Messversuch: Messart in `src/lib/messarten.js` beschreiben, Texte wie in `src/core/draht-texte.js` anlegen, eigene Bausteine wie in `src/components/draht/`.
 - Neue Versuchsart: eigenen Ordner mit `index.js` anlegen und in `VersuchLayout.vue` eintragen.

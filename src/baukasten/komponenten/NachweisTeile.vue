@@ -22,7 +22,7 @@ const falsch = f => !!S.deuten[f.id] && S.deuten[f.id] !== f.r;
   <template v-if="L.diagramm && L.guteWerte().length > 1"><h4>Diagramm</h4><div class="bildbreit"><BaukastenDiagramm fest /></div></template>
   <template v-if="L.rechnungen().length">
     <h4>{{ t(['Berechnung', 'Rechnung']) }}</h4>
-    <p v-for="r in L.rechnungen()" :key="r.id">{{ t(r.name) }}: <b>{{ S.rechnung[r.id]?.text || '–' }} {{ r.einheit }}</b>{{ L.rechnungStatus(r) === 'ok' ? '' : ' (offen oder falsch)' }}</p>
+    <p v-for="r in L.rechnungen()" :key="r.id">{{ t(r.name) }}{{ t(r.name).endsWith('?') ? '' : ':' }} <b>{{ S.rechnung[r.id]?.text || '–' }} {{ r.einheit }}</b>{{ L.rechnungStatus(r) === 'ok' ? '' : ' (offen oder falsch)' }}</p>
   </template>
   <h4>{{ t(['Deutung', 'Das bedeutet es']) }}</h4>
   <p v-for="f in def.deuten" :key="f.id">{{ t(f.f) }} <b>{{ antwort(f) }}</b>{{ falsch(f) ? ' (noch nicht richtig)' : '' }}</p>

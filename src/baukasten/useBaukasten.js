@@ -110,7 +110,7 @@ export function useBaukasten({ versuch, stand }) {
   function status() {
     if (ui.szene === null) return '3D ist auf diesem Gerät nicht verfügbar. Nutze die Zeichnung.';
     if (ui.teil) return `${t(teile().find(x => x.id === ui.teil).name)} gewählt. Tippe auf einen gelben Platz.`;
-    if (schritt.value.art === 'aufbauen') return 'Teil unten wählen, dann auf einen Platz tippen. Oder rechts auswählen.';
+    if (schritt.value.art === 'aufbauen') return 'Teil unten wählen, dann auf einen Platz tippen. Oder in der Liste auswählen.';
     const eigener = z.value.aufgebaut && def.status?.(z.value);
     return eigener ? t(eigener) : 'Ziehen dreht die Ansicht.';
   }
