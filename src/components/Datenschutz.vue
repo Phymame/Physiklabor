@@ -26,7 +26,7 @@ import Icon from './Icon.vue';
       <h2>Wer ist verantwortlich?</h2>
       <p>{{ BETREIBER.name }}</p>
       <p v-if="BETREIBER.email">E-Mail: <a :href="'mailto:' + BETREIBER.email">{{ BETREIBER.email }}</a></p>
-      <p>Kontakt über GitHub: <a :href="BETREIBER.github" rel="noopener noreferrer">Nachricht schreiben</a>. Nachrichten dort sind öffentlich. Schreibe keine persönlichen Daten hinein.</p>
+      <p>Kontakt über GitHub ({{ BETREIBER.githubName }}): <a :href="BETREIBER.github" rel="noopener noreferrer">Nachricht schreiben</a>. Nachrichten dort sind öffentlich. Schreibe keine persönlichen Daten hinein.</p>
     </section>
     <section>
       <h2>Aufruf der Website</h2>
@@ -42,6 +42,7 @@ import Icon from './Icon.vue';
         <li>dein Kürzel, falls du eines einträgst, und einen zufälligen Startcode</li>
         <li>Einstellungen wie Niveau, einfache Sprache und Zahl der Gruppen</li>
       </ul>
+      <p>Das gewählte Niveau merkt sie sich zusätzlich, bis du den Tab schließt (sessionStorage).</p>
       <p>Diese Daten werden nicht an uns oder GitHub gesendet. Die Speicherung ist nötig, damit die App wie gewünscht funktioniert (§ 25 Abs. 2 Nr. 2 TDDDG).</p>
       <p>Die Daten bleiben, bis du sie löschst. Am gemeinsam genutzten Gerät kann die nächste Person sie sehen. Tippe deshalb am Ende im Schritt „Nachweis“ auf „Für die Nächsten leeren“. Alles löschst du in den Einstellungen des Browsers unter „Websitedaten“.</p>
     </section>

@@ -16,7 +16,14 @@ async function mitApp(test) {
     await build({ root: wurzel, logLevel: 'error', build: { outDir: ordner, emptyOutDir: true } });
     server = await preview({ root: wurzel, logLevel: 'error', build: { outDir: ordner }, preview: { host: '127.0.0.1', port: 4173 } });
     browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-    await test({ browser, adresse: `http://127.0.0.1:${server.httpServer.address().port}/` });
+    // Das Niveau ist in den Tests schon gewählt. Mit frisch() öffnet sich die App wie beim ersten Mal, mit dem Niveau-Dialog.
+    const frisch = browser.newContext.bind(browser);
+    browser.newContext = async optionen => {
+      const kontext = await frisch(optionen);
+      await kontext.addInitScript(() => { if (!sessionStorage.getItem('physiklabor-niveau')) sessionStorage.setItem('physiklabor-niveau', '1'); });
+      return kontext;
+    };
+    await test({ browser, frisch, adresse: `http://127.0.0.1:${server.httpServer.address().port}/` });
   } catch (e) {
     ok(false, String(e.stack).slice(0, 900));
   } finally {
@@ -30,7 +37,7 @@ async function mitApp(test) {
 async function mitEinstellungen(s, tun) {
   if (!await s.locator('#niveau').count()) await s.click('#einstellungen');
   await tun();
-  if (await s.locator('#karteZu').count()) await s.click('#karteZu');
+  if (await s.locator('#niveau').count()) await s.click('#einstellungen');
 }
 
 module.exports = { ok, mitApp, mitEinstellungen };

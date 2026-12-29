@@ -7,11 +7,11 @@ const props = defineProps({ offen: { type: Boolean, default: false } });
 const emit = defineEmits(['schalte']);
 const huelle = ref(null);
 const knopf = ref(null);
-const titel = ref(null);
+const karte = ref(null);
 
 watch(() => props.offen, async offen => {
   await nextTick();
-  if (offen) titel.value?.focus({ preventScroll: true });
+  if (offen) karte.value?.focus({ preventScroll: true });
 });
 function schliesse() {
   if (!props.offen) return;
@@ -27,11 +27,7 @@ onUnmounted(() => document.removeEventListener('pointerdown', beiTipp, true));
 <template>
   <div ref="huelle" class="zahnrad" @keydown.esc="schliesse">
     <button id="einstellungen" ref="knopf" type="button" class="icon" aria-label="Einstellungen" title="Einstellungen" :aria-expanded="offen" @click="emit('schalte')"><Icon name="zahnrad" /></button>
-    <section v-if="offen" id="karte" class="klappkarte" aria-labelledby="kartentitel">
-      <header>
-        <h2 id="kartentitel" ref="titel" tabindex="-1">Einstellungen</h2>
-        <button id="karteZu" type="button" class="icon" aria-label="Schließen" title="Schließen" @click="schliesse"><Icon name="schliessen" /></button>
-      </header>
+    <section v-if="offen" id="karte" ref="karte" class="klappkarte" aria-label="Einstellungen" tabindex="-1">
       <slot />
     </section>
   </div>
