@@ -1,6 +1,7 @@
 <script setup>
 // Echter Versuch im Klassenraum: Unterlagen statt Simulation. Gedruckt wird immer der gewählte Teil.
 import { computed, provide, reactive, ref, watch } from 'vue';
+import { useMessprotokoll } from '../../composables/useMessprotokoll.js';
 import { useProtokoll } from '../../composables/useProtokoll.js';
 import { TEXTE_STROMKREIS } from '../../core/index.js';
 import { MIT_TABELLE } from '../../lib/stromkreis/konstanten.js';
@@ -11,6 +12,7 @@ import NachweisSchritt from '../NachweisSchritt.vue';
 import NiveauWahl from '../NiveauWahl.vue';
 import Rueckmeldung from '../Rueckmeldung.vue';
 import ZahnradKarte from '../ZahnradKarte.vue';
+import MessProtokoll from '../protokoll/MessProtokoll.vue';
 import ProtokollTeil from '../protokoll/ProtokollTeil.vue';
 import ArbeitsBlatt from './ArbeitsBlatt.vue';
 import AufbauTeil from './AufbauTeil.vue';
@@ -30,7 +32,8 @@ function gemerkt() {
 }
 const { niveau, einfach, gruppen } = gemerkt();
 const vorgabe = { niveau: [1, 2, 3].includes(niveau) ? niveau : 1, einfach: einfach === true };
-const L = useProtokoll({ versuch: props.versuch, stand: props.stand, aufgaben: U.aufbauten.map(a => a.aufgabe), vorgabe });
+const messen = props.versuch.art === 'kennlinie';
+const L = (messen ? useMessprotokoll : useProtokoll)({ versuch: props.versuch, stand: props.stand, aufgaben: U.aufbauten.map(a => a.aufgabe), vorgabe });
 const { S, V, t } = L;
 window.labor = L; // für Tests und die Aktualisierung als Artefakt
 const klasse = reactive({
@@ -43,7 +46,6 @@ watch(() => [S.niveau, S.einfach, klasse.gruppen], ([n, e, g]) => {
 
 // ---------- Schaltpläne ----------
 // Wo die Simulation den Plan erst als Hilfe zeigt, bleibt er auch hier zuerst verborgen.
-const messen = props.versuch.art === 'kennlinie';
 const geholfen = ref([]);
 watch(() => S.niveau, () => { geholfen.value = []; });
 const selbstPlanen = aufgabe => (messen || !MIT_TABELLE.includes(aufgabe) ? S.niveau === 3 : S.niveau >= 2);
@@ -56,7 +58,7 @@ provide('labor', L);
 
 const TEILE = [
   { id: 'aufbau', name: 'Material und Aufbau', kurz: 'Aufbau', icon: 'aufbau', komponente: AufbauTeil },
-  ...(L.protokoll ? [{ id: 'protokoll', name: 'Protokoll in der App', kurz: 'Protokoll', icon: 'stift', komponente: ProtokollTeil }] : []),
+  { id: 'protokoll', name: 'Protokoll in der App', kurz: 'Protokoll', icon: 'stift', komponente: messen ? MessProtokoll : ProtokollTeil },
   { id: 'blatt', name: 'Arbeitsblatt', kurz: 'Arbeitsblatt', icon: 'blatt', komponente: ArbeitsBlatt },
   { id: 'lehrkraft', name: 'Für die Lehrkraft', kurz: 'Lehrkraft', icon: 'lehrkraft', komponente: LehrkraftTeil },
 ];
@@ -94,7 +96,7 @@ async function lade(feld) {
             <h3>Darstellung</h3>
             <label class="schalter">Einfache Sprache<input id="einfach" v-model="S.einfach" type="checkbox" role="switch"></label>
           </div>
-          <div v-if="L.protokoll" class="gruppe">
+          <div class="gruppe">
             <h3>Dieses Protokoll</h3>
             <button id="zwischenstand" type="button" class="eintrag" @click="L.speichern()"><Icon name="speichern" />Stand speichern</button>
             <label class="eintrag datei"><Icon name="laden" />Stand laden<input id="laden" type="file" accept=".html,text/html" @change="lade($event.target)"></label>

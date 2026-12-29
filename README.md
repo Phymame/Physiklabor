@@ -20,7 +20,7 @@ npm run build    # fertige App im Ordner dist/, gehört auf einen Webserver
 | 9 | Kennlinie eines Widerstands | `#kennlinie-widerstand` |
 | 9 | Kennlinie einer Glühlampe | `#kennlinie-lampe` |
 
-Jeder Versuch hat zwei Modi: **Simulation** und **Echter Versuch**. Der echte Versuch zeigt Material, Sicherheit, Aufbau, Arbeitsblatt und eine Seite für die Lehrkraft, alles druckbar. Er hat eine eigene Adresse mit dem Zusatz `/real`, zum Beispiel `#einfach/real`. In Klasse 7 trägt die Gruppe ihre Beobachtungen im Protokoll ein und speichert einen Nachweis. Messwerte der Kennlinien kommen bisher auf das Arbeitsblatt. Simulation und echter Versuch haben getrennte Speicherstände und Dateien.
+Jeder Versuch hat zwei Modi: **Simulation** und **Echter Versuch**. Der echte Versuch zeigt Material, Sicherheit, Aufbau, Arbeitsblatt und eine Seite für die Lehrkraft, alles druckbar. Er hat eine eigene Adresse mit dem Zusatz `/real`, zum Beispiel `#einfach/real`. In Klasse 7 trägt die Gruppe ihre Beobachtungen im Protokoll ein und speichert einen Nachweis. In Klasse 9 trägt sie ihre Messwerte ein, zeichnet die Kennlinie, berechnet den Widerstand und deutet das Ergebnis. Simulation und echter Versuch haben getrennte Speicherstände und Dateien.
 
 Maßstab für neue Versuche: eine Forscherfrage, ein Aufbau, eine Messreihe oder Beobachtung, ein kurzer Nachweis. Ziel ist eine Einzelstunde.
 
@@ -36,10 +36,10 @@ Die Datenschutzhinweise stehen unter `#datenschutz` (`src/components/Datenschutz
 |---|---|
 | `src/versuche.js` | Liste aller Versuche für das Menü |
 | `src/core/` | Berechnung, Prüfregeln, Texte, Kabelwege und 3D-Tisch, ohne Vue |
-| `src/composables/` | Ablauf: `useVersuchsstand` (gemeinsam: sichern, speichern, laden), `useAbschnitte` (Aufgaben eines Schritts und der eine Hauptknopf), `useStromkreis`, `useKennlinie`, `useProtokoll` (echter Versuch) |
+| `src/composables/` | Ablauf: `useVersuchsstand` (gemeinsam: sichern, speichern, laden), `useAbschnitte` (Aufgaben eines Schritts und der eine Hauptknopf), `useStromkreis`, `useKennlinie`, `useAuswertung` (Kennlinie zeichnen, rechnen, deuten, in beiden Modi), `useProtokoll` und `useMessprotokoll` (echter Versuch) |
 | `src/lib/` | Hilfen ohne Oberfläche, je Versuchsart: `stand` (leerer und geladener Stand), `pruefstand` (was ist erledigt?), `konstanten`, `bilder` |
 | `src/lib/unterlagen/` | Echter Versuch: Material, Sicherheit, Bauschritte und Hinweise für die Lehrkraft (`texte.js`), Mengen je Gruppe und Klasse (`material.js`) |
-| `src/lib/protokoll/` | Echter Versuch: Felder und erwartete Werte (`aufgaben.js`), Stand, Prüfung auf Auffälligkeiten |
+| `src/lib/protokoll/` | Echter Versuch: Felder und erwartete Werte (`aufgaben.js`), Stand, Prüfung auf Auffälligkeiten. Kennlinien: `messstand.js` (Grenzen und Annahmen zu den Geräten) und `messpruefstand.js` |
 | `src/components/` | Gemeinsame Bausteine, dazu `menue/`, `stromkreis/`, `kennlinie/`, `unterlagen/` und `protokoll/` |
 | `public/lib/` | three.js r128 (MIT) und Schrift Atkinson Hyperlegible Next (OFL) |
 | `src/assets/` | `tokens.css` (Design System: Farben, Schrift, Maße) und `style.css` |

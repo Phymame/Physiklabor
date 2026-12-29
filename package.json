@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test test/*.test.js",
-    "test:e2e": "node test/menue.js && node test/bedienung.js && node test/unterlagen.js && node test/protokoll.js && node test/ablauf.js R && node test/ablauf.js L && node test/niveaus.js R && node test/niveaus.js L && node test/stromkreis-ablauf.js"
+    "test:e2e": "node test/menue.js && node test/bedienung.js && node test/unterlagen.js && node test/protokoll.js && node test/messprotokoll.js && node test/ablauf.js R && node test/ablauf.js L && node test/niveaus.js R && node test/niveaus.js L && node test/stromkreis-ablauf.js"
   },
   "dependencies": {
     "vue": "^3.5.13"

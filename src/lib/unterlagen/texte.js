@@ -7,9 +7,9 @@ const kabel = anzahl => ({ id: 'kabel', name: 'Kabel', anzahl });
 const BATTERIE = { id: 'batterie', name: 'Flachbatterie 4,5 V', anzahl: 1 };
 const lampe = (anzahl = 1) => ({ id: 'lampe', name: anzahl > 1 ? 'gleiche Lampen mit Fassung' : 'Lampe mit Fassung', anzahl, hinweis: 'passend zur Batterie' });
 const NETZ = [
-  { id: 'netz', name: 'regelbares Netzgerät', anzahl: 1, hinweis: 'Gleichspannung (DC)' },
-  { id: 'volt', name: 'Voltmeter oder Multimeter', anzahl: 1, hinweis: 'Gleichspannung' },
-  { id: 'ampere', name: 'Amperemeter oder Multimeter', anzahl: 1, hinweis: 'Gleichstrom, Messbereich zuerst groß wählen' },
+  { id: 'netz', name: 'regelbares Netzgerät', anzahl: 1, hinweis: 'Gleichspannung (DC), 0 bis 12 V' },
+  { id: 'volt', name: 'Multimeter als Voltmeter', anzahl: 1, hinweis: 'Gleichspannung (DC), Messbereich 20 V' },
+  { id: 'ampere', name: 'Multimeter als Amperemeter', anzahl: 1, hinweis: 'Gleichstrom (DC), Messbereich 200 mA' },
 ];
 
 // ---------- Sicherheit ----------
@@ -183,22 +183,22 @@ const messaufbau = (teil, bauteil) => ({ aufgabe: teil, schritte: [
   ['Schaltet das Netzgerät aus und dreht den Regler auf 0.', 'Netzgerät aus. Regler auf 0.'],
   ['Baut zuerst den Stromkreis: Pluspol, Amperemeter, ' + bauteil + ', Minuspol.', 'Baut den Kreis mit 3 Kabeln: Plus, Amperemeter, ' + bauteil + ', Minus.'],
   ['Schließt das Voltmeter mit zwei Kabeln an beide Seiten des Bauteils an.', 'Dann das Voltmeter: 2 Kabel an die 2 Seiten vom Bauteil.'],
-  ['Stellt beide Messgeräte auf Gleichspannung und Gleichstrom und beginnt beim Amperemeter mit dem größten Messbereich.', 'Stellt die Messgeräte ein. Beim Amperemeter: zuerst der größte Bereich.'],
+  ['Stellt das Voltmeter auf 20 V Gleichspannung und das Amperemeter auf 200 mA Gleichstrom. Beim Amperemeter steckt ihr die Kabel in COM und mA.', 'Voltmeter: 20 V. Amperemeter: 200 mA. Beim Amperemeter: Kabel in COM und mA.'],
   ['Lasst den Aufbau prüfen. Schaltet erst dann das Netzgerät ein.', 'Zeigt den Aufbau eurer Lehrkraft. Dann Netzgerät an.'],
 ] });
 const MESSEN = [
-  ['Beginnt bei 0 V und erhöht die Spannung in gleichen Schritten bis zur erlaubten Höchstspannung. Nehmt mindestens 6 Messwerte auf.', 'Beginnt bei 0 V. Dreht langsam höher. Messt 6 Mal oder öfter.'],
-  ['Lest beide Messgeräte gleichzeitig ab und tragt U und I sofort ein. Achtet auf die Einheit: mA oder A.', 'Lest beide Geräte ab. Schreibt die Zahlen sofort auf. Steht da mA oder A?'],
+  ['Beginnt bei 0 V und erhöht die Spannung in gleichen Schritten bis zur erlaubten Höchstspannung. Nehmt mindestens 7 Messwerte auf.', 'Beginnt bei 0 V. Dreht langsam höher. Messt 7 Mal oder öfter.'],
+  ['Lest beide Messgeräte gleichzeitig ab und tragt U und I sofort im Protokoll oder auf dem Arbeitsblatt ein. Achtet auf die Einheit: mA oder A.', 'Lest beide Geräte ab. Schreibt die Zahlen sofort auf. Steht da mA oder A?'],
   ['Dreht am Ende auf 0 zurück und schaltet das Netzgerät aus.', 'Am Ende: Regler auf 0. Netzgerät aus.'],
 ];
 const messblatt = { messwerte: 10, diagramm: true, tabellen: [{ titel: 'Widerstand berechnen: R = U : I', kopf: [['Messwert', 'Messwert'], ['U in V', 'U in V'], ['I in A', 'I in A'], ['R in Ω', 'R in Ω']], zeilen: [['bei kleiner Spannung', '', '', ''], ['bei großer Spannung', '', '', '']] }] };
 
 UNTERLAGEN['kennlinie-widerstand'] = {
-  material: [...NETZ, { id: 'widerstand', name: 'Widerstand 100 bis 220 Ω', anzahl: 1, hinweis: 'Belastbarkeit beachten, siehe Lehrkraft' }, kabel(5)],
+  material: [...NETZ, { id: 'widerstand', name: 'Widerstand 100 bis 220 Ω', anzahl: 1, hinweis: '2 W belastbar, sonst Höchstspannung senken' }, kabel(5)],
   sicherheit: [...SICHER_NETZ, ['Der Widerstand kann heiß werden. Fasst ihn während der Messung nicht an.', 'Der Widerstand kann heiß werden. Nicht anfassen!']],
   aufbauten: [messaufbau('R', 'Widerstand')], durchfuehrung: MESSEN, fehler: FEHLER_MESSEN, blatt: messblatt,
   lehrkraft: {
-    vorbereitung: [ORDNUNG, 'Höchstspannung festlegen und an die Tafel schreiben. Sie folgt aus Belastbarkeit P und Widerstand R: U = √(P · R).', 'Sicherungen der Amperemeter prüfen und Ersatz bereitlegen.'],
+    vorbereitung: [ORDNUNG, 'Höchstspannung festlegen und an die Tafel schreiben. Sie folgt aus Belastbarkeit P und Widerstand R: U = √(P · R).', 'Das Protokoll in der App geht von 12 V und Widerständen mit 2 W aus. Bei 0,25 W muss die Gruppe die Höchstspannung dort nach der Tabelle senken.', 'Sicherungen der Amperemeter prüfen und Ersatz bereitlegen.'],
     tabelle: { kopf: ['Widerstand', 'höchstens bei 0,25 W', 'höchstens bei 2 W'], zeilen: [['100 Ω', '5,0 V', '14,1 V'], ['150 Ω', '6,1 V', '17,3 V'], ['220 Ω', '7,4 V', '20,9 V']] },
     erwartung: ['Die Punkte liegen auf einer Geraden durch den Ursprung. R ist an beiden Stellen fast gleich.', 'Bei 100 Ω und 6 V fließen etwa 60 mA, bei 220 Ω etwa 27 mA.'],
     typisch: ['mA nicht in A umgerechnet: R ist dann um den Faktor 1000 zu klein.', 'Amperemeter parallel geschaltet: Seine Sicherung löst aus.'],
@@ -211,7 +211,7 @@ UNTERLAGEN['kennlinie-lampe'] = {
   durchfuehrung: [...MESSEN.slice(0, 1), ['Messt unterhalb von 2 V in kleineren Schritten. Dort krümmt sich die Kennlinie am stärksten.', 'Bis 2 V: kleine Schritte.'], ...MESSEN.slice(1)],
   fehler: FEHLER_MESSEN, blatt: messblatt,
   lehrkraft: {
-    vorbereitung: [ORDNUNG, 'Höchstspannung festlegen: höchstens die Nennspannung auf dem Lampensockel. An die Tafel schreiben.', 'LED-Lampen aussortieren, sie zeigen eine andere Kennlinie.', 'Sicherungen der Amperemeter prüfen und Ersatz bereitlegen.', 'Zum Vergleich die Kennlinie des Widerstands bereithalten, am besten aus der Stunde davor.'],
+    vorbereitung: [ORDNUNG, 'Höchstspannung festlegen: höchstens die Nennspannung auf dem Lampensockel. An die Tafel schreiben.', 'Das Protokoll in der App geht von Lampen mit 12 V / 0,1 A aus. Bei anderer Nennspannung muss die Gruppe die Höchstspannung dort senken. Das Diagramm reicht bis 150 mA.', 'LED-Lampen aussortieren, sie zeigen eine andere Kennlinie.', 'Sicherungen der Amperemeter prüfen und Ersatz bereitlegen.', 'Zum Vergleich die Kennlinie des Widerstands bereithalten, am besten aus der Stunde davor.'],
     erwartung: ['Die Kennlinie steigt zuerst steil und wird dann flacher.', 'Der berechnete Widerstand ist bei großer Spannung deutlich größer, weil der Draht heiß wird.'],
     typisch: ['Zu schnell gemessen: Der Draht braucht nach jeder Änderung einen Moment, bis die Anzeige ruhig ist.', 'Zu wenige Werte bei kleiner Spannung: Die Krümmung ist dann kaum zu sehen.'],
   },

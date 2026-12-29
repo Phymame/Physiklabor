@@ -58,7 +58,6 @@ mitApp(async ({ browser: br, adresse: url }) => {
   ok(await lager('physiklabor-einfach-1') === vorher, 'Stand der Simulation ist Zeichen für Zeichen unverändert');
   await seite('einfach'); ok(await s.evaluate(() => labor.S.bau.einfach.kabel.length) === 1 && await s.getAttribute('#s2', 'aria-current') === 'step', 'Simulation geht mit ihrem Kabel weiter');
   await s.click('#einstellungen'); await s.setInputFiles('#laden', datei); await s.waitForSelector('#karte .meldung.fehler'); ok(await s.evaluate(() => labor.S.bau.einfach.kabel.length) === 1, 'Datei des echten Versuchs wird in der Simulation abgelehnt');
-  await seite('kennlinie-lampe/real'); ok(await s.locator('#teil-protokoll').count() === 0, 'Kennlinien haben noch kein Protokoll');
 
   await seite('leiter/real'); await s.setViewportSize({ width: 360, height: 780 }); await s.click('#teil-protokoll'); ok(await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Protokoll passt auf 360 px'); await s.locator('#beob-stoffe').scrollIntoViewIfNeeded(); await bild('handy');
   ok(!fehler.length, 'keine Browserfehler ' + fehler.join(' | '));
