@@ -4,9 +4,9 @@ import { computed, inject } from 'vue';
 import { materialFuer, sicherheitFuer } from '../../lib/unterlagen/material.js';
 import SchaltungsKarte from './SchaltungsKarte.vue';
 
-const { versuch, V, U, wahl, t } = inject('unterlagen');
-const material = computed(() => materialFuer(versuch.id, wahl.niveau));
-const sicherheit = computed(() => sicherheitFuer(versuch.id, wahl.niveau));
+const { versuch, V, U, S, t } = inject('unterlagen');
+const material = computed(() => materialFuer(versuch.id, S.niveau));
+const sicherheit = computed(() => sicherheitFuer(versuch.id, S.niveau));
 </script>
 
 <template>

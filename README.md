@@ -20,7 +20,7 @@ npm run build    # fertige App im Ordner dist/, gehört auf einen Webserver
 | 9 | Kennlinie eines Widerstands | `#kennlinie-widerstand` |
 | 9 | Kennlinie einer Glühlampe | `#kennlinie-lampe` |
 
-Jeder Versuch hat zwei Modi: **Simulation** und **Echter Versuch**. Der echte Versuch zeigt Material, Sicherheit, Aufbau, Arbeitsblatt und eine Seite für die Lehrkraft, alles druckbar. Er hat eine eigene Adresse mit dem Zusatz `/real`, zum Beispiel `#einfach/real`. Messwerte kommen dort bisher auf das Arbeitsblatt, nicht in die App.
+Jeder Versuch hat zwei Modi: **Simulation** und **Echter Versuch**. Der echte Versuch zeigt Material, Sicherheit, Aufbau, Arbeitsblatt und eine Seite für die Lehrkraft, alles druckbar. Er hat eine eigene Adresse mit dem Zusatz `/real`, zum Beispiel `#einfach/real`. In Klasse 7 trägt die Gruppe ihre Beobachtungen im Protokoll ein und speichert einen Nachweis. Messwerte der Kennlinien kommen bisher auf das Arbeitsblatt. Simulation und echter Versuch haben getrennte Speicherstände und Dateien.
 
 Maßstab für neue Versuche: eine Forscherfrage, ein Aufbau, eine Messreihe oder Beobachtung, ein kurzer Nachweis. Ziel ist eine Einzelstunde.
 
@@ -36,10 +36,11 @@ Die Datenschutzhinweise stehen unter `#datenschutz` (`src/components/Datenschutz
 |---|---|
 | `src/versuche.js` | Liste aller Versuche für das Menü |
 | `src/core/` | Berechnung, Prüfregeln, Texte, Kabelwege und 3D-Tisch, ohne Vue |
-| `src/composables/` | Ablauf: `useVersuchsstand` (gemeinsam: sichern, speichern, laden), `useAbschnitte` (Aufgaben eines Schritts und der eine Hauptknopf), `useStromkreis`, `useKennlinie` |
+| `src/composables/` | Ablauf: `useVersuchsstand` (gemeinsam: sichern, speichern, laden), `useAbschnitte` (Aufgaben eines Schritts und der eine Hauptknopf), `useStromkreis`, `useKennlinie`, `useProtokoll` (echter Versuch) |
 | `src/lib/` | Hilfen ohne Oberfläche, je Versuchsart: `stand` (leerer und geladener Stand), `pruefstand` (was ist erledigt?), `konstanten`, `bilder` |
 | `src/lib/unterlagen/` | Echter Versuch: Material, Sicherheit, Bauschritte und Hinweise für die Lehrkraft (`texte.js`), Mengen je Gruppe und Klasse (`material.js`) |
-| `src/components/` | Gemeinsame Bausteine, dazu `menue/`, `stromkreis/`, `kennlinie/` und `unterlagen/` |
+| `src/lib/protokoll/` | Echter Versuch: Felder und erwartete Werte (`aufgaben.js`), Stand, Prüfung auf Auffälligkeiten |
+| `src/components/` | Gemeinsame Bausteine, dazu `menue/`, `stromkreis/`, `kennlinie/`, `unterlagen/` und `protokoll/` |
 | `public/lib/` | three.js r128 (MIT) und Schrift Atkinson Hyperlegible Next (OFL) |
 | `src/assets/` | `tokens.css` (Design System: Farben, Schrift, Maße) und `style.css` |
 | `test/` | Logik- und Browsertests |
@@ -58,9 +59,10 @@ Farben, Schriftgrößen und Radien stehen als Variablen in `src/assets/tokens.cs
 - **Orange:** `--knopf` für den Hauptknopf (weiße Schrift), `--akzent` für Text und Linien, `--hell` für Ausgewähltes.
 - **Schrift:** 400 für Text, 500 für Beschriftungen, 600 nur für Überschriften und den Hauptknopf. Links sind nicht unterstrichen.
 - **Knöpfe:** `haupt` höchstens einmal je Ansicht, sonst Standard, `still` oder `icon` (immer mit `aria-label`). Icons stehen in `src/components/Icon.vue`.
+- **Unter dem Tisch:** Material holen (gestrichelt mit Plus, auf dem Tisch mit Haken) und Geräte bedienen (Kippschalter mit Stellung als Text) sehen verschieden aus. Der Kippschalter hängt direkt an seinem Material (`GeraeteKnopf.vue`).
 - **Rückmeldungen:** nie nur über Farbe, immer mit Icon und Text (`Meldung.vue`).
-- **Übersicht:** erst die Klasse (`#start`), dann ihre Versuche (`#klasse-7`).
-- **Versuchsseite:** App Bar mit Fortschritt, Tisch links, Aufgabe rechts. Einstellungen und Wörter liegen als Karte auf dem Tisch (`TischKarte.vue`). Bis 860 px Breite steht alles untereinander.
+- **Übersicht:** erst die Klasse (`#start`), dann ihre Versuche (`#klasse-7`). Jede Karte startet mit zwei Knöpfen: Simulation (`#einfach`) oder echter Versuch (`#einfach/real`).
+- **Versuchsseite:** App Bar mit Fortschritt, Tisch links, Aufgabe rechts. Einstellungen klappen unter dem Zahnrad auf (`ZahnradKarte.vue`), Wörter liegen als Karte auf dem Tisch (`TischKarte.vue`). „Rückgängig“ oben rechts auf dem Tisch nimmt die letzte Aktion im Schritt zurück (`useVerlauf.js`). Bis 860 px Breite steht alles untereinander.
 - **Echter Versuch:** gleicher Aufbau. Tabs links (auf dem Handy unten), Schaltplan statt Tisch, Anleitung rechts, Einstellungen am Zahnrad, Drucken unten rechts.
 
 ## Tests

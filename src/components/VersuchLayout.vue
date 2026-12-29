@@ -38,7 +38,7 @@ watch(() => [L.S.schritt, L.abschnitt.value.art], async () => {
         <template #plan><component :is="Tischplan" v-bind="L.tischplan()" bedienbar /></template>
         <template #diagramm><component :is="Diagramm" /></template>
       </TischAnsicht>
-      <TischKarte :digital="versuch.digital" />
+      <TischKarte />
       <section id="panel" aria-label="Aufgabe">
         <div ref="inhalt" class="inhalt">
           <SchrittKopf />

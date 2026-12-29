@@ -7,6 +7,7 @@ import { erstellePruefstand } from '../lib/stromkreis/pruefstand.js';
 import { standFuer } from '../lib/stromkreis/stand.js';
 import StromkreisNachweis from '../components/stromkreis/StromkreisNachweis.vue';
 import { useAbschnitte } from './useAbschnitte.js';
+import { useVerlauf } from './useVerlauf.js';
 import { useVersuchsstand } from './useVersuchsstand.js';
 
 const { AUFGABEN, STOFFE, TEILE } = Stromkreis;
@@ -16,6 +17,7 @@ export function useStromkreis({ versuch, stand }) {
   const V = TEXTE.versuche[versuch];
   const basis = useVersuchsstand({ versuch, stand, ...standFuer(versuch), meldung: TEXTE.meldung, Nachweis: StromkreisNachweis });
   const { S, ui, t, sage } = basis;
+  const verlauf = useVerlauf();
   const pruefstand = erstellePruefstand(S, V.schritte);
 
   // ---------- Tisch ----------
@@ -29,6 +31,7 @@ export function useStromkreis({ versuch, stand }) {
   const testet = () => schritt.value.art === 'stoffe' || schritt.value.art === 'kisten';
 
   function raeumeAuf() {
+    verlauf.vergiss();
     Object.assign(tisch, { schalter: {}, entfernt: {}, stoff: null });
     Object.assign(ui, { wahl: null, meldung: {}, hinweis: '', abschnitt: 0, karte: '' });
   }
@@ -53,6 +56,37 @@ export function useStromkreis({ versuch, stand }) {
   }
 
   // ---------- Bedienen ----------
+  function merkeKabel() {
+    const b = bau.value;
+    const { ok } = b;
+    const kabel = [...b.kabel];
+    verlauf.merke('Kabel', () => {
+      b.kabel = kabel;
+      kabelGeaendert();
+      b.ok = ok;
+    });
+  }
+  function merkeStellung(was, art, teil) {
+    const vorher = tisch[art][teil];
+    verlauf.merke(was, () => { tisch[art][teil] = vorher; });
+  }
+  function setzeProbe(stoff) {
+    const vorher = tisch.stoff;
+    if (vorher !== stoff) verlauf.merke('Probe', () => { tisch.stoff = vorher; });
+    tisch.stoff = stoff;
+  }
+  // Nach dem Neuladen ist der Verlauf leer, dann geht beim Bauen immer noch das letzte Kabel ab.
+  const letzteAktion = () => (ui.wahl ? 'gewählte Buchse' : verlauf.letzte()?.was || (steckbar() && bau.value.kabel.length ? 'Kabel' : ''));
+  function rueckgaengig() {
+    ui.hinweis = '';
+    if (ui.wahl) ui.wahl = null;
+    else if (verlauf.letzte()) verlauf.nimmZurueck();
+    else if (letzteAktion()) {
+      bau.value.kabel.pop();
+      kabelGeaendert();
+    }
+  }
+
   function kabelGeaendert() {
     bau.value.ok = false;
     ui.meldung = {};
@@ -76,12 +110,16 @@ export function useStromkreis({ versuch, stand }) {
     else if (ui.wahl === id) ui.wahl = null;
     else {
       const { kabel } = bau.value;
-      if (!kabel.some(k => k.includes(id) && k.includes(ui.wahl))) kabel.push([ui.wahl, id]);
+      if (!kabel.some(k => k.includes(id) && k.includes(ui.wahl))) {
+        merkeKabel();
+        kabel.push([ui.wahl, id]);
+      }
       kabelGeaendert();
     }
   }
 
   function entferneKabel(i) {
+    merkeKabel();
     bau.value.kabel.splice(i, 1);
     kabelGeaendert();
   }
@@ -102,22 +140,29 @@ export function useStromkreis({ versuch, stand }) {
     const knoepfe = [];
     if (testet()) {
       if (stoff && ui.szene && ui.ansicht === '3d') knoepfe.push({ id: 'nah', text: 'Probe aus der Nähe', tun: () => ui.szene.blick('probe') });
-      knoepfe.push({ id: 'raus', text: `${stoff ? TEXTE.stoffe[stoff] : 'Probe'} herausnehmen`, aus: !stoff, tun: () => { tisch.stoff = null; } });
+      knoepfe.push({ id: 'raus', text: `${stoff ? TEXTE.stoffe[stoff] : 'Probe'} herausnehmen`, aus: !stoff, tun: () => setzeProbe(null) });
     }
     if (!steckbar()) return knoepfe;
     for (const teil of teile.value) {
       const { name } = TEILE[teil];
-      const schalte = () => { schalter[teil] = !schalter[teil]; };
-      if (teil.startsWith('schalter')) knoepfe.push({ id: `k-${teil}`, text: `${name}: ${schalter[teil] ? 'zu' : 'offen'}`, gedrueckt: !!schalter[teil], tun: schalte });
-      if (teil.startsWith('wechsel')) knoepfe.push({ id: `k-${teil}`, text: `${name}: Weg ${schalter[teil] ? 'B' : 'A'}`, tun: schalte });
+      const kipp = { art: 'kipp', id: `k-${teil}`, name };
+      const an = !!schalter[teil];
+      const schalte = () => {
+        merkeStellung('Schalter', 'schalter', teil);
+        schalter[teil] = !schalter[teil];
+      };
+      if (teil.startsWith('schalter')) knoepfe.push({ ...kipp, stellung: an ? 'geschlossen' : 'offen', rechts: an, an, tun: schalte });
+      if (teil.startsWith('wechsel')) knoepfe.push({ ...kipp, stellung: `Weg ${an ? 'B' : 'A'}`, rechts: an, tun: schalte });
       if (teil.startsWith('lampe') && teile.value.includes('lampe2')) {
         knoepfe.push({
-          id: `k-${teil}`, text: `${name} ${entfernt[teil] ? 'hineindrehen' : 'herausdrehen'}`, gedrueckt: !!entfernt[teil],
-          tun: () => { entfernt[teil] = !entfernt[teil]; },
+          ...kipp, stellung: entfernt[teil] ? 'herausgedreht' : 'eingedreht', rechts: !entfernt[teil], an: !entfernt[teil],
+          tun: () => {
+            merkeStellung('Lampe', 'entfernt', teil);
+            entfernt[teil] = !entfernt[teil];
+          },
         });
       }
     }
-    knoepfe.push({ id: 'zurueck', text: 'Letztes Kabel entfernen', aus: !bau.value.kabel.length, tun: () => entferneKabel(bau.value.kabel.length - 1) });
     return knoepfe;
   }
 
@@ -180,7 +225,7 @@ export function useStromkreis({ versuch, stand }) {
     ui.hinweis = '';
     if (!S.bau.probe.ok) return sage('stoff', 'fehler', t(TEXTE.meldung.erstbauen));
     if (!STOFFE[stoff].kiste && !S.stoffe[stoff]?.v) return sage('stoff', 'fehler', t(TEXTE.meldung.erstvermuten));
-    tisch.stoff = stoff;
+    setzeProbe(stoff);
     S.stoffe[stoff] = { ...S.stoffe[stoff], getestet: true };
     ui.meldung = {};
   }
@@ -194,7 +239,7 @@ export function useStromkreis({ versuch, stand }) {
   }
   function oeffneKiste(kiste) {
     S.stoffe[kiste].offen = true;
-    tisch.stoff = kiste;
+    setzeProbe(kiste);
   }
 
   // ---------- Abschnitte und Hauptknopf ----------
@@ -235,7 +280,7 @@ export function useStromkreis({ versuch, stand }) {
     art: () => schritt.value.art,
     zeigtDiagramm: () => false,
     tischplan: () => ({ aufgabe: S.aktiv, kabel: bau.value.kabel }),
-    start, status, kasten, buchse, geheZu, weiter,
+    start, status, kasten, letzteAktion, rueckgaengig, buchse, geheZu, weiter,
     setzeNiveau: niveau => { S.niveau = niveau; },
     entferneKabel, zeigtVorlage, hilfen, oeffneHilfe, pruefeSchaltung,
     antworte, pruefeFragen, trageEin, pruefeTabelle,

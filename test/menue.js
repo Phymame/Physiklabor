@@ -13,7 +13,7 @@ mitApp(async ({ browser: br, adresse: url }) => {
     for (const k of klassen) {
       await s.click('#' + k); await s.waitForSelector('.karte'); if (k === klassen[0]) await bild('neu');
       ok(await s.locator('.karte em').count() === 0, k + ': neues Gerät, nichts begonnen');
-      for (const id of await s.locator('.karte').evaluateAll(a => a.map(x => x.hash.slice(1)))) { ids.push(id); klasseVon[id] = k; }
+      for (const id of await s.locator('.karte').evaluateAll(a => a.map(x => x.querySelector('a').hash.slice(1)))) { ids.push(id); klasseVon[id] = k; }
       await s.goBack(); await s.waitForSelector('.klasse'); ok(await s.evaluate(() => document.querySelectorAll('.karte').length) === 0, k + ': Zurück-Taste führt zur Klassenauswahl');
     }
     await s.click('a[href="#datenschutz"]'); await s.waitForSelector('.textseite'); ok(await titel() === 'Datenschutzhinweise' && /Datenschutz/.test(await s.title()), 'Datenschutzhinweise vom Start aus erreichbar'); await bild('datenschutz');
@@ -22,11 +22,11 @@ mitApp(async ({ browser: br, adresse: url }) => {
     await s.click('#zumMenue'); await s.waitForSelector('.klasse');
     ok(new Set(ids).size === 7, 'alle sieben Versuche erreichbar');
     for (const id of ids) {
-      await s.evaluate(h => { location.hash = h; }, klasseVon[id]); await s.waitForSelector('#v-' + id); const name = await s.textContent(`#v-${id} strong`); await s.click('#v-' + id); await s.waitForSelector('#schritte button');
+      await s.evaluate(h => { location.hash = h; }, klasseVon[id]); await s.waitForSelector('#v-' + id); const name = await s.textContent(`.karte:has(#v-${id}) strong`); await s.click('#v-' + id); await s.waitForSelector('#schritte button');
       ok(await titel() === name && await s.evaluate(() => !!labor.szene), `${id} öffnet mit 3D-Tisch`);
-      await s.click('#zumMenue'); await s.waitForSelector('.karte'); ok(await s.evaluate(() => document.activeElement.id) === 'v-' + id, `${id}: zurück bei seiner Klasse, Fokus auf der Karte`);
+      await s.click('#zumMenue'); await s.waitForSelector('.karte'); ok(await s.evaluate(() => document.activeElement.id) === 'v-' + id, `${id}: zurück bei seiner Klasse, Fokus auf dem Knopf Simulation`);
     }
-    await s.click('#v-kennlinie-lampe'); await s.click('#s3'); await s.goBack(); await s.waitForSelector('.karte'); ok(/Schritt 3/.test(await s.textContent('#v-kennlinie-lampe')) , 'Zurück-Taste führt ins Menü, Fortschritt sichtbar'); await bild('begonnen');
+    await s.click('#v-kennlinie-lampe'); await s.click('#s3'); await s.goBack(); await s.waitForSelector('.karte'); ok(/Schritt 3/.test(await s.textContent('.karte:has(#v-kennlinie-lampe)')) , 'Zurück-Taste führt ins Menü, Fortschritt sichtbar'); await bild('begonnen');
     await s.click('#v-kennlinie-lampe'); ok(await s.getAttribute('#s3', 'aria-current') === 'step', 'Versuch geht dort weiter');
     for (let i = 0; i < 20; i++) { const id = ids[i % ids.length]; await s.evaluate(h => { location.hash = h; }, id); await s.waitForFunction(h => document.querySelector('#app').dataset.seite === h, id); }
     await s.evaluate(() => { location.hash = 'undoder'; }); await s.waitForFunction(() => document.querySelector('#app').dataset.seite === 'undoder'); await s.click('#s1');

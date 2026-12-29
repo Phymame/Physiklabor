@@ -3,10 +3,10 @@
 import { computed, inject } from 'vue';
 import { zeilenFuer } from '../../lib/unterlagen/material.js';
 
-const { versuch, V, U, wahl, t } = inject('unterlagen');
+const { versuch, V, U, S, t } = inject('unterlagen');
 const { blatt } = U;
-const auftrag = computed(() => V.offen[wahl.niveau][0]);
-const satzanfaenge = computed(() => V.offen[wahl.niveau][1]);
+const auftrag = computed(() => V.offen[S.niveau][0]);
+const satzanfaenge = computed(() => V.offen[S.niveau][1]);
 const gitter = Array.from({ length: 27 }, (_, i) => i);
 </script>
 
@@ -48,7 +48,7 @@ const gitter = Array.from({ length: 27 }, (_, i) => i);
     <table class="ausfuellen">
       <caption v-if="tabelle.titel">{{ tabelle.titel }}</caption>
       <thead><tr><th v-for="k in tabelle.kopf" :key="k[0]">{{ t(k) }}</th></tr></thead>
-      <tbody><tr v-for="(zeile, z) in zeilenFuer(tabelle, wahl.niveau)" :key="z"><td v-for="(zelle, s) in zeile" :key="s">{{ zelle }}</td></tr></tbody>
+      <tbody><tr v-for="(zeile, z) in zeilenFuer(tabelle, S.niveau)" :key="z"><td v-for="(zelle, s) in zeile" :key="s">{{ zelle }}</td></tr></tbody>
     </table>
   </template>
 

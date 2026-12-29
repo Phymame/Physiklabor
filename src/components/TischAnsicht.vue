@@ -1,5 +1,6 @@
 <script setup>
 import { computed, inject, ref } from 'vue';
+import GeraeteKnopf from './GeraeteKnopf.vue';
 import Icon from './Icon.vue';
 
 defineProps({ diagramm: { type: Boolean, default: false } }); // Diagramm statt Tisch zeigen
@@ -27,6 +28,10 @@ function schaueVon(art) {
           <button id="ansicht3d" type="button" :disabled="!L.ui.szene" :aria-pressed="dreiD" @click="L.ui.ansicht = '3d'">3D</button>
           <button id="ansicht2d" type="button" :aria-pressed="!dreiD" @click="L.ui.ansicht = '2d'">Schaltplan</button>
         </div>
+        <button
+          id="rueckgaengig" type="button" class="icon schwebt" aria-label="Rückgängig" :disabled="!L.letzteAktion()"
+          :title="L.letzteAktion() ? `Rückgängig: ${L.letzteAktion()}` : 'Rückgängig'" @click="L.rueckgaengig()"
+        ><Icon name="rueckgaengig" /></button>
         <template v-if="dreiD">
           <div id="blick" class="schwebt" role="group" aria-label="Kamera">
             <button id="blickKnopf" type="button" class="icon" aria-label="Blickrichtung" title="Blickrichtung" :aria-expanded="blickOffen" @click="blickOffen = !blickOffen"><Icon name="blick" /></button>
@@ -40,7 +45,7 @@ function schaueVon(art) {
         <p id="status" role="status" :class="{ warnung: L.gefahr() }">{{ L.ui.hinweis || L.status() }}</p>
       </div>
       <div v-if="L.kasten().length" id="kasten" role="group" aria-label="Geräte bedienen">
-        <button v-for="k in L.kasten()" :id="k.id" :key="k.id" type="button" :disabled="k.aus" :aria-pressed="k.gedrueckt" @click="k.tun()">{{ k.text }}</button>
+        <GeraeteKnopf v-for="k in L.kasten()" :key="k.id" :knopf="k" />
       </div>
     </div>
     <div v-if="diagramm" id="diagramm"><slot name="diagramm" /></div>

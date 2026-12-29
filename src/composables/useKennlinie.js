@@ -7,6 +7,7 @@ import { erstellePruefstand } from '../lib/kennlinie/pruefstand.js';
 import { fragenZu, standFuer } from '../lib/kennlinie/stand.js';
 import KennlinienNachweis from '../components/kennlinie/KennlinienNachweis.vue';
 import { useAbschnitte } from './useAbschnitte.js';
+import { useVerlauf } from './useVerlauf.js';
 import { useVersuchsstand } from './useVersuchsstand.js';
 
 /** Ablauf der Kennlinien-Versuche. Texte und Fragen stehen in src/core/kennlinie-texte.js. */
@@ -16,6 +17,7 @@ export function useKennlinie({ versuch, stand }) {
   const fragen = fragenZu(versuch);
   const basis = useVersuchsstand({ versuch, stand, ...standFuer(versuch), meldung: TEXTE.meldung, Nachweis: KennlinienNachweis });
   const { S, ui, t, sage } = basis;
+  const verlauf = useVerlauf();
   const pruefstand = erstellePruefstand(S, teil, fragen);
 
   // ---------- Tisch ----------
@@ -37,6 +39,28 @@ export function useKennlinie({ versuch, stand }) {
   }
 
   // ---------- Bedienen ----------
+  function merkeAufbau(was) {
+    const { ok } = S.aufbau;
+    const teile = [...S.teile];
+    const kabel = [...S.kabel];
+    verlauf.merke(was, () => {
+      Object.assign(S, { teile, kabel });
+      aufbauGeaendert();
+      if (schritt.value.art === 'aufbauen') S.aufbau.ok = ok;
+    });
+  }
+  // Nach dem Neuladen ist der Verlauf leer, dann geht beim Aufbauen immer noch das letzte Kabel ab.
+  const letzteAktion = () => (ui.wahl ? 'gewählte Buchse' : verlauf.letzte()?.was || (schritt.value.art === 'aufbauen' && S.kabel.length ? 'Kabel' : ''));
+  function rueckgaengig() {
+    ui.hinweis = '';
+    if (ui.wahl) ui.wahl = null;
+    else if (verlauf.letzte()) verlauf.nimmZurueck();
+    else if (letzteAktion()) {
+      S.kabel.pop();
+      aufbauGeaendert();
+    }
+  }
+
   function aufbauGeaendert() {
     ui.wahl = null;
     if (schritt.value.art !== 'aufbauen') return;
@@ -51,15 +75,20 @@ export function useKennlinie({ versuch, stand }) {
     else if (!ui.wahl) ui.wahl = id;
     else if (ui.wahl === id) ui.wahl = null;
     else {
-      if (!S.kabel.some(k => k.includes(id) && k.includes(ui.wahl))) S.kabel.push([ui.wahl, id]);
+      if (!S.kabel.some(k => k.includes(id) && k.includes(ui.wahl))) {
+        merkeAufbau('Kabel');
+        S.kabel.push([ui.wahl, id]);
+      }
       aufbauGeaendert();
     }
   }
   function entferneKabel(i) {
+    merkeAufbau('Kabel');
     S.kabel.splice(i, 1);
     aufbauGeaendert();
   }
   function holeOderRaeumeWeg(geraet) {
+    merkeAufbau(Physik.TEILE[geraet].name);
     if (S.teile.includes(geraet)) {
       S.teile = S.teile.filter(g => g !== geraet);
       S.kabel = S.kabel.filter(k => !k.some(b => Physik.TEILE[geraet].buchsen.includes(b)));
@@ -74,20 +103,27 @@ export function useKennlinie({ versuch, stand }) {
     return ui.ansicht === '3d' ? 'Ziehen dreht den Tisch. Tippen wählt eine Buchse.' : 'Wähle zwei Buchsen, um sie zu verbinden.';
   }
 
+  function schalte() {
+    const vorher = S.schalterZu;
+    verlauf.merke('Schalter', () => { S.schalterZu = vorher; });
+    S.schalterZu = !vorher;
+  }
+
   // Knöpfe unter dem Tisch
   function kasten() {
     if (!amTisch()) return [];
-    const knoepfe = Object.entries(Physik.TEILE).map(([geraet, { name }]) => (
-      { id: `t-${geraet}`, text: name, gedrueckt: S.teile.includes(geraet), tun: () => holeOderRaeumeWeg(geraet) }
-    ));
-    if (S.teile.includes('schalter')) {
-      knoepfe.push({ id: 'schalten', text: `Schalter ${S.schalterZu ? 'öffnen' : 'schließen'}`, tun: () => { S.schalterZu = !S.schalterZu; } });
-    }
-    return knoepfe;
+    return Object.entries(Physik.TEILE).map(([geraet, { name }]) => {
+      const da = S.teile.includes(geraet);
+      const bedienung = da && geraet === 'schalter' && {
+        art: 'kipp', id: 'schalten', name, amGeraet: true, stellung: S.schalterZu ? 'geschlossen' : 'offen', rechts: S.schalterZu, an: S.schalterZu, tun: schalte,
+      };
+      return { art: 'material', id: `t-${geraet}`, text: name, da, tun: () => holeOderRaeumeWeg(geraet), bedienung };
+    });
   }
 
   // ---------- Schritte ----------
   function geheZu(nummer) {
+    verlauf.vergiss();
     S.schritt = nummer;
     Object.assign(ui, { wahl: null, meldung: {}, hinweis: '', abschnitt: 0, karte: '' });
   }
@@ -96,6 +132,7 @@ export function useKennlinie({ versuch, stand }) {
     scrollTo({ top: 0 });
   }
   function setzeNiveau(niveau) {
+    verlauf.vergiss(); // das Niveau bestimmt, welche Geräte da sind
     S.niveau = niveau;
     if (niveau < 3) S.teile = [...new Set([...S.teile, ...GRUNDTEILE])];
     else if (!S.kabel.length && !pruefstand.werte().length) S.teile = ['netz'];
@@ -123,6 +160,8 @@ export function useKennlinie({ versuch, stand }) {
 
   // ---------- Messen ----------
   function stelleRegler(wert) {
+    const vorher = S.regler;
+    verlauf.merke('Regler', () => { S.regler = vorher; }, `regler-${S.werte[teil].length}`); // bis zum nächsten Messwert eine Aktion
     S.regler = Math.max(0, Math.min(100, wert));
   }
   // Liefert true, wenn der Messwert in der Tabelle steht
@@ -233,7 +272,7 @@ export function useKennlinie({ versuch, stand }) {
     zeigtDiagramm: () => schritt.value.art === 'auswerten' || schritt.value.art === 'deuten',
     tischplan: () => ({ teile: S.teile, kabel: S.kabel, bauteil: teil, schalterZu: S.schalterZu }),
     gefahr: () => !!anzeige.value.sicherung,
-    start, status, kasten, buchse, geheZu, weiter, setzeNiveau, setzeDigital,
+    start, status, kasten, letzteAktion, rueckgaengig, buchse, geheZu, weiter, setzeNiveau, setzeDigital,
     entferneKabel, hilfen, oeffneHilfe, pruefeAufbau, stelleRegler, trageEin, loescheWert,
     setzeAchse, setzePunkt, rechne, pruefeRechnungen, deute, pruefeDeutung,
     Nachweis: KennlinienNachweis,
@@ -241,10 +280,12 @@ export function useKennlinie({ versuch, stand }) {
     kopieren: () => basis.kopieren(alsText()),
     leeren() {
       basis.leeren();
+      verlauf.vergiss();
       aufbaubild.url = '';
     },
     async laden(datei) {
       if (!await basis.laden(datei)) return;
+      verlauf.vergiss();
       aufbaubild.url = '';
       if (schritt.value.art === 'nachweis') S.schritt--; // erst ansehen, dann abgeben
     },

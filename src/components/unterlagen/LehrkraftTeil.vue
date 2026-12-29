@@ -4,12 +4,12 @@ import { computed, inject } from 'vue';
 import { materialFuer } from '../../lib/unterlagen/material.js';
 import Meldung from '../Meldung.vue';
 
-const { versuch, U, wahl } = inject('unterlagen');
+const { versuch, U, S, klasse } = inject('unterlagen');
 const { lehrkraft } = U;
-const material = computed(() => materialFuer(versuch.id, wahl.niveau, wahl.gruppen));
+const material = computed(() => materialFuer(versuch.id, S.niveau, klasse.gruppen));
 function setzeGruppen(feld) {
-  wahl.gruppen = Math.max(1, Math.min(40, Math.round(+feld.value) || wahl.gruppen));
-  feld.value = wahl.gruppen;
+  klasse.gruppen = Math.max(1, Math.min(40, Math.round(+feld.value) || klasse.gruppen));
+  feld.value = klasse.gruppen;
 }
 </script>
 
@@ -20,7 +20,7 @@ function setzeGruppen(feld) {
   <section>
     <h3>Material für die Klasse</h3>
     <label for="gruppen" class="gruppenzahl">Anzahl Gruppen
-      <input id="gruppen" type="number" min="1" max="40" inputmode="numeric" :value="wahl.gruppen" @change="setzeGruppen($event.target)">
+      <input id="gruppen" type="number" min="1" max="40" inputmode="numeric" :value="klasse.gruppen" @change="setzeGruppen($event.target)">
     </label>
     <ul class="material">
       <li v-for="m in material" :key="m.id">
