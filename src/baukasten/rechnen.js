@@ -17,7 +17,7 @@ export function zufallAus(code) {
 export function achse(groesster, titel) {
   const max = Math.max(1e-6, groesster) * 1.04;
   const zehner = 10 ** Math.floor(Math.log10(max));
-  const [ende, schritt] = [[1, 0.1], [1.2, 0.1], [1.5, 0.125], [2, 0.2], [2.5, 0.25], [3, 0.25], [4, 0.4], [5, 0.5], [6, 0.5], [8, 0.8], [10, 1]].find(([e]) => e * zehner >= max * 0.99999);
+  const [ende, schritt] = [[1, 0.1], [1.2, 0.1], [1.5, 0.125], [2, 0.1], [2.5, 0.25], [3, 0.25], [4, 0.25], [5, 0.5], [6, 0.5], [8, 0.5], [10, 1]].find(([e]) => e * zehner >= max * 0.99999);
   return { ende: +(ende * zehner).toFixed(8), schritt: +(schritt * zehner).toFixed(8), titel };
 }
 
