@@ -38,7 +38,7 @@ function start(daten) {
 onMounted(() => {
   // Läuft die App als Artefakt, bleibt der Stand bei einer Aktualisierung der Seite erhalten.
   const hot = window.claude?.hot;
-  hot?.snapshot?.(() => (versuch.value ? { seite: seite.value, stand: echt.value ? null : JSON.parse(JSON.stringify(window.labor.S)) } : {}));
+  hot?.snapshot?.(() => (versuch.value ? { seite: seite.value, stand: JSON.parse(JSON.stringify(window.labor.S)) } : {}));
   if (hot?.ready) hot.ready(start);
   else start(hot?.data);
 });
@@ -46,7 +46,7 @@ onUnmounted(() => removeEventListener('hashchange', beiAdresse));
 </script>
 
 <template>
-  <UnterlagenAnsicht v-if="echt" :key="seite" :versuch="versuch" />
+  <UnterlagenAnsicht v-if="echt" :key="seite" :versuch="versuch" :stand="stand" />
   <VersuchLayout v-else-if="versuch" :key="versuch.id" :versuch="versuch" :stand="stand" />
   <StartMenue v-else-if="seite" :auswahl="klasseZu(seite)" />
 </template>
