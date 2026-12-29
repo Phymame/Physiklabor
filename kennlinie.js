@@ -5,47 +5,48 @@ const horche = (typ, f) => document.addEventListener(typ, f, { signal });
 const P = window.Physik, X = window.TEXTE, $ = i => document.getElementById(i);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const de = (z, n = 1) => z.toFixed(n).replace('.', ','), zahl = s => parseFloat(String(s).trim().replace(',', '.'));
+const V = X.versuche[versuch], T = V.teil, DEUTEN = V.deuten.map(id => X.deuten.find(q => q.id === id));
 const NAMEN = ['Vermuten', 'Aufbauen', 'Messen', 'Auswerten', 'Deuten', 'Nachweis'];
 const NIVEAU = { 1: 'Kreis (geführt)', 2: 'Dreieck (teilweise geführt)', 3: 'Quadrat (offen)' };
 const BT = { R: 'Widerstand', L: 'Glühlampe' }, FARBE = { R: '#1746d1', L: '#c01530' };
 const BUCHSE = { 'netz+': 'Netzgerät (+)', 'netz-': 'Netzgerät (–)', 'ampere+': 'Amperemeter (+)', 'ampere-': 'Amperemeter (–)', 'volt+': 'Voltmeter (+)', 'volt-': 'Voltmeter (–)', halter1: 'Bauteil links', halter2: 'Bauteil rechts', schalter1: 'Schalter 1', schalter2: 'Schalter 2', zusatz1: 'Zusatzwiderstand 1', zusatz2: 'Zusatzwiderstand 2' };
 const MUSTER = [['netz+', 'ampere+'], ['ampere-', 'halter1'], ['halter2', 'netz-'], ['volt+', 'halter1'], ['volt-', 'halter2']];
-const SPEICHER = 'physiklabor-kennlinie-1';
+const SPEICHER = `physiklabor-${versuch}-1`;
 const GRUND = ['netz', 'ampere', 'volt', 'halter'];
 
 const neuerCode = () => Array.from({ length: 4 }, () => 'ABCDEFGHKLMNPRSTUVWXYZ23456789'[Math.floor(Math.random() * 30)]).join('');
 const neu = (n = 1, code = neuerCode()) => ({
-  code, niveau: n, einfach: false, digital: false, digitalGenutzt: false, schritt: 1, vermutung: {}, warum: '',
-  teile: n < 3 ? [...GRUND] : ['netz'], kabel: [], prueffling: 'R', regler: 0, schalterZu: true,
-  aufbau: { versuche: 0, ok: false, fehler: [] }, hilfen: {}, werte: { R: [], L: [] }, ablesefehler: 0,
-  achsen: { x: '', y: '', versuche: 0 }, punkte: { R: 0, L: 0 }, punktfehler: 0,
+  versuch, code, niveau: n, einfach: false, digital: false, digitalGenutzt: false, schritt: 1, vermutung: {}, warum: '',
+  teile: n < 3 ? [...GRUND] : ['netz'], kabel: [], prueffling: T, regler: 0, schalterZu: true,
+  aufbau: { versuche: 0, ok: false, fehler: [] }, hilfen: {}, werte: { [T]: [] }, ablesefehler: 0,
+  achsen: { x: '', y: '', versuche: 0 }, punkte: { [T]: 0 }, punktfehler: 0,
   rechnung: {}, deuten: {}, text: '', kuerzel: '',
 });
 const FEHLERKURZ = { fehlt_netz: 'Netzgerät fehlte', fehlt_halter: 'Bauteil fehlte', fehlt_ampere: 'Amperemeter fehlte', fehlt_volt: 'Voltmeter fehlte', kurzschluss: 'Kurzschluss', ampere_parallel: 'Amperemeter parallel', offen: 'Stromkreis offen', volt_reihe: 'Voltmeter in Reihe', ampere_ohne: 'Amperemeter ohne Strom', ampere_falsch: 'Amperemeter an falscher Stelle', volt_ohne: 'Voltmeter nicht angeschlossen', volt_falsch: 'Voltmeter an falscher Stelle', ampere_pol: 'Amperemeter verpolt', volt_pol: 'Voltmeter verpolt' };
 // Gespeicherte oder geladene Stände können verändert sein: nur bekannte Felder in erwarteter Form übernehmen.
 function lies(d) {
-  if (!d || typeof d !== 'object' || typeof d.code !== 'string' || !d.werte || !d.aufbau) return null;
+  if (!d || typeof d !== 'object' || d.versuch !== versuch || typeof d.code !== 'string' || !d.werte || !d.aufbau) return null;
   const z = (v, a, b, sonst = a) => Number.isFinite(+v) && v !== null ? Math.max(a, Math.min(b, +v)) : sonst, g = v => Math.round(z(v, 0, 9999));
   const s = (v, n) => typeof v === 'string' ? v.slice(0, n) : '', aus = (v, l) => l.includes(v) ? v : '', liste = v => Array.isArray(v) ? v.slice(0, 200) : [];
   const n = neu(Math.round(z(d.niveau, 1, 3)), s(d.code, 8).toUpperCase() || neuerCode());
   for (const k of ['einfach', 'digital', 'digitalGenutzt']) n[k] = d[k] === true;
   n.digitalGenutzt = n.digitalGenutzt || n.digital;
-  n.schritt = Math.round(z(d.schritt, 1, 6)); n.regler = Math.round(z(d.regler, 0, 100)); n.schalterZu = d.schalterZu !== false; n.prueffling = d.prueffling === 'L' ? 'L' : 'R';
+  n.schritt = Math.round(z(d.schritt, 1, 6)); n.regler = Math.round(z(d.regler, 0, 100)); n.schalterZu = d.schalterZu !== false;
   n.warum = s(d.warum, 5000); n.text = s(d.text, 9000); n.kuerzel = s(d.kuerzel, 20); n.ablesefehler = g(d.ablesefehler); n.punktfehler = g(d.punktfehler);
   n.teile = Object.keys(P.TEILE).filter(k => liste(d.teile).includes(k));
   const da = n.teile.flatMap(k => P.TEILE[k].buchsen);
   n.kabel = liste(d.kabel).filter(k => Array.isArray(k) && k.length === 2 && k[0] !== k[1] && k.every(b => da.includes(b)));
   n.aufbau = { versuche: g(d.aufbau.versuche), ok: d.aufbau.ok === true, fehler: liste(d.aufbau.fehler).filter(f => Object.hasOwn(FEHLERKURZ, f)) };
   for (const k of [2, 3, 4]) n.hilfen[k] = Math.round(z(d.hilfen?.[k], 0, X.hilfen[k].length));
-  for (const p of ['R', 'L']) {
+  for (const p of [T]) {
     n.vermutung[p] = aus(d.vermutung?.[p], Object.keys(X.vermutung));
     n.werte[p] = liste(d.werte[p]).filter(w => w && Number.isFinite(w.U) && Number.isFinite(w.I)).map(w => ({ U: w.U, I: w.I, ok: w.ok === true }));
     n.punkte[p] = g(d.punkte?.[p]);
   }
   n.achsen = { x: aus(d.achsen?.x, ['U', 'I', 'R', 't']), y: aus(d.achsen?.y, ['U', 'I', 'R', 't']), versuche: g(d.achsen?.versuche) };
   n.rechnung.versuche = g(d.rechnung?.versuche);
-  for (const k of ['R', 'Lk', 'Lg']) if (d.rechnung?.[k]) n.rechnung[k] = { text: s(d.rechnung[k].text, 20), geprueft: d.rechnung[k].geprueft === true };
-  for (const q of X.deuten) n.deuten[q.id] = aus(d.deuten?.[q.id], q.a.map(a => a[0]));
+  for (const k of ['k', 'g']) if (d.rechnung?.[k]) n.rechnung[k] = { text: s(d.rechnung[k].text, 20), geprueft: d.rechnung[k].geprueft === true };
+  for (const q of DEUTEN) n.deuten[q.id] = aus(d.deuten?.[q.id], q.a.map(a => a[0]));
   n.deuten.versuche = g(d.deuten?.versuche); n.deuten.geprueft = d.deuten?.geprueft === true;
   return n;
 }
@@ -100,21 +101,18 @@ const gute = p => S.werte[p].filter(w => w.ok).sort((a, b) => a.U - b.U);
 const punkteSoll = p => S.niveau === 3 ? gute(p).length : Math.min(3, gute(p).length);
 const achsenOk = () => S.achsen.x === 'U' && S.achsen.y === 'I';
 const gezeichnet = p => gute(p).length > 0 && S.punkte[p] >= punkteSoll(p);
-const dran = () => achsenOk() ? ['R', 'L'].find(p => gute(p).length && !gezeichnet(p)) : null;
+const dran = () => achsenOk() ? [T].find(p => gute(p).length && !gezeichnet(p)) : null;
 function aufgaben() {
-  const r = gute('R').filter(w => w.U >= 3), l = gute('L').filter(w => w.U >= 1);
-  const a = [];
-  if (r.length) a.push(['R', 'Widerstand', r[r.length - 1]]);
-  if (l.length > 1) a.push(['Lk', 'Glühlampe bei kleiner Spannung', l[0]], ['Lg', 'Glühlampe bei großer Spannung', l[l.length - 1]]);
-  return a;
+  const g = gute(T).filter(w => w.U >= (T === 'R' ? 3 : 1)); // darunter fallen Ablesefehler beim Widerstand zu stark ins Gewicht
+  return g.length > 1 ? [['k', 'Bei kleiner Spannung', g[0]], ['g', 'Bei großer Spannung', g[g.length - 1]]] : [];
 }
 const rStatus = ([id, , w]) => S.rechnung[id]?.text ? P.pruefeR(zahl(S.rechnung[id].text), w.U, w.I) : 'leer';
 const fertig = {
-  1: () => !!(S.vermutung.R && S.vermutung.L),
+  1: () => !!S.vermutung[T],
   2: () => S.aufbau.ok,
-  3: () => P.pruefeReihe(S.werte.R).ok && P.pruefeReihe(S.werte.L).ok,
-  4: () => gezeichnet('R') && gezeichnet('L') && aufgaben().length === 3 && aufgaben().every(a => S.rechnung[a[0]]?.geprueft && rStatus(a) === 'ok'),
-  5: () => X.deuten.every(q => S.deuten[q.id] === q.r && S.deuten.geprueft) && S.text.trim().length > 15,
+  3: () => P.pruefeReihe(S.werte[T]).ok,
+  4: () => gezeichnet(T) && aufgaben().length === 2 && aufgaben().every(a => S.rechnung[a[0]]?.geprueft && rStatus(a) === 'ok'),
+  5: () => DEUTEN.every(q => S.deuten[q.id] === q.r && S.deuten.geprueft) && S.text.trim().length > 15,
   6: () => false,
 };
 const D = { x: U => 62 + U * 37, y: I => 380 - I * 2.3 };
@@ -124,7 +122,7 @@ function diagramm(statisch) {
   for (let u = 0; u <= 13; u++) s += `<path d="M${D.x(u)} 380V35" stroke="${u % 2 ? '#e8ebf3' : '#c3cadd'}"/>` + (u % 2 ? '' : `<text x="${D.x(u)}" y="400" text-anchor="middle" font-size="15" fill="#141a2e">${u}</text>`);
   for (let i = 0; i <= 150; i += 10) s += `<path d="M62 ${D.y(i)}H543" stroke="${i % 20 ? '#e8ebf3' : '#c3cadd'}"/>` + (i % 20 ? '' : `<text x="54" y="${D.y(i) + 5}" text-anchor="end" font-size="15" fill="#141a2e">${i}</text>`);
   s += `<path d="M62 25V380H555" fill="none" stroke="#141a2e" stroke-width="3"/><text x="553" y="424" text-anchor="end" font-size="17" font-weight="700" fill="#141a2e">${lab[S.achsen.x] || 'Achse wählen'}</text><text x="62" y="17" font-size="17" font-weight="700" fill="#141a2e" text-anchor="middle">${lab[S.achsen.y] || '?'}</text>`;
-  if (achsenOk()) for (const p of ['R', 'L']) {
+  if (achsenOk()) for (const p of [T]) {
     const g = gute(p), alle = gezeichnet(p), z = alle ? g : g.slice(0, S.punkte[p]);
     if (alle && g.length > 1 && g[g.length - 1].U > 0.5) {
       let d;
@@ -138,6 +136,10 @@ function diagramm(statisch) {
       s += `<text x="${D.x(e.U) + (L ? -12 : 14)}" y="${D.y(e.I) + (L ? -14 : 24)}" text-anchor="${L ? 'end' : 'start'}" font-size="16" font-weight="700" fill="${FARBE[p]}">${BT[p]}</text>`;
     }
     s += z.map(w => p === 'R' ? `<path d="M${D.x(w.U) - 6} ${D.y(w.I) - 6}l12 12m0-12l-12 12" stroke="${FARBE.R}" stroke-width="3"/>` : `<circle cx="${D.x(w.U)}" cy="${D.y(w.I)}" r="6" fill="#fff" stroke="${FARBE.L}" stroke-width="3"/>`).join('');
+  }
+  if (achsenOk() && T === 'L' && gezeichnet(T)) { // zum Vergleich: der Widerstand mit demselben Startcode
+    const G = 1000 / P.bauteile(S.code).R;
+    s += `<path d="M${D.x(0)} ${D.y(0)}L${D.x(12.8)} ${D.y(12.8 * G)}" stroke="${FARBE.R}" stroke-width="2.5" stroke-dasharray="9 6"/><text x="${D.x(4.2)}" y="${D.y(4.2 * G) + 30}" font-size="16" font-weight="700" fill="${FARBE.R}">Widerstand zum Vergleich</text>`;
   }
   const an = !statisch && S.schritt === 4 && dran();
   if (an) s += `<path d="M${D.x(cursor.U)} 380V${D.y(cursor.I)}H62" fill="none" stroke="#141a2e" stroke-dasharray="4 4"/><circle cx="${D.x(cursor.U)}" cy="${D.y(cursor.I)}" r="8" fill="none" stroke="#141a2e" stroke-width="2"/>`;
@@ -157,9 +159,9 @@ const radio = (name, w, text, an) => `<label class="wahl"><input type="radio" na
 const sicher = () => loeschfrage ? `<div class="meldung fehler">Alle Eingaben werden gelöscht. Hast du gespeichert? <div class="knoepfe"><button type="button" data-a="neuja" id="neuja">Alles löschen</button><button type="button" data-a="neunein" id="neunein">Behalten</button></div></div>` : '';
 const BEREICH = {
   1: () => `<h2>Was vermutest du?</h2><p>${t(X.s1)}</p>`
-    + ['R', 'L'].map(p => `<fieldset><legend>${BT[p]}: Die Spannung wird größer. Was passiert?</legend>${Object.entries(X.vermutung).map(([w, s]) => radio('v' + p, w, t(s), S.vermutung[p] === w)).join('')}</fieldset>`).join('')
+    + [T].map(p => `<fieldset><legend>${BT[p]}: Die Spannung wird größer. Was passiert?</legend>${Object.entries(X.vermutung).map(([w, s]) => radio('v' + p, w, t(s), S.vermutung[p] === w)).join('')}</fieldset>`).join('')
     + `<label for="warum">${S.niveau === 1 ? 'Begründung (freiwillig). Satzanfang: „Ich vermute das, weil …“' : 'Begründe deine Vermutung'}</label><textarea id="warum">${esc(S.warum)}</textarea>`
-    + `<h3>Startcode</h3><p>Jeder Code hat eigene Bauteilwerte. Mit demselben Code bekommt man dieselben Werte.</p><div class="zeile"><label for="code">Code<input type="text" id="code" maxlength="8" autocomplete="off" value="${esc(S.code)}" ${S.werte.R.length + S.werte.L.length ? 'disabled' : ''}></label>`
+    + `<h3>Startcode</h3><p>Jeder Code hat eigene Bauteilwerte. Mit demselben Code bekommt man dieselben Werte.${T === 'L' ? ' ' + t(X.codetipp) : ''}</p><div class="zeile"><label for="code">Code<input type="text" id="code" maxlength="8" autocomplete="off" value="${esc(S.code)}" ${S.werte[T].length ? 'disabled' : ''}></label>`
     + `<button type="button" data-a="neufrage" id="neufrage">Versuch neu beginnen</button></div>`
     + `<label for="laden">Gespeicherten Stand laden</label><input type="file" id="laden" accept=".html,text/html">${m('laden')}`
     + sicher() + weiter,
@@ -170,8 +172,7 @@ const BEREICH = {
   3: () => {
     const p = S.prueffling, r = P.pruefeReihe(S.werte[p]);
     const ziel = S.niveau === 1 && [0, 2, 4, 6, 8, 10, 12].find(u => !S.werte[p].some(w => w.ok && Math.abs(w.U - u) <= 0.7));
-    return `<h2>Miss die Kennlinien</h2><p>${t(X.s3)}</p><div class="umschalter" role="group" aria-label="Bauteil im Halter">${['R', 'L'].map(b => `<button type="button" data-a="bauteil" data-w="${b}" id="bt${b}" aria-pressed="${p === b}">${BT[b]} (${gute(b).length})</button>`).join('')}</div>`
-      + `<label for="regler" style="display:block;margin-top:12px">Drehregler am Netzgerät</label><div class="regler"><button type="button" data-a="stufe" data-w="-1" id="rm" aria-label="Spannung etwas kleiner">−</button><input type="range" id="regler" min="0" max="100" value="${S.regler}"><button type="button" data-a="stufe" data-w="1" id="rp" aria-label="Spannung etwas größer">+</button></div>`
+    return `<h2>Miss die Kennlinie</h2><p>${t(X.s3)}</p><label for="regler" style="display:block;margin-top:12px">Drehregler am Netzgerät</label><div class="regler"><button type="button" data-a="stufe" data-w="-1" id="rm" aria-label="Spannung etwas kleiner">−</button><input type="range" id="regler" min="0" max="100" value="${S.regler}"><button type="button" data-a="stufe" data-w="1" id="rp" aria-label="Spannung etwas größer">+</button></div>`
       + `<div class="skalen" id="skalen"></div>` + (typeof ziel === 'number' ? `<p><b>Nächster Wert: ungefähr ${ziel} V</b></p>` : '')
       + `<div class="zeile"><label for="eU">U in V<input type="text" inputmode="decimal" id="eU" autocomplete="off"></label><label for="eI">I in mA<input type="text" inputmode="decimal" id="eI" autocomplete="off"></label><button type="button" class="haupt" data-a="eintragen" id="eintragen">Eintragen</button></div>` + m('messen')
       + `<h3>Messreihe ${BT[p]}</h3>` + (S.werte[p].length ? `<table><thead><tr><th>U in V</th><th>I in mA</th><th>Ablesung</th><th><span class="weg">Löschen</span></th></tr></thead><tbody>${S.werte[p].map((w, i) => `<tr><td>${de(w.U)}</td><td>${de(w.I, w.I % 1 ? 1 : 0)}</td><td>${w.ok ? 'passt' : 'prüfen'}</td><td><button type="button" data-a="wertweg" data-w="${i}" id="ww${i}" aria-label="Messwert ${de(w.U)} Volt löschen">×</button></td></tr>`).join('')}</tbody></table>` : '')
@@ -180,43 +181,43 @@ const BEREICH = {
   },
   4: () => {
     const d = dran(), nw = d && gute(d)[S.punkte[d]], sel = (id, w) => `<select id="${id}">${[['', 'Bitte wählen'], ['U', 'Spannung U in V'], ['I', 'Stromstärke I in mA'], ['R', 'Widerstand R in Ω'], ['t', 'Zeit t in s']].map(([v, s]) => `<option value="${v}" ${v === w ? 'selected' : ''}>${s}</option>`).join('')}</select>`;
-    return `<h2>Zeichne und rechne</h2><p>${t(X.s4)}</p>` + (!gute('R').length || !gute('L').length ? `<div class="meldung fehler">Dir fehlen noch Messwerte. Geh zurück zu „Messen“.</div>` : '')
+    return `<h2>Zeichne und rechne</h2><p>${t(X.s4)}</p>` + (!gute(T).length ? `<div class="meldung fehler">Dir fehlen noch Messwerte. Geh zurück zu „Messen“.</div>` : '')
       + `<h3>Achsen</h3><div class="zeile"><label for="ax">Nach rechts ${sel('ax', S.achsen.x)}</label><label for="ay">Nach oben ${sel('ay', S.achsen.y)}</label></div>` + m('achsen')
-      + (achsenOk() ? `<h3>Punkte setzen</h3>` + (d ? `<p>Tippe im Diagramm auf die richtige Stelle, ${BT[d]}, Punkt ${S.punkte[d] + 1} von ${punkteSoll(d)}:</p><p><b>U = ${de(nw.U)} V, I = ${de(nw.I, nw.I % 1 ? 1 : 0)} mA</b></p>` : gute('R').length && gute('L').length ? `<p>Deine Punkte sind richtig gesetzt.${S.niveau < 3 ? ' Die übrigen Werte hat die App ergänzt.' : ''}</p>` : '') + m('punkt') : '')
-      + (gezeichnet('R') && gezeichnet('L') ? `<h3>Widerstand berechnen</h3>` + (S.niveau === 1 ? '<p>R = U : I, mit I in Ampere</p>' : S.niveau === 2 ? '<p>R = U : I</p>' : '')
+      + (achsenOk() ? `<h3>Punkte setzen</h3>` + (d ? `<p>Tippe im Diagramm auf die richtige Stelle, ${BT[d]}, Punkt ${S.punkte[d] + 1} von ${punkteSoll(d)}:</p><p><b>U = ${de(nw.U)} V, I = ${de(nw.I, nw.I % 1 ? 1 : 0)} mA</b></p>` : gute(T).length ? `<p>Deine Punkte sind richtig gesetzt.${S.niveau < 3 ? ' Die übrigen Werte hat die App ergänzt.' : ''}</p>` : '') + m('punkt') : '')
+      + (gezeichnet(T) ? `<h3>Widerstand berechnen</h3>` + (S.niveau === 1 ? '<p>R = U : I, mit I in Ampere</p>' : S.niveau === 2 ? '<p>R = U : I</p>' : '')
         + aufgaben().map(([id, n, w]) => `<label for="r-${id}">${n}: ${S.niveau === 1 ? `R = ${de(w.U)} V : ${de(w.I / 1000, 4)} A` : `U = ${de(w.U)} V, I = ${de(w.I, w.I % 1 ? 1 : 0)} mA`}</label><div class="zeile"><label for="r-${id}"><input type="text" inputmode="decimal" id="r-${id}" autocomplete="off" aria-label="${n}: R in Ohm" value="${esc(S.rechnung[id]?.text)}"></label><span>Ω</span></div>${m('r' + id)}`).join('')
         + `<button type="button" class="haupt" data-a="pruefeR" id="pruefeR">Rechnung prüfen</button> ` : '') + hilfe(4) + weiter + zwischen();
   },
-  5: () => `<h2>Was bedeutet das Ergebnis?</h2><p>${t(X.s5)}</p>` + (S.vermutung.R ? `<p class="meldung">Deine Vermutung. Widerstand: ${t(X.vermutung[S.vermutung.R])}. Glühlampe: ${S.vermutung.L ? t(X.vermutung[S.vermutung.L]) : 'keine'}.</p>` : '')
-    + X.deuten.map(q => `<fieldset><legend>${t(q.f)}</legend>${q.a.map(([w, s]) => radio(q.id, w, t(s), S.deuten[q.id] === w)).join('')}${m(q.id)}</fieldset>`).join('')
-    + `<button type="button" class="haupt" data-a="pruefeDeuten" id="pruefeDeuten">Antworten prüfen</button><h3>Dein Ergebnis in eigenen Worten</h3><label for="text">${t(X.offen[S.niveau][0])}</label>`
-    + (X.offen[S.niveau][1].length ? `<div class="knoepfe">${X.offen[S.niveau][1].map((s, i) => `<button type="button" data-a="satz" data-w="${i}" id="satz${i}">${s}</button>`).join('')}</div>` : '')
+  5: () => `<h2>Was bedeutet das Ergebnis?</h2><p>${t(X.s5)}</p>` + (S.vermutung[T] ? `<p class="meldung">Deine Vermutung: ${t(X.vermutung[S.vermutung[T]])}.</p>` : '')
+    + DEUTEN.map(q => `<fieldset><legend>${t(q.f)}</legend>${q.a.map(([w, s]) => radio(q.id, w, t(s), S.deuten[q.id] === w)).join('')}${m(q.id)}</fieldset>`).join('')
+    + `<button type="button" class="haupt" data-a="pruefeDeuten" id="pruefeDeuten">Antworten prüfen</button><h3>Dein Ergebnis in eigenen Worten</h3><label for="text">${t(V.offen[S.niveau][0])}</label>`
+    + (V.offen[S.niveau][1].length ? `<div class="knoepfe">${V.offen[S.niveau][1].map((s, i) => `<button type="button" data-a="satz" data-w="${i}" id="satz${i}">${s}</button>`).join('')}</div>` : '')
     + `<textarea id="text">${esc(S.text)}</textarea><p>Diesen Text prüft nicht die App, sondern deine Lehrkraft.</p>` + weiter + zwischen(),
   6: () => `<h2>Dein Versuchsnachweis</h2><p>${t(X.s6)}</p><div class="zeile"><label for="kuerzel">Dein Kürzel (kein voller Name nötig)<input type="text" id="kuerzel" maxlength="20" autocomplete="off" value="${esc(S.kuerzel)}"></label><button type="button" class="haupt" data-a="speichern" id="speichern">Nachweis speichern</button><button type="button" data-a="kopieren" id="kopieren">Als Text kopieren</button><button type="button" data-a="neufrage" id="neufrage">Für die Nächsten leeren</button></div>${sicher()}${m('nachweis')}<div class="nachweis" id="nachweis">${nachweis()}</div>`,
 };
 
 let foto = '';
 function pruefliste() {
-  const r = P.pruefeReihe(S.werte.R), l = P.pruefeReihe(S.werte.L), z = h => S.hilfen[h] || 0;
+  const r = P.pruefeReihe(S.werte[T]), z = h => S.hilfen[h] || 0;
   const fe = [...new Set(S.aufbau.fehler)];
   return [
-    ['Vermuten', fertig[1](), 'Vermutung für beide Bauteile'],
+    ['Vermuten', fertig[1](), 'Vermutung aufgestellt'],
     ['Aufbauen', S.aufbau.ok, `${S.aufbau.versuche} Mal geprüft, ${z(2)} Hilfen${fe.length ? ', Fehler unterwegs: ' + fe.map(k => FEHLERKURZ[k]).join(', ') : ''}`],
-    ['Messen', r.ok && l.ok, `${r.anzahl} Werte Widerstand, ${l.anzahl} Werte Glühlampe, ${S.ablesefehler} falsche Ablesungen, ${z(3)} Hilfen${S.digitalGenutzt ? ', Digitalanzeige genutzt' : ''}`],
+    ['Messen', r.ok, `${r.anzahl} verschiedene Werte, ${S.ablesefehler} falsche Ablesungen, ${z(3)} Hilfen${S.digitalGenutzt ? ', Digitalanzeige genutzt' : ''}`],
     ['Auswerten', fertig[4](), `Punkte daneben gesetzt: ${S.punktfehler}, Rechnung geprüft: ${S.rechnung.versuche || 0} Mal, ${z(4)} Hilfen`],
-    ['Deuten', X.deuten.every(q => S.deuten[q.id] === q.r) && !!S.deuten.geprueft, `Auswahlfragen geprüft: ${S.deuten.versuche || 0} Mal`],
+    ['Deuten', DEUTEN.every(q => S.deuten[q.id] === q.r) && !!S.deuten.geprueft, `Auswahlfragen geprüft: ${S.deuten.versuche || 0} Mal`],
   ];
 }
 const tabelle = p => `<table><thead><tr><th>${BT[p]}: U in V</th><th>I in mA</th><th>Ablesung</th></tr></thead><tbody>${S.werte[p].map(w => `<tr><td>${de(w.U)}</td><td>${de(w.I, w.I % 1 ? 1 : 0)}</td><td>${w.ok ? 'passt' : 'falsch'}</td></tr>`).join('')}</tbody></table>`;
-const nachweis = () => `<h3>U-I-Kennlinie – <span id="nk">${esc(S.kuerzel) || 'ohne Kürzel'}</span></h3><p>Startcode ${esc(S.code)}, Niveau ${NIVEAU[S.niveau]}, ${new Date().toLocaleDateString('de-DE')}</p>
+const nachweis = () => `<h3>${V.titel} – <span id="nk">${esc(S.kuerzel) || 'ohne Kürzel'}</span></h3><p>Startcode ${esc(S.code)}, Niveau ${NIVEAU[S.niveau]}, ${new Date().toLocaleDateString('de-DE')}</p>
 <ul class="krit">${pruefliste().map(([n, ok, d]) => `<li class="${ok ? 'ja' : 'nein'}"><b>${ok ? 'Erfüllt' : 'Offen'}</b> ${n}: ${d}</li>`).join('')}</ul>
 <div class="paar"><div><h3>Aufbau</h3>${foto ? `<img src="${foto}" alt="Bild des Aufbaus">` : ''}${plan(S, false)}</div><div><h3>Diagramm</h3>${diagramm(true)}</div></div>
-<div class="paar">${tabelle('R')}${tabelle('L')}</div>
+${tabelle(T)}
 <h3>Berechnete Widerstände</h3>${aufgaben().map(a => `<p>${a[1]} (${de(a[2].U)} V, ${de(a[2].I, 0)} mA): ${esc(S.rechnung[a[0]]?.text) || '–'} Ω, ${rStatus(a) === 'ok' ? 'passt zu den Messwerten' : 'offen oder falsch'}</p>`).join('')}
-<h3>Vermutung</h3><p>Widerstand: ${X.vermutung[S.vermutung.R]?.[0] || '–'}. Glühlampe: ${X.vermutung[S.vermutung.L]?.[0] || '–'}.</p><p class="text">${esc(S.warum)}</p>
-<h3>Deutung</h3>${X.deuten.map(q => `<p>${q.f[0]} <b>${q.a.find(a => a[0] === S.deuten[q.id])?.[1][0] || '–'}</b></p>`).join('')}
+<h3>Vermutung</h3><p>${X.vermutung[S.vermutung[T]]?.[0] || '–'}</p><p class="text">${esc(S.warum)}</p>
+<h3>Deutung</h3>${DEUTEN.map(q => `<p>${q.f[0]} <b>${q.a.find(a => a[0] === S.deuten[q.id])?.[1][0] || '–'}</b></p>`).join('')}
 <h3>Eigener Text (von der Lehrkraft zu lesen)</h3><p class="text">${esc(S.text) || '–'}</p>`;
-const alsText = () => [`U-I-Kennlinie, ${S.kuerzel || 'ohne Kürzel'}, Startcode ${S.code}, Niveau ${NIVEAU[S.niveau]}`, ...pruefliste().map(([n, ok, d]) => `${ok ? 'Erfüllt' : 'Offen'} – ${n}: ${d}`), ...['R', 'L'].map(p => `${BT[p]}: ` + S.werte[p].map(w => `${de(w.U)} V / ${de(w.I, 0)} mA${w.ok ? '' : ' (falsch abgelesen)'}`).join('; ')), ...aufgaben().map(a => `${a[1]}: ${S.rechnung[a[0]]?.text || '–'} Ohm`), 'Eigener Text: ' + (S.text || '–')].join('\n');
+const alsText = () => [`${V.titel}, ${S.kuerzel || 'ohne Kürzel'}, Startcode ${S.code}, Niveau ${NIVEAU[S.niveau]}`, ...pruefliste().map(([n, ok, d]) => `${ok ? 'Erfüllt' : 'Offen'} – ${n}: ${d}`), ...[T].map(p => `${BT[p]}: ` + S.werte[p].map(w => `${de(w.U)} V / ${de(w.I, 0)} mA${w.ok ? '' : ' (falsch abgelesen)'}`).join('; ')), ...aufgaben().map(a => `${a[1]}: ${S.rechnung[a[0]]?.text || '–'} Ohm`), 'Eigener Text: ' + (S.text || '–')].join('\n');
 
 // ---------- Darstellen ----------
 function zeigeGeraete() {
@@ -230,7 +231,7 @@ function zeigeGeraete() {
 function zeige() {
   if (signal.aborted) return;
   const fokus = document.activeElement?.id, eU = $('eU')?.value, eI = $('eI')?.value;
-  $('frage').textContent = t(X.frage); $('niveau').value = S.niveau; $('einfach').checked = S.einfach; $('digital').checked = S.digital;
+  $('frage').textContent = t(V.frage); $('niveau').value = S.niveau; $('einfach').checked = S.einfach; $('digital').checked = S.digital;
   $('schritte').innerHTML = NAMEN.map((n, i) => `<li><button type="button" data-a="schritt" data-w="${i + 1}" id="s${i + 1}" ${S.schritt === i + 1 ? 'aria-current="step"' : ''}>${n}${fertig[i + 1]() ? ' ✓' : ''}</button></li>`).join('');
   const leiste = $('schritte'), aktiv = $('s' + S.schritt).parentElement;
   leiste.scrollLeft = aktiv.offsetLeft - leiste.offsetLeft - (leiste.clientWidth - aktiv.offsetWidth) / 2;
@@ -271,7 +272,7 @@ function setzePunkt(U, I) {
 async function speichern() {
   const css = [...document.styleSheets].flatMap(s => { try { return [...s.cssRules].map(r => r.cssText).filter(r => !r.startsWith('@font-face')); } catch { return []; } }).join('\n');
   const html = `<!DOCTYPE html><html lang="de" data-theme="light"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Versuchsnachweis ${esc(S.kuerzel || S.code)}</title><style>${css}</style><body style="padding:16px"><div class="nachweis">${nachweis()}</div><script type="application/json" id="daten">${JSON.stringify(S).replace(/</g, '\\u003c')}<\/script></body></html>`;
-  const name = `kennlinie-${(S.kuerzel || S.code).replace(/[^\wäöüÄÖÜß-]+/g, '_')}.html`, blob = new Blob([html], { type: 'text/html' });
+  const name = `${versuch}-${(S.kuerzel || S.code).replace(/[^\wäöüÄÖÜß-]+/g, '_')}.html`, blob = new Blob([html], { type: 'text/html' });
   try {
     if (downloads) await downloads.save({ filename: name, data: blob });
     else if (window.claude?.use) throw 0;
@@ -294,7 +295,6 @@ const TAT = {
     const r = P.pruefeAufbau(S); S.aufbau.versuche++; S.aufbau.ok = r.ok; if (!r.ok) S.aufbau.fehler.push(r.fehler);
     sage('aufbau', r.ok ? 'gut' : 'fehler', t(X.aufbau[r.ok ? 'ok' : r.fehler]));
   },
-  bauteil(w) { S.prueffling = w; meldung = {}; },
   stufe(w) { S.regler = Math.max(0, Math.min(100, S.regler + +w)); },
   eintragen() {
     const w = { U: zahl($('eU').value), I: zahl($('eI').value) }, a = P.pruefeAufbau(S);
@@ -315,9 +315,9 @@ const TAT = {
   },
   pruefeDeuten() {
     S.deuten.versuche = (S.deuten.versuche || 0) + 1; S.deuten.geprueft = true; meldung = {};
-    for (const q of X.deuten) meldung[q.id] = S.deuten[q.id] === q.r ? ['gut', t(X.meldung.richtig)] : ['fehler', t(q.t)];
+    for (const q of DEUTEN) meldung[q.id] = S.deuten[q.id] === q.r ? ['gut', t(X.meldung.richtig)] : ['fehler', t(q.t)];
   },
-  satz(w) { S.text += (S.text && !/\s$/.test(S.text) ? '\n' : '') + X.offen[1][1][w]; zeige(); const f = $('text'); f.focus(); f.setSelectionRange(f.value.length, f.value.length); sichern(); return false; },
+  satz(w) { S.text += (S.text && !/\s$/.test(S.text) ? '\n' : '') + V.offen[1][1][w]; zeige(); const f = $('text'); f.focus(); f.setSelectionRange(f.value.length, f.value.length); sichern(); return false; },
   neufrage() { loeschfrage = true; }, neunein() { loeschfrage = false; },
   neuja() { S = { ...neu(S.niveau), einfach: S.einfach }; loeschfrage = false; meldung = {}; foto = ''; },
   speichern() { speichern(); return false; },
@@ -359,9 +359,9 @@ async function ladeStand(datei) {
 horche('change', e => {
   const { id, name, value, checked } = e.target;
   if (id === 'laden') { if (e.target.files[0]) ladeStand(e.target.files[0]); return; }
-  if (id === 'niveau') { S.niveau = +value; if (S.niveau < 3) S.teile = [...new Set([...S.teile, ...GRUND])]; else if (!S.kabel.length && !S.werte.R.length) S.teile = ['netz']; }
+  if (id === 'niveau') { S.niveau = +value; if (S.niveau < 3) S.teile = [...new Set([...S.teile, ...GRUND])]; else if (!S.kabel.length && !S.werte[T].length) S.teile = ['netz']; }
   else if (id === 'einfach' || id === 'digital') { S[id] = checked; if (id === 'digital' && checked) S.digitalGenutzt = true; }
-  else if (name === 'vR' || name === 'vL') S.vermutung[name[1]] = value;
+  else if (name === 'v' + T) S.vermutung[T] = value;
   else if (/^q\d$/.test(name)) { S.deuten[name] = value; S.deuten.geprueft = false; delete meldung[name]; }
   else if (id === 'ax' || id === 'ay') {
     S.achsen[id[1]] = value;

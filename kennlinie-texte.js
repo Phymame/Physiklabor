@@ -1,14 +1,34 @@
 // Alle Texte. [Standard, einfache Sprache]. Für weitere Sprachen später hier ergänzen.
 window.TEXTE = {
-  frage: ['Wie hängt die Stromstärke von der Spannung ab? Du vergleichst einen Widerstand und eine Glühlampe.', 'Du drehst die Spannung hoch. Was macht der Strom? Du testest zwei Bauteile: einen Widerstand und eine Glühlampe.'],
+  versuche: { // teil: Bauteil im Halter, deuten: Fragen aus der Liste unten
+    'kennlinie-widerstand': {
+      teil: 'R', titel: 'Kennlinie eines Widerstands', deuten: ['q1', 'q2'],
+      frage: ['Wie hängt die Stromstärke in einem Widerstand von der Spannung ab?', 'Du drehst die Spannung hoch. Was macht der Strom im Widerstand?'],
+      offen: {
+        1: [['Vergleiche mit deiner Vermutung. Nutze die Satzanfänge.', 'War deine Vermutung richtig? Tippe auf einen Satzanfang und schreibe weiter.'], ['Je größer die Spannung, desto …', 'Der berechnete Widerstand …', 'Meine Vermutung war …, weil …']],
+        2: [['Beschreibe die Kennlinie und vergleiche sie mit deiner Vermutung. Was sagen die beiden berechneten Werte für R aus?', 'Wie sieht die Linie aus? War deine Vermutung richtig? Vergleiche die zwei Werte für R.'], []],
+        3: [['Sage mit deiner Kennlinie voraus, wie groß die Stromstärke bei 15 V wäre. Beurteile auch, wie genau deine Messung war.', 'Wie groß ist der Strom bei 15 V? Nutze deine Linie. Schreibe auch: Wie genau hast du gemessen?'], []],
+      },
+    },
+    'kennlinie-lampe': {
+      teil: 'L', titel: 'Kennlinie einer Glühlampe', deuten: ['q4', 'q3'],
+      frage: ['Verhält sich eine Glühlampe wie ein Widerstand mit gerader Kennlinie?', 'Du drehst die Spannung hoch. Was macht der Strom in der Glühlampe?'],
+      offen: {
+        1: [['Vergleiche mit deiner Vermutung. Nutze die Satzanfänge.', 'War deine Vermutung richtig? Tippe auf einen Satzanfang und schreibe weiter.'], ['Bei der Glühlampe steigt die Stromstärke …', 'Der Widerstand der Lampe wird …, weil …', 'Meine Vermutung war …, weil …']],
+        2: [['Vergleiche die Kennlinie der Lampe mit der Geraden des Widerstands und mit deiner Vermutung.', 'Was ist bei den zwei Linien gleich? Was ist anders? War deine Vermutung richtig?'], []],
+        3: [['Erkläre die gekrümmte Kennlinie der Glühlampe mit dem Teilchenmodell. Beurteile auch, wie genau deine Messung war.', 'Erkläre mit Teilchen: Warum ist die Linie von der Lampe gebogen? Schreibe auch: Wie genau hast du gemessen?'], []],
+      },
+    },
+  },
+  codetipp: ['Hast du schon den Widerstand untersucht? Mit demselben Code passt die Vergleichslinie im Diagramm zu deinen Messwerten.', 'Hast du schon den Widerstand gemessen? Nimm denselben Code.'],
   s1: ['Stelle eine Vermutung auf, bevor du misst. Sie muss nicht stimmen. Am Ende vergleichst du sie mit deinem Ergebnis.', 'Was glaubst du? Wähle eine Antwort. Sie darf falsch sein. Später prüfst du sie.'],
   s2: ['Verkabele die Schaltung. Tippe zuerst auf eine Buchse und dann auf eine zweite. Das Kabel verbindet beide.', 'Baue den Stromkreis. Tippe auf eine Buchse. Tippe dann auf eine andere Buchse. So entsteht ein Kabel.'],
-  s3: ['Stelle verschiedene Spannungen ein. Lies beide Messgeräte ab und trage die Werte ein. Miss zuerst den Widerstand, dann die Glühlampe.', 'Drehe am Regler. Lies die zwei Messgeräte ab. Schreibe die Zahlen auf. Miss erst den Widerstand. Miss dann die Lampe.'],
-  s4: ['Zeichne die U-I-Kennlinien und berechne den elektrischen Widerstand aus deinen Messwerten.', 'Zeichne deine Messwerte in das Diagramm. Rechne dann den Widerstand aus.'],
-  s5: ['Deute deine Kennlinien und vergleiche sie mit deiner Vermutung.', 'Was zeigt dein Diagramm? War deine Vermutung richtig?'],
+  s3: ['Stelle verschiedene Spannungen ein. Lies beide Messgeräte ab und trage die Werte ein.', 'Drehe am Regler. Lies die zwei Messgeräte ab. Schreibe die Zahlen auf.'],
+  s4: ['Zeichne die U-I-Kennlinie und berechne den elektrischen Widerstand bei kleiner und bei großer Spannung.', 'Zeichne deine Messwerte in das Diagramm. Rechne dann den Widerstand aus: einmal bei kleiner und einmal bei großer Spannung.'],
+  s5: ['Deute deine Kennlinie und vergleiche sie mit deiner Vermutung.', 'Was zeigt dein Diagramm? War deine Vermutung richtig?'],
   s6: ['Kontrolliere deinen Versuchsnachweis, speichere ihn und gib ihn bei deiner Lehrkraft ab.', 'Hier siehst du alles, was du gemacht hast. Speichere die Seite. Gib sie bei deiner Lehrkraft ab.'],
   ziel: {
-    3: ['Miss für jedes Bauteil mindestens 6 verschiedene Spannungen. Beginne bei höchstens 2,5 V und gehe bis mindestens 10 V. Lass keine Lücke über 3 V.', 'Miss jedes Bauteil 6 Mal oder öfter. Beginne bei 0 V. Gehe in kleinen Schritten bis 12 V.'],
+    3: ['Miss mindestens 6 verschiedene Spannungen. Beginne bei höchstens 2,5 V und gehe bis mindestens 10 V. Lass keine Lücke über 3 V.', 'Miss 6 Mal oder öfter. Beginne bei 0 V. Gehe in kleinen Schritten bis 12 V.'],
   },
   hilfen: {
     2: [
@@ -57,15 +77,13 @@ window.TEXTE = {
     { id: 'q2', f: ['Was bedeutet das für den Widerstand als Bauteil?', 'Was passiert mit R beim Widerstand?'],
       a: [['steigt', ['R wird mit der Spannung größer', 'R wird größer.']], ['konst', ['R bleibt gleich: U und I sind proportional', 'R bleibt gleich. Doppelt U heißt doppelt I.']], ['faellt', ['R wird mit der Spannung kleiner', 'R wird kleiner.']]], r: 'konst',
       t: ['Teile U durch I an zwei verschiedenen Messpunkten.', 'Rechne U geteilt durch I. Mach das bei zwei Punkten. Vergleiche.'] },
+    { id: 'q4', f: ['Wie verläuft die Kennlinie der Glühlampe im Vergleich zur Geraden des Widerstands?', 'Vergleiche die zwei Linien. Wie sieht die Linie der Lampe aus?'],
+      a: [['auch', ['Sie ist ebenfalls eine Gerade', 'Sie ist auch gerade.']], ['flacher', ['Sie ist gekrümmt und wird immer flacher', 'Sie ist gebogen und wird flacher.']], ['steiler', ['Sie ist gekrümmt und wird immer steiler', 'Sie ist gebogen und wird steiler.']]], r: 'flacher',
+      t: ['Vergleiche, wie stark die Stromstärke am Anfang und am Ende deiner Messreihe steigt.', 'Schau auf die roten Punkte. Wie steil ist die Linie am Anfang? Wie steil ist sie am Ende?'] },
     { id: 'q3', f: ['Warum wird die Kennlinie der Glühlampe flacher?', 'Warum wird die rote Linie flacher?'],
       a: [['leer', ['Die Lampe verbraucht den Strom', 'Die Lampe verbraucht den Strom.']], ['heiss', ['Der Draht wird heiß, dadurch steigt sein Widerstand', 'Der Draht wird heiß. Dann ist sein Widerstand größer.']], ['netz', ['Das Netzgerät wird schwächer', 'Das Netzgerät wird schwächer.']]], r: 'heiss',
       t: ['Vergleiche deine beiden berechneten Werte für die Lampe. Was ändert sich am Draht, wenn sie heller leuchtet?', 'Schau auf deine zwei R-Werte von der Lampe. Was passiert mit dem Draht, wenn die Lampe hell leuchtet?'] },
   ],
-  offen: {
-    1: [['Vergleiche mit deiner Vermutung. Nutze die Satzanfänge.', 'War deine Vermutung richtig? Tippe auf einen Satzanfang und schreibe weiter.'], ['Beim Widerstand gilt: Je größer die Spannung, desto …', 'Bei der Glühlampe steigt die Stromstärke …', 'Meine Vermutung war …, weil …']],
-    2: [['Vergleiche beide Kennlinien miteinander und mit deiner Vermutung.', 'Was ist bei den zwei Linien gleich? Was ist anders? War deine Vermutung richtig?'], []],
-    3: [['Erkläre die gekrümmte Kennlinie der Glühlampe mit dem Teilchenmodell. Beurteile auch, wie genau deine Messung war.', 'Erkläre mit Teilchen: Warum ist die Linie von der Lampe gebogen? Schreibe auch: Wie genau hast du gemessen?'], []],
-  },
   meldung: {
     punktOk: ['Richtig gesetzt.', 'Richtig!'],
     punktU: ['Die Spannung stimmt. Prüfe die Höhe: Wie groß ist die Stromstärke?', 'Rechts und links stimmt. Prüfe oben und unten.'],
@@ -85,7 +103,7 @@ window.TEXTE = {
     achsenOk: ['Die Achsen stimmen.', 'Richtig!'],
     achsenNein: ['So wird es keine U-I-Kennlinie. Welche Größe stellst du ein, welche misst du dazu?', 'Noch nicht richtig. Was stellst du am Regler ein? Das kommt nach rechts.'],
     richtig: ['Richtig.', 'Richtig!'],
-    pause: ['Beide Messreihen sind vollständig. Wenn die Stunde zu Ende ist, speichere deinen Zwischenstand und mach beim nächsten Mal weiter.', 'Du hast alles gemessen! Ist die Stunde zu Ende? Dann speichere deinen Stand. Nächstes Mal machst du weiter.'],
+    pause: ['Deine Messreihe ist vollständig. Wenn die Stunde zu Ende ist, speichere deinen Zwischenstand und mach beim nächsten Mal weiter.', 'Du hast alles gemessen! Ist die Stunde zu Ende? Dann speichere deinen Stand. Nächstes Mal machst du weiter.'],
     gespeichert: ['Die Datei wurde zum Speichern übergeben. Du kannst sie öffnen, drucken oder später unter „Vermuten“ wieder laden.', 'Die Datei ist fertig. Du kannst sie später bei „Vermuten“ wieder laden.'],
     geladen: ['Dein Stand ist geladen. Mach dort weiter, wo du aufgehört hast.', 'Dein Stand ist wieder da. Du kannst weitermachen.'],
     ladefehler: ['Diese Datei ist kein Stand aus diesem Versuch.', 'Das ist die falsche Datei.'],

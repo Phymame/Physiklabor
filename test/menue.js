@@ -20,13 +20,13 @@ const ok = (b, s) => { console.log((b ? 'ok   ' : 'FEHLER ') + s); if (!b) proce
       ok(await titel() === name && await s.evaluate(() => !!labor.szene), `${id} öffnet mit 3D-Tisch`);
       await s.click('#zumMenue'); await s.waitForSelector('.karte'); ok(await s.evaluate(() => document.activeElement.id) === 'v-' + id, `${id}: zurück im Menü, Fokus auf der Karte`);
     }
-    await s.click('#v-kennlinie'); await s.click('#s3'); await s.goBack(); await s.waitForSelector('.karte'); ok(/Schritt 3/.test(await s.textContent('#v-kennlinie')) , 'Zurück-Taste führt ins Menü, Fortschritt sichtbar'); await bild('begonnen');
-    await s.click('#v-kennlinie'); ok(await s.getAttribute('#s3', 'aria-current') === 'step', 'Versuch geht dort weiter');
+    await s.click('#v-kennlinie-lampe'); await s.click('#s3'); await s.goBack(); await s.waitForSelector('.karte'); ok(/Schritt 3/.test(await s.textContent('#v-kennlinie-lampe')) , 'Zurück-Taste führt ins Menü, Fortschritt sichtbar'); await bild('begonnen');
+    await s.click('#v-kennlinie-lampe'); ok(await s.getAttribute('#s3', 'aria-current') === 'step', 'Versuch geht dort weiter');
     for (let i = 0; i < 20; i++) { const id = ids[i % ids.length]; await s.evaluate(h => { location.hash = h; }, id); await s.waitForFunction(h => document.querySelector('#app').dataset.seite === h, id); }
-    await s.evaluate(() => { location.hash = 'schalter'; }); await s.waitForFunction(() => document.querySelector('#app').dataset.seite === 'schalter'); await s.click('#s1');
+    await s.evaluate(() => { location.hash = 'undoder'; }); await s.waitForFunction(() => document.querySelector('#app').dataset.seite === 'undoder'); await s.click('#s1');
     ok(await s.evaluate(() => { const g = document.querySelector('#c3d').getContext('webgl2') || document.querySelector('#c3d').getContext('webgl'); return !g.isContextLost(); }), '3D läuft nach 20 Wechseln noch');
-    await s.click('#ansicht2d'); await s.click('[data-buchse="bat+"]'); await s.click('[data-buchse="s1a"]'); ok(await s.evaluate(() => labor.S.bau.einfach.kabel.length) === 1, 'Klicks wirken nur einmal'); // ein alter Versuch würde die Auswahl gleich wieder aufheben
-    await s.reload(); await s.waitForSelector('#schritte button'); ok(/zwei Schaltern/.test(await titel()), 'Neuladen bleibt im Versuch');
+    await s.click('#ansicht2d'); await s.click('[data-buchse="bat+"]'); await s.click('[data-buchse="s1a"]'); ok(await s.evaluate(() => labor.S.bau.und.kabel.length) === 1, 'Klicks wirken nur einmal'); // ein alter Versuch würde die Auswahl gleich wieder aufheben
+    await s.reload(); await s.waitForSelector('#schritte button'); ok(/UND- und ODER/.test(await titel()), 'Neuladen bleibt im Versuch');
     await s.goto(url + '#gibtsnicht'); await s.reload(); ok(await s.locator('.karte').count() === ids.length, 'unbekannte Adresse zeigt das Menü');
     await s.setViewportSize({ width: 360, height: 760 }); ok(await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'passt auf 360 px'); await bild('handy');
   } catch (e) { ok(false, String(e.stack).slice(0, 700)); }

@@ -7,14 +7,14 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0)
 const V = X.versuche[versuch], NAMEN = V.schritte.map(s => s.name), LETZTER = NAMEN.length;
 const NIVEAU = { 1: 'Kreis (geführt)', 2: 'Dreieck (teilweise geführt)', 3: 'Quadrat (offen)' };
 const BUCHSE = { 'bat+': 'Batterie (+)', 'bat-': 'Batterie (–)', s1a: 'Schalter 1 links', s1b: 'Schalter 1 rechts', s2a: 'Schalter 2 links', s2b: 'Schalter 2 rechts', l1a: 'Lampe 1 links', l1b: 'Lampe 1 rechts', l2a: 'Lampe 2 links', l2b: 'Lampe 2 rechts', pa: 'Probenhalter links', pb: 'Probenhalter rechts', w1m: 'Wechselschalter 1 einzelne Buchse', w1a: 'Wechselschalter 1 Weg A', w1b: 'Wechselschalter 1 Weg B', w2m: 'Wechselschalter 2 einzelne Buchse', w2a: 'Wechselschalter 2 Weg A', w2b: 'Wechselschalter 2 Weg B' };
-const ALLE = V.aufgaben, SPEICHER = `physiklabor-${versuch}-1`, STELLUNG = [[0, 0], [1, 0], [0, 1], [1, 1]], TABELLEN = ['und', 'oder', 'wechsel'];
-const IDS = V.schritte.map(s => s.id), GRUPPEN = { sicher: ['sicher'], kreis: ['zeichen'], leiter: ['leiter'], lampen: ['lampen'], deuten: ['deuten'], wechsel: ['wechsel'], alltag: ['alltag'] }, MEINE = IDS.flatMap(i => GRUPPEN[i] || []);
-const aufgabenIn = n => V.schritte[n - 1].a;
+const ALLE = [...new Set(V.schritte.map(s => s.a))], SPEICHER = `physiklabor-${versuch}-1`, STELLUNG = [[0, 0], [1, 0], [0, 1], [1, 1]], TABELLEN = ['und', 'oder', 'wechsel'];
+const MEINE = V.schritte.flatMap(s => s.f || []); // Fragengruppen dieses Versuchs
+const aufgabeIn = n => V.schritte[n - 1].a;
 const WEG = Object.fromEntries(ALLE.map(a => [a, C.anordnung(a)]));
 
 const neuerCode = () => Array.from({ length: 4 }, () => 'ABCDEFGHKLMNPRSTUVWXYZ23456789'[Math.floor(Math.random() * 30)]).join('');
 const neu = (niveau = 1, code = neuerCode()) => ({
-  versuch: versuch, code, niveau, einfach: false, schritt: 1, aktiv: 'einfach', text: '', kuerzel: '',
+  versuch: versuch, code, niveau, einfach: false, schritt: 1, aktiv: ALLE[0], text: '', kuerzel: '',
   bau: Object.fromEntries(ALLE.map(a => [a, { kabel: [], ok: false, versuche: 0, fehler: [], hilfen: 0 }])),
   stoffe: {}, stoffFehler: 0, antwort: {}, gruppe: {}, tab: Object.fromEntries(TABELLEN.map(k => [k, ['', '', '', '']])), tabGeprueft: {},
 });
@@ -25,7 +25,7 @@ function lies(d) {
   const s = (v, n) => typeof v === 'string' ? v.slice(0, n) : '', aus = (v, l) => l.includes(v) ? v : '', liste = v => Array.isArray(v) ? v.slice(0, 200) : [];
   const n = neu(zw(d.niveau, 1, 3), s(d.code, 8).toUpperCase() || neuerCode());
   n.einfach = d.einfach === true; n.schritt = zw(d.schritt, 1, LETZTER); n.text = s(d.text, 9000); n.kuerzel = s(d.kuerzel, 20); n.stoffFehler = g(d.stoffFehler);
-  n.aktiv = aus(d.aktiv, aufgabenIn(n.schritt)) || aufgabenIn(n.schritt)[0];
+  n.aktiv = aufgabeIn(n.schritt);
   for (const a of ALLE) {
     const b = d.bau?.[a] || {}, da = C.AUFGABEN[a].teile.flatMap(t => C.TEILE[t].buchsen);
     n.bau[a] = { kabel: liste(b.kabel).filter(k => Array.isArray(k) && k.length === 2 && k[0] !== k[1] && k.every(x => da.includes(x))), ok: false, versuche: g(b.versuche), fehler: liste(b.fehler).filter(f => Object.hasOwn(X.fehlerkurz, f)), hilfen: zw(b.hilfen, 0, 3) };
@@ -47,7 +47,7 @@ const sichern = () => { try { localStorage.setItem(SPEICHER, JSON.stringify(S));
 const t = a => a[S.einfach ? 1 : 0];
 const B = () => S.bau[S.aktiv], teile = a => C.AUFGABEN[a].teile;
 const zustand = () => ({ teile: teile(S.aktiv), kabel: B().kabel, schalter, entfernt, stoff, code: S.code });
-const key = () => IDS[S.schritt - 1], steckbar = () => !!V.schritte[S.schritt - 1].bau;
+const jetzt = () => V.schritte[S.schritt - 1], steckbar = () => jetzt().art === 'bau', testet = () => jetzt().art === 'stoffe' || jetzt().art === 'kisten';
 
 // ---------- Schaltplan ----------
 const ST = 'fill="none" stroke="#141a2e" stroke-width="3"', tx = (x, y, s, g = 16, an = 'middle') => `<text x="${x}" y="${y}" text-anchor="${an}" font-size="${g}" fill="#141a2e">${s}</text>`;
@@ -87,19 +87,16 @@ const tippPasst = k => !!S.stoffe[k]?.v && (C.INHALT[S.stoffe[k].v] !== null) ==
 const stoffOk = k => beobachtet(k) && (!C.STOFFE[k].kiste || S.stoffe[k].offen);
 const sollTab = k => C.tabelle(k, { teile: teile(k), kabel: S.bau[k].kabel, entfernt: {}, code: S.code }).map(x => x.an ? 'an' : 'aus');
 const tabOk = k => !!S.tabGeprueft[k]?.geprueft && S.bau[k].ok && S.tab[k].join() === sollTab(k).join();
-const fertig = {
-  sicher: () => richtig('sicher'), kreis: () => richtig('zeichen') && S.bau.einfach.ok, leiter: () => S.bau.probe.ok && stoffliste().every(stoffOk) && richtig('leiter'),
-  lampen: () => S.bau.reihe.ok && S.bau.parallel.ok && richtig('lampen'), deuten: () => richtig('deuten') && S.text.trim().length > 15,
-  wdh: () => S.bau.einfach.ok, und: () => S.bau.und.ok && tabOk('und'), oder: () => S.bau.oder.ok && tabOk('oder'), wechsel: () => S.bau.wechsel.ok && tabOk('wechsel') && richtig('wechsel'),
-  alltag: () => richtig('alltag') && S.text.trim().length > 15, nachweis: () => false,
+const proben = art => stoffliste().filter(k => !!C.STOFFE[k].kiste === (art === 'kisten'));
+const TEST = { // fachlich erledigt? Der freie Text zählt nur für den Haken in der Leiste
+  sicher: s => richtig(s.f), bau: s => S.bau[s.a].ok && (!TABELLEN.includes(s.a) || tabOk(s.a)) && (!s.f || richtig(s.f)),
+  stoffe: () => S.bau.probe.ok && proben('stoffe').every(stoffOk), kisten: () => S.bau.probe.ok && proben('kisten').every(stoffOk), text: s => richtig(s.f), nachweis: () => false,
 };
+const okay = s => TEST[s.art](s), fertig = s => okay(s) && (s.art !== 'text' || S.text.trim().length > 15);
 
 // ---------- Bereiche ----------
 const m = k => meldung[k] ? `<div class="meldung ${meldung[k][0]}" role="alert">${esc(meldung[k][1])}</div>` : '';
 const sage = (k, art, text) => { meldung = { [k]: [art, text] }; };
-const weiter = () => `<div class="knoepfe"><button type="button" class="haupt" data-a="weiter" id="weiter">Weiter</button></div>`;
-const zwischen = () => `<div class="knoepfe"><button type="button" data-a="speichern" id="speichern">Zwischenstand speichern</button></div>${m('nachweis')}`;
-const pause = () => fertig[key()]() ? `<div class="meldung gut">${t(X.meldung.pause)}</div>` : '';
 const sicher = () => loeschfrage ? `<div class="meldung fehler">Alle Eingaben werden gelöscht. Hast du gespeichert? <div class="knoepfe"><button type="button" data-a="neuja" id="neuja">Alles löschen</button><button type="button" data-a="neunein" id="neunein">Behalten</button></div></div>` : '';
 const ZEICHENBILD = { batterie: symbol('batterie', '', [[10, 32], [110, 32]]), lampe: symbol('lampe', '', [[10, 32], [110, 32]]), schalter: symbol('schalter', '', [[10, 32], [110, 32]]) };
 const frage = (q, g) => {
@@ -117,7 +114,6 @@ function bauteil() { // Aufgabe, Vorlage, Kabelliste, Prüfen, Hilfen
     + h.slice(0, b.hilfen).map((x, i) => `<div class="meldung">Hilfe ${i + 1}: ${t(x)}</div>`).join('') + (b.hilfen >= 3 ? `<div class="meldung">Hilfe 3: ${t(X.hilfen.plan)}</div>` : '')
     + (b.hilfen < (vorlage && b.hilfen < 3 ? 2 : 3) ? `<button type="button" data-a="hilfe" id="hilfe">Hilfe ${b.hilfen + 1} zeigen</button>` : '');
 }
-const reiter = () => `<div class="umschalter reiter" role="group" aria-label="Aufgabe">${aufgabenIn(S.schritt).map(a => `<button type="button" data-a="aktiv" data-w="${a}" id="a-${a}" aria-pressed="${S.aktiv === a}">${X.aufgabe[a][0]}${S.bau[a].ok ? ' ✓' : ''}</button>`).join('')}</div>`;
 const jn = (id, w, ja, nein, aus) => `<select id="${id}" ${aus ? 'disabled' : ''}><option value="">Bitte wählen</option><option value="ja" ${w === 'ja' ? 'selected' : ''}>${ja}</option><option value="nein" ${w === 'nein' ? 'selected' : ''}>${nein}</option></select>`;
 // Kleines Abbild einer Lampe, damit man sie auch auf dem Handy sieht
 const lampenbild = (h, text = '', raus = false) => `<figure class="lampenbild"><svg viewBox="0 0 120 64" role="img" aria-label="Lampe ${raus ? 'herausgedreht' : h > 0.05 ? 'leuchtet' : 'leuchtet nicht'}">${symbol('lampe', '', [[10, 32], [110, 32]], { hell: h, raus })}</svg>${text ? `<figcaption>${text}</figcaption>` : ''}</figure>`;
@@ -154,7 +150,8 @@ function kistenkarte(k) {
     + (gut && s.v && !s.offen ? `<div class="meldung ${tippPasst(k) ? 'gut' : 'fehler'}">${t(X.meldung[tippPasst(k) ? 'passt' : 'passtNicht'])}</div>` : '') + (gut && tippPasst(k) && !s.offen ? `<button type="button" class="haupt" data-a="oeffnen" data-w="${k}" id="o-${k}">Kiste öffnen</button>` : '')
     + (s.offen ? `<div class="meldung gut">In der Kiste: ${drin}. ${C.leitet(k, S.code) ? 'Das ist ein Leiter.' : 'Das ist ein Isolator.'}${s.v === C.inhalt(k, S.code) ? ' Genau getroffen!' : ' Der Test zeigt nur, ob der Inhalt leitet, nicht was es genau ist.'}</div>` : '') + '</div>';
 }
-const kopf = titel => `<h2>${titel}</h2><p>${t(X.schritt[key()])}</p>`, fuss = () => pause() + weiter() + zwischen();
+const kopf = () => `<h2>${jetzt().titel}</h2><p>${t(X.schritt[jetzt().id])}</p>`;
+const fuss = () => (S.schritt === 1 ? '' : m('nachweis')) + `<div class="knoepfe"><button type="button" class="haupt" data-a="weiter" id="weiter">Weiter</button><button type="button" data-a="speichern" id="speichern">Zwischenstand speichern</button></div>` + (S.schritt === 1 ? m('nachweis') + anfang() : '');
 const anfang = () => `<h3>Speicherstand</h3>${V.mitCode ? '<p>Der Startcode bestimmt, was in den Kisten steckt.</p>' : ''}<div class="zeile">${V.mitCode ? `<label for="code">Code<input type="text" id="code" maxlength="8" autocomplete="off" value="${esc(S.code)}" ${Object.keys(S.stoffe).length ? 'disabled' : ''}></label>` : ''}<button type="button" data-a="neufrage" id="neufrage">Versuch neu beginnen</button></div><label for="laden">Gespeicherten Stand laden</label><input type="file" id="laden" accept=".html,text/html">${m('laden')}${sicher()}`;
 function tabellenteil() {
   const k = S.aktiv, w = k === 'wechsel', n = v => w ? 'Weg ' + 'AB'[v] : v ? 'zu' : 'offen';
@@ -162,37 +159,29 @@ function tabellenteil() {
 }
 const freitext = () => { const o = V.offen[S.niveau]; return `<h3>Dein Ergebnis in eigenen Worten</h3><label for="text">${t(o[0])}</label>${o[1].length ? `<div class="knoepfe">${o[1].map((s, i) => `<button type="button" data-a="satz" data-w="${i}" id="satz${i}">${s}</button>`).join('')}</div>` : ''}<textarea id="text">${esc(S.text)}</textarea><p>Diesen Text prüft nicht die App, sondern deine Lehrkraft.</p>`; };
 const BEREICH = {
-  sicher: () => kopf('Sicher experimentieren') + fragen('sicher') + anfang() + weiter(),
-  kreis: () => `${kopf('Der einfache Stromkreis')}${bauteil()}<h3>Schaltzeichen</h3>${fragen('zeichen')}${weiter()}${zwischen()}`,
-  leiter: () => `${kopf('Leiter und Isolatoren')}${bauteil()}<h3>Gegenstände testen</h3>${m('stoff')}${stoffliste().filter(k => !C.STOFFE[k].kiste).map(stoffkarte).join('')}<h3>Verschlossene Kisten</h3><p>${t(X.kisten)}</p>${stoffliste().filter(k => C.STOFFE[k].kiste).map(kistenkarte).join('')}<h3>Ergebnis</h3>${fragen('leiter')}${fuss()}`,
-  lampen: () => `${kopf('Zwei Lampen')}${reiter()}${bauteil()}${vergleich()}<h3>Beobachtungen</h3>${fragen('lampen')}${fuss()}`,
-  deuten: () => kopf('Was steckt dahinter?') + fragen('deuten') + freitext() + weiter() + zwischen(),
-  wdh: () => kopf('Zum Aufwärmen') + bauteil() + anfang() + weiter(),
-  und: () => kopf('Beide müssen zu sein') + bauteil() + tabellenteil() + fuss(),
-  oder: () => kopf('Einer genügt') + bauteil() + tabellenteil() + fuss(),
-  wechsel: () => `${kopf('Licht im Treppenhaus')}${bauteil()}${tabellenteil()}<h3>Vergleich</h3>${fragen('wechsel')}${fuss()}`,
-  alltag: () => kopf('Schaltungen im Alltag') + fragen('alltag') + freitext() + weiter() + zwischen(),
-  nachweis: () => `${kopf('Dein Versuchsnachweis')}<div class="zeile"><label for="kuerzel">Dein Kürzel (kein voller Name nötig)<input type="text" id="kuerzel" maxlength="20" autocomplete="off" value="${esc(S.kuerzel)}"></label><button type="button" class="haupt" data-a="speichern" id="speichern">Nachweis speichern</button><button type="button" data-a="kopieren" id="kopieren">Als Text kopieren</button><button type="button" data-a="neufrage" id="neufrage">Für die Nächsten leeren</button></div>${sicher()}${m('nachweis')}<div class="nachweis" id="nachweis">${nachweis()}</div>`,
+  sicher: s => kopf() + fragen(s.f) + fuss(),
+  bau: s => kopf() + bauteil() + (TABELLEN.includes(s.a) ? tabellenteil() : '') + (s.a === 'reihe' || s.a === 'parallel' ? vergleich() : '') + (s.f ? `<h3>${s.fh}</h3>${fragen(s.f)}` : '') + fuss(),
+  stoffe: () => kopf() + m('stoff') + proben('stoffe').map(stoffkarte).join('') + fuss(),
+  kisten: () => kopf() + m('stoff') + proben('kisten').map(kistenkarte).join('') + fuss(),
+  text: s => kopf() + fragen(s.f) + freitext() + fuss(),
+  nachweis: () => `${kopf()}<div class="zeile"><label for="kuerzel">Dein Kürzel (kein voller Name nötig)<input type="text" id="kuerzel" maxlength="20" autocomplete="off" value="${esc(S.kuerzel)}"></label><button type="button" class="haupt" data-a="speichern" id="speichern">Nachweis speichern</button><button type="button" data-a="kopieren" id="kopieren">Als Text kopieren</button><button type="button" data-a="neufrage" id="neufrage">Für die Nächsten leeren</button></div>${sicher()}${m('nachweis')}<div class="nachweis" id="nachweis">${nachweis()}</div>`,
 };
 const bauinfo = a => { const b = S.bau[a], f = [...new Set(b.fehler)]; return `${X.aufgabe[a][0]} ${b.ok ? 'gelöst' : 'offen'} (${b.versuche} Mal geprüft, ${b.hilfen} Hilfen${f.length ? ', unterwegs: ' + f.map(k => X.fehlerkurz[k]).join(', ') : ''})`; };
 const fz = g => `Fragen ${S.gruppe[g]?.versuche || 0} Mal geprüft`;
 const tabinfo = k => `Tabelle ${S.tabGeprueft[k]?.versuche || 0} Mal geprüft`;
+const probeninfo = art => `${proben(art).filter(stoffOk).length} von ${proben(art).length} richtig untersucht`;
 const INFO = {
-  sicher: () => fz('sicher'), kreis: () => `${bauinfo('einfach')}; Schaltzeichen ${S.gruppe.zeichen?.versuche || 0} Mal geprüft`,
-  leiter: () => `${bauinfo('probe')}; ${stoffliste().filter(stoffOk).length} von ${stoffliste().length} Proben richtig untersucht, falsche Beobachtungen: ${S.stoffFehler}; ${fz('leiter')}`,
-  lampen: () => `${bauinfo('reihe')}; ${bauinfo('parallel')}; ${fz('lampen')}`, deuten: () => fz('deuten'), wdh: () => bauinfo('einfach'),
-  und: () => `${bauinfo('und')}; ${tabinfo('und')}`, oder: () => `${bauinfo('oder')}; ${tabinfo('oder')}`, wechsel: () => `${bauinfo('wechsel')}; ${tabinfo('wechsel')}; ${fz('wechsel')}`, alltag: () => fz('alltag'),
+  sicher: s => fz(s.f), text: s => fz(s.f), bau: s => [bauinfo(s.a), TABELLEN.includes(s.a) && tabinfo(s.a), s.f && fz(s.f)].filter(Boolean).join('; '),
+  stoffe: () => `${probeninfo('stoffe')}, falsche Beobachtungen insgesamt: ${S.stoffFehler}`, kisten: () => probeninfo('kisten'),
 };
-const wort = (id, ok) => ok ? 'Erfüllt' : id === 'wechsel' && S.niveau < 3 ? 'Zusatz' : 'Offen';
-const okay = id => id === 'deuten' || id === 'alltag' ? richtig(id) : fertig[id](); // der freie Text zählt hier nicht mit
-const pruefliste = () => V.schritte.filter(s => s.id !== 'nachweis').map(s => [s.name, okay(s.id), INFO[s.id](), wort(s.id, okay(s.id))]);
+const pruefliste = () => V.schritte.filter(s => s.art !== 'nachweis').map(s => [s.name, okay(s), INFO[s.art](s), okay(s) ? 'Erfüllt' : 'Offen']);
 const jaNein = (w, ja, nein) => ({ ja, nein })[w] || '–';
 const nachweis = () => `<h3>${V.titel} – <span id="nk">${esc(S.kuerzel) || 'ohne Kürzel'}</span></h3><p>${V.mitCode ? `Startcode ${esc(S.code)}, ` : ''}Niveau ${NIVEAU[S.niveau]}, ${new Date().toLocaleDateString('de-DE')}</p>
 <ul class="krit">${pruefliste().map(([n, ok, d, w]) => `<li class="${ok ? 'ja' : 'nein'}"><b>${w}</b> ${n}: ${d}</li>`).join('')}</ul>
 <h3>Gebaute Schaltungen</h3><div class="paar">${ALLE.filter(a => S.bau[a].kabel.length).map(a => `<div><p><b>${X.aufgabe[a][0]}</b>${S.bau[a].ok ? '' : ' (nicht gelöst)'}</p>${plan(a, S.bau[a].kabel, false)}</div>`).join('') || '<p>Keine</p>'}</div>
-${IDS.includes('leiter') ? `<h3>Leiter und Isolatoren</h3><table><thead><tr><th>Probe</th><th>Vermutung</th><th>Lampe</th><th>Beobachtung</th></tr></thead><tbody>${stoffliste().map(k => { const s = S.stoffe[k] || {}, ki = C.STOFFE[k].kiste; return `<tr><td>${X.stoffe[k]}${ki && s.offen ? ` (${X.inhalt[C.inhalt(k, S.code)]})` : ''}</td><td>${ki ? X.inhalt[s.v] || '–' : jaNein(s.v, 'leitet', 'leitet nicht')}</td><td>${jaNein(s.b, 'leuchtet', 'aus')}</td><td>${s.b ? beobachtet(k) ? 'passt' : 'falsch' : '–'}</td></tr>`; }).join('')}</tbody></table>` : ''}
+${V.mitCode ? `<h3>Leiter und Isolatoren</h3><table><thead><tr><th>Probe</th><th>Vermutung</th><th>Lampe</th><th>Beobachtung</th></tr></thead><tbody>${stoffliste().map(k => { const s = S.stoffe[k] || {}, ki = C.STOFFE[k].kiste; return `<tr><td>${X.stoffe[k]}${ki && s.offen ? ` (${X.inhalt[C.inhalt(k, S.code)]})` : ''}</td><td>${ki ? X.inhalt[s.v] || '–' : jaNein(s.v, 'leitet', 'leitet nicht')}</td><td>${jaNein(s.b, 'leuchtet', 'aus')}</td><td>${s.b ? beobachtet(k) ? 'passt' : 'falsch' : '–'}</td></tr>`; }).join('')}</tbody></table>` : ''}
 <div class="paar">${ALLE.filter(k => TABELLEN.includes(k) && S.tab[k].some(Boolean)).map(k => `<table><thead><tr><th>${X.aufgabe[k][0]}: S1</th><th>S2</th><th>Lampe</th></tr></thead><tbody>${STELLUNG.map((p, i) => `<tr>${p.map(v => `<td>${k === 'wechsel' ? 'AB'[v] : v ? 'zu' : 'offen'}</td>`).join('')}<td>${S.tab[k][i] || '–'}</td></tr>`).join('')}</tbody></table>`).join('')}</div>
-<h3>Antworten</h3>${MEINE.filter(g => g !== 'sicher' && g !== 'zeichen').flatMap(g => X.fragen[g]).map(q => `<p>${q.f[0]} <b>${antworten(q).find(a => a[0] === S.antwort[q.id])?.[1][0] || '–'}</b>${S.antwort[q.id] && S.antwort[q.id] !== q.r ? ' (falsch)' : ''}</p>`).join('')}
+<h3>Antworten</h3>${MEINE.filter(g => g !== 'zeichen').flatMap(g => X.fragen[g]).map(q => `<p>${q.f[0]} <b>${antworten(q).find(a => a[0] === S.antwort[q.id])?.[1][0] || '–'}</b>${S.antwort[q.id] && S.antwort[q.id] !== q.r ? ' (falsch)' : ''}</p>`).join('')}
 <h3>Eigener Text (von der Lehrkraft zu lesen)</h3><p class="text">${esc(S.text) || '–'}</p>`;
 const alsText = () => [`${V.titel}, ${S.kuerzel || 'ohne Kürzel'}${V.mitCode ? ', Startcode ' + S.code : ''}, Niveau ${NIVEAU[S.niveau]}`, ...pruefliste().map(([n, , d, w]) => `${w} – ${n}: ${d}`), 'Eigener Text: ' + (S.text || '–')].join('\n');
 
@@ -200,19 +189,19 @@ const alsText = () => [`${V.titel}, ${S.kuerzel || 'ohne Kürzel'}${V.mitCode ? 
 function zeigeTisch() {
   if (signal.aborted) return;
   const z = zustand(), e = C.loese(z);
-  szene?.zeige(z, { ...e, stoff, vorrat: stoffliste(), offen: Object.fromEntries(stoffliste().map(k => [k, S.stoffe[k]?.offen])), inhalt: { kisteA: C.inhalt('kisteA', S.code), kisteB: C.inhalt('kisteB', S.code) } }, wahl);
+  szene?.zeige(z, { ...e, stoff, vorrat: testet() ? proben(jetzt().art) : stoffliste(), offen: Object.fromEntries(stoffliste().map(k => [k, S.stoffe[k]?.offen])), inhalt: { kisteA: C.inhalt('kisteA', S.code), kisteB: C.inhalt('kisteB', S.code) } }, wahl);
   if (!szene || ansicht === '2d') $('plan').innerHTML = plan(S.aktiv, z.kabel, true, e);
-  $('status').textContent = e.kurz ? 'Kurzschluss! Kabel und Batterie werden heiß. Entferne ein Kabel.' : wahl ? `${BUCHSE[wahl]} gewählt. Tippe auf die zweite Buchse.` : !steckbar() ? 'In diesem Schritt werden keine Kabel gesteckt.' : !szene ? '3D ist auf diesem Gerät nicht verfügbar. Nutze den Schaltplan.' : ansicht === '3d' && key() === 'leiter' ? 'Ziehen dreht den Tisch. Tippe auf Buchsen oder auf die Proben rechts.' : ansicht === '3d' ? 'Ziehen dreht den Tisch. Tippen wählt eine Buchse.' : 'Wähle zwei Buchsen, um sie zu verbinden.';
+  $('status').textContent = e.kurz ? 'Kurzschluss! Kabel und Batterie werden heiß. Entferne ein Kabel.' : wahl ? `${BUCHSE[wahl]} gewählt. Tippe auf die zweite Buchse.` : testet() ? szene && ansicht === '3d' ? 'Ziehen dreht den Tisch. Du kannst die Proben rechts antippen.' : 'Lege die Proben mit den Knöpfen ein.' : !steckbar() ? 'In diesem Schritt werden keine Kabel gesteckt.' : !szene ? '3D ist auf diesem Gerät nicht verfügbar. Nutze den Schaltplan.' : ansicht === '3d' ? 'Ziehen dreht den Tisch. Tippen wählt eine Buchse.' : 'Wähle zwei Buchsen, um sie zu verbinden.';
 }
 function kasten() {
+  if (testet() && stoff) return (szene && ansicht === '3d' ? '<button type="button" data-a="nah" id="nah">Probe aus der Nähe</button>' : '') + `<button type="button" data-a="raus" id="raus">${X.stoffe[stoff]} herausnehmen</button>`;
   if (!steckbar()) return '';
   const k = [];
   for (const n of teile(S.aktiv)) {
     if (n.startsWith('schalter')) k.push(`<button type="button" data-a="schalten" data-w="${n}" id="k-${n}" aria-pressed="${!!schalter[n]}">${C.TEILE[n].name}: ${schalter[n] ? 'zu' : 'offen'}</button>`);
     if (n.startsWith('wechsel')) k.push(`<button type="button" data-a="schalten" data-w="${n}" id="k-${n}">${C.TEILE[n].name}: Weg ${schalter[n] ? 'B' : 'A'}</button>`);
-    if (n.startsWith('lampe') && key() === 'lampen') k.push(`<button type="button" data-a="drehen" data-w="${n}" id="k-${n}" aria-pressed="${!!entfernt[n]}">${C.TEILE[n].name} ${entfernt[n] ? 'hineindrehen' : 'herausdrehen'}</button>`);
+    if (n.startsWith('lampe') && teile(S.aktiv).includes('lampe2')) k.push(`<button type="button" data-a="drehen" data-w="${n}" id="k-${n}" aria-pressed="${!!entfernt[n]}">${C.TEILE[n].name} ${entfernt[n] ? 'hineindrehen' : 'herausdrehen'}</button>`);
   }
-  if (key() === 'leiter' && stoff) k.push((szene && ansicht === '3d' ? '<button type="button" data-a="nah" id="nah">Probe aus der Nähe</button>' : '') + `<button type="button" data-a="raus" id="raus">${X.stoffe[stoff]} herausnehmen</button>`);
   if (B().kabel.length) k.push('<button type="button" data-a="zurueck" id="zurueck">Letztes Kabel entfernen</button>');
   return k.join('');
 }
@@ -220,19 +209,19 @@ function zeige() {
   if (signal.aborted) return;
   const fokus = document.activeElement?.id;
   $('frage').textContent = t(V.frage); $('niveau').value = S.niveau; $('einfach').checked = S.einfach;
-  $('schritte').innerHTML = NAMEN.map((n, i) => `<li><button type="button" data-a="schritt" data-w="${i + 1}" id="s${i + 1}" ${S.schritt === i + 1 ? 'aria-current="step"' : ''}>${n}${fertig[IDS[i]]() ? ' ✓' : ''}</button></li>`).join('');
+  $('schritte').innerHTML = NAMEN.map((n, i) => `<li><button type="button" data-a="schritt" data-w="${i + 1}" id="s${i + 1}" ${S.schritt === i + 1 ? 'aria-current="step"' : ''}>${n}${fertig(V.schritte[i]) ? ' ✓' : ''}</button></li>`).join('');
   const leiste = $('schritte'), ak = $('s' + S.schritt).parentElement;
   leiste.scrollLeft = ak.offsetLeft - leiste.offsetLeft - (leiste.clientWidth - ak.offsetWidth) / 2;
-  $('bild').hidden = key() === 'nachweis'; $('main').className = key() === 'nachweis' ? 'breit' : '';
+  $('bild').hidden = jetzt().art === 'nachweis'; $('main').className = jetzt().art === 'nachweis' ? 'breit' : '';
   $('c3d').hidden = $('blick').hidden = ansicht === '2d' || !szene; $('plan').hidden = ansicht === '3d' && !!szene;
   $('ansicht3d').disabled = !szene; $('ansicht3d').setAttribute('aria-pressed', ansicht === '3d' && !!szene); $('ansicht2d').setAttribute('aria-pressed', ansicht === '2d' || !szene);
-  $('kasten').innerHTML = kasten(); $('panel').innerHTML = BEREICH[key()]();
+  $('kasten').innerHTML = kasten(); $('panel').innerHTML = BEREICH[jetzt().art](jetzt());
   zeigeTisch(); sichern();
   if (tisch !== S.aktiv) { if (tisch === 'probe' || S.aktiv === 'probe') szene?.blick('schraeg'); tisch = S.aktiv; }
   if (fokus && document.activeElement?.id !== fokus) $(fokus)?.focus({ preventScroll: true });
 }
 function buchse(id) {
-  if (id.startsWith('stoff:')) { if (key() === 'leiter') { TAT.einlegen(id.slice(6)); zeige(); if (meldung.stoff) $('status').textContent = meldung.stoff[1]; } return; }
+  if (id.startsWith('stoff:')) { if (!testet()) $('status').textContent = 'Die Proben testest du in den nächsten Schritten.'; else { TAT.einlegen(id.slice(6)); zeige(); if (meldung.stoff) $('status').textContent = meldung.stoff[1]; } return; }
   if (!steckbar()) return;
   if (!wahl) wahl = id; else if (wahl === id) wahl = null;
   else { if (!B().kabel.some(k => k.includes(id) && k.includes(wahl))) B().kabel.push([wahl, id]); wahl = null; geaendert(); }
@@ -259,8 +248,8 @@ async function ladeStand(datei) {
   zeige(); if (d && !signal.aborted) $('status').textContent = t(X.meldung.geladen);
 }
 const TAT = {
-  schritt(w) { S.schritt = +w; waehleAufgabe(aufgabenIn(S.schritt)[0]); }, weiter() { TAT.schritt(Math.min(LETZTER, S.schritt + 1)); scrollTo({ top: 0 }); },
-  aktiv(w) { waehleAufgabe(w); }, nah() { szene.blick('probe'); }, oeffnen(w) { S.stoffe[w].offen = true; stoff = w; },
+  schritt(w) { S.schritt = +w; waehleAufgabe(aufgabeIn(S.schritt)); }, weiter() { TAT.schritt(Math.min(LETZTER, S.schritt + 1)); scrollTo({ top: 0 }); },
+  nah() { szene.blick('probe'); }, oeffnen(w) { S.stoffe[w].offen = true; stoff = w; },
   hilfe() { B().hilfen = Math.min(mitVorlage() ? 2 : 3, B().hilfen + 1); },
   schalten(w) { schalter[w] = !schalter[w]; }, drehen(w) { entfernt[w] = !entfernt[w]; }, raus() { stoff = null; },
   kabelweg(w) { B().kabel.splice(+w, 1); geaendert(); }, zurueck() { B().kabel.pop(); geaendert(); },
@@ -272,7 +261,7 @@ const TAT = {
     S.tabGeprueft[k] = { geprueft: true, versuche: (S.tabGeprueft[k]?.versuche || 0) + 1 }; sage('tab', tabOk(k) ? 'gut' : 'fehler', t(X.meldung[tabOk(k) ? 'tabelleOk' : 'tabelleNein']));
   },
   satz(w) { S.text += (S.text && !/\s$/.test(S.text) ? '\n' : '') + V.offen[1][1][w]; zeige(); const f = $('text'); f.focus(); f.setSelectionRange(f.value.length, f.value.length); return false; },
-  neufrage() { loeschfrage = true; }, neunein() { loeschfrage = false; }, neuja() { S = { ...neu(S.niveau), einfach: S.einfach }; loeschfrage = false; waehleAufgabe('einfach'); tisch = 'probe'; },
+  neufrage() { loeschfrage = true; }, neunein() { loeschfrage = false; }, neuja() { S = { ...neu(S.niveau), einfach: S.einfach }; loeschfrage = false; waehleAufgabe(ALLE[0]); tisch = 'probe'; },
   speichern() { speichern(); return false; },
   kopieren() { navigator.clipboard.writeText(alsText()).then(() => sage('nachweis', 'gut', 'Kopiert.'), () => sage('nachweis', 'fehler', 'Kopieren wurde blockiert. Markiere den Text von Hand.')).then(zeige); return false; },
 };
@@ -305,15 +294,15 @@ const WORTBILD = {
   reihe: '<path d="M2 30h16M38 30h24M82 30h16"/><circle cx="28" cy="30" r="10"/><circle cx="72" cy="30" r="10"/>', parallel: '<path d="M2 30h16M82 30h16M18 14v32M82 14v32M18 14h22M60 14h22M18 46h22M60 46h22"/><circle cx="50" cy="14" r="10"/><circle cx="50" cy="46" r="10"/>',
   knoten: '<path d="M6 30h40M46 30l34-20M46 30l34 20"/><circle cx="46" cy="30" r="6" fill="#141a2e"/>', kurz: '<path d="M20 50V20h60v30" stroke="#c01530" stroke-width="5"/>' + tx(20, 14, '+', 18) + tx(80, 14, '–', 18),
 };
-$('glossar').innerHTML = X.glossar.map(([w, s, b]) => `<div class="wort"><svg viewBox="0 0 100 60" aria-hidden="true" fill="none" stroke="#141a2e" stroke-width="3">${WORTBILD[b]}</svg><p><b>${w}</b><br>${s}</p></div>`).join('');
+$('glossar').innerHTML = X.glossar.filter(g => V.woerter.includes(g[2])).map(([w, s, b]) => `<div class="wort"><svg viewBox="0 0 100 60" aria-hidden="true" fill="none" stroke="#141a2e" stroke-width="3">${WORTBILD[b]}</svg><p><b>${w}</b><br>${s}</p></div>`).join('');
 $('glossarKnopf').onclick = () => { const g = $('glossar'); g.hidden = !g.hidden; $('glossarKnopf').setAttribute('aria-expanded', !g.hidden); };
 if (!window.speechSynthesis) $('vorlesen').hidden = true;
 $('vorlesen').onclick = () => {
   if (speechSynthesis.speaking) return speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance([$('panel').querySelector('h2').textContent, t(X.schritt[key()]), ...[...$('panel').querySelectorAll('.meldung,legend')].map(e => e.textContent)].join('. '));
+  const u = new SpeechSynthesisUtterance([$('panel').querySelector('h2').textContent, t(X.schritt[jetzt().id]), ...[...$('panel').querySelectorAll('.meldung,legend')].map(e => e.textContent)].join('. '));
   u.lang = 'de-DE'; u.rate = 0.9; speechSynthesis.speak(u);
 };
-szene = window.baueSzene($('c3d'), { teile: C.TEILE, weg: { ORT: C.ORT, wege3d: WEG.einfach.wege3d }, beiBuchse: buchse, stoffe: IDS.includes('leiter') ? Object.keys(C.STOFFE) : [], stoffnamen: X.stoffe });
+szene = window.baueSzene($('c3d'), { teile: C.TEILE, weg: { ORT: C.ORT, wege3d: WEG[ALLE[0]].wege3d }, beiBuchse: buchse, stoffe: V.mitCode ? Object.keys(C.STOFFE) : [], stoffnamen: X.stoffe });
 window.labor = { get S() { return S; }, get szene() { return szene; }, get hell() { return C.loese(zustand()).hell; } }; // für Tests
 const start = d => { S = lies(d) || S; zeige(); };
 start(stand);

@@ -1,39 +1,95 @@
-// Texte zum Versuch „Stromkreise“ (Klasse 7). [Standard, einfache Sprache]
+// Texte und Ablauf der Stromkreis-Versuche (Klasse 7). [Standard, einfache Sprache]
 window.TEXTE7 = {
+  // Ein Versuch = eine Frage, passend für eine Einzelstunde.
+  // schritte: id (Text unten), art (Bereich in stromkreis.js), a: Aufgabe am Tisch, f: Fragengruppe, fh: Überschrift dazu
   versuche: {
-    stromkreis: {
-      titel: 'Stromkreise', aufgaben: ['einfach', 'probe', 'reihe', 'parallel'], mitCode: true,
-      frage: ['Wie muss eine Schaltung gebaut sein, damit die Lampe leuchtet? Du baust Stromkreise und testest Stoffe.', 'Wann leuchtet die Lampe? Du baust Stromkreise. Du testest Stoffe.'],
-      // id: Bereich in stromkreis.js, a: Aufgaben am Tisch, bau: Kabel steckbar
-      schritte: [{ id: 'sicher', name: 'Sicherheit', a: ['einfach'] }, { id: 'kreis', name: 'Stromkreis', a: ['einfach'], bau: true }, { id: 'leiter', name: 'Leiter', a: ['probe'], bau: true }, { id: 'lampen', name: 'Zwei Lampen', a: ['reihe', 'parallel'], bau: true }, { id: 'deuten', name: 'Deuten', a: ['parallel'] }, { id: 'nachweis', name: 'Nachweis', a: ['parallel'] }],
+    einfach: {
+      titel: 'Einfacher Stromkreis', woerter: ['kreis', 'kurz'],
+      frage: ['Wie muss ein Stromkreis gebaut sein, damit die Lampe leuchtet?', 'Wann leuchtet die Lampe?'],
+      schritte: [
+        { id: 'sicher', art: 'sicher', name: 'Sicherheit', titel: 'Sicher experimentieren', a: 'einfach', f: 'sicher' },
+        { id: 'kreis', art: 'bau', name: 'Stromkreis', titel: 'Baue den Stromkreis', a: 'einfach', f: 'zeichen', fh: 'Schaltzeichen' },
+        { id: 'energie', art: 'text', name: 'Deuten', titel: 'Was fließt im Stromkreis?', a: 'einfach', f: 'energie' },
+        { id: 'nachweis', art: 'nachweis', name: 'Nachweis', titel: 'Dein Versuchsnachweis', a: 'einfach' }],
       offen: {
-        1: [['Schreibe auf, was du herausgefunden hast. Nutze die Satzanfänge.', 'Was hast du gelernt? Tippe auf einen Satzanfang und schreibe weiter.'], ['Die Lampe leuchtet nur, wenn …', 'In der Reihenschaltung …', 'In der Parallelschaltung …']],
+        1: [['Schreibe auf, was du herausgefunden hast. Nutze die Satzanfänge.', 'Was hast du gelernt? Tippe auf einen Satzanfang und schreibe weiter.'], ['Die Lampe leuchtet nur, wenn …', 'Bei einem Kurzschluss …', 'Die Batterie liefert …']],
+        2: [['Erkläre, warum die Lampe bei offenem Schalter nicht leuchtet und warum ein Kurzschluss gefährlich ist.', 'Warum ist die Lampe aus, wenn der Schalter offen ist? Warum ist ein Kurzschluss gefährlich?'], []],
+        3: [['Vergleiche den Stromkreis mit einem Wasserkreislauf. Was entspricht der Batterie, dem Schalter und der Lampe? Wo hat das Modell Grenzen?', 'Vergleiche mit Wasser in Rohren im Kreis. Was ist die Batterie? Was ist der Schalter? Was ist die Lampe? Was passt nicht?'], []],
+      },
+    },
+    leiter: {
+      titel: 'Leiter und Isolatoren', mitCode: true, woerter: ['kreis', 'leiter', 'isolator'],
+      frage: ['Welche Stoffe leiten den elektrischen Strom?', 'Welche Stoffe leiten Strom?'],
+      schritte: [
+        { id: 'pruefkreis', art: 'bau', name: 'Aufbauen', titel: 'Baue den Teststromkreis', a: 'probe' },
+        { id: 'stoffe', art: 'stoffe', name: 'Testen', titel: 'Teste die Gegenstände', a: 'probe' },
+        { id: 'kisten', art: 'kisten', name: 'Kisten', titel: 'Was steckt in den Kisten?', a: 'probe' },
+        { id: 'leiter', art: 'text', name: 'Deuten', titel: 'Leiter oder Isolator?', a: 'probe', f: 'leiter' },
+        { id: 'nachweis', art: 'nachweis', name: 'Nachweis', titel: 'Dein Versuchsnachweis', a: 'probe' }],
+      offen: {
+        1: [['Schreibe auf, was du herausgefunden hast. Nutze die Satzanfänge.', 'Was hast du gelernt? Tippe auf einen Satzanfang und schreibe weiter.'], ['Leiter sind zum Beispiel …', 'Isolatoren sind zum Beispiel …', 'Überrascht hat mich …']],
+        2: [['Fasse dein Ergebnis zusammen und nenne je zwei Beispiele, wo Leiter und Isolatoren im Alltag gebraucht werden.', 'Was leitet? Was leitet nicht? Schreibe je zwei Beispiele aus dem Alltag auf.'], []],
+        3: [['Mit diesem Test kannst du nur sagen, ob ein Stoff gut leitet. Erkläre, warum eine dunkle Lampe nicht beweist, dass gar kein Strom fließt.', 'Die Lampe bleibt dunkel. Fließt dann sicher gar kein Strom? Erkläre deine Meinung.'], []],
+      },
+    },
+    lampen: {
+      titel: 'Reihen- und Parallelschaltung', woerter: ['kreis', 'reihe', 'parallel', 'knoten'],
+      frage: ['Was ändert sich, wenn zwei Lampen in Reihe oder parallel geschaltet sind?', 'Zwei Lampen: hintereinander oder nebeneinander. Was ist anders?'],
+      schritte: [
+        { id: 'reihe', art: 'bau', name: 'Reihe', titel: 'Zwei Lampen in Reihe', a: 'reihe', f: 'reihe', fh: 'Beobachtungen' },
+        { id: 'parallel', art: 'bau', name: 'Parallel', titel: 'Zwei Lampen parallel', a: 'parallel', f: 'parallel', fh: 'Beobachtungen' },
+        { id: 'knoten', art: 'text', name: 'Deuten', titel: 'Wie verteilt sich der Strom?', a: 'parallel', f: 'knoten' },
+        { id: 'nachweis', art: 'nachweis', name: 'Nachweis', titel: 'Dein Versuchsnachweis', a: 'parallel' }],
+      offen: {
+        1: [['Schreibe auf, was du herausgefunden hast. Nutze die Satzanfänge.', 'Was hast du gelernt? Tippe auf einen Satzanfang und schreibe weiter.'], ['In der Reihenschaltung …', 'In der Parallelschaltung …', 'Zu Hause sind die Lampen …']],
         2: [['Vergleiche Reihen- und Parallelschaltung. Nenne für jede ein Beispiel aus dem Alltag.', 'Was ist bei Reihe und Parallel anders? Schreibe zu beiden ein Beispiel auf.'], []],
         3: [['Erkläre mit einem Modell (zum Beispiel Wasserkreislauf), warum die Lampen in Reihe dunkler leuchten. Wo hat das Modell Grenzen?', 'Warum sind die Lampen in Reihe dunkler? Erkläre es mit Wasser in Rohren. Was passt bei diesem Vergleich nicht?'], []],
       },
     },
-    schalter: {
-      titel: 'Schaltungen mit zwei Schaltern', aufgaben: ['einfach', 'und', 'oder', 'wechsel'], mitCode: false,
-      frage: ['Wie müssen zwei Schalter verbunden sein, damit eine Maschine sicher ist, eine Klingel an zwei Türen geht und das Treppenlicht von oben und unten schaltbar ist?', 'Du hast zwei Schalter und eine Lampe. Wie musst du sie verbinden?'],
-      schritte: [{ id: 'wdh', name: 'Wiederholung', a: ['einfach'], bau: true }, { id: 'und', name: 'UND', a: ['und'], bau: true }, { id: 'oder', name: 'ODER', a: ['oder'], bau: true }, { id: 'wechsel', name: 'Wechselschaltung', a: ['wechsel'], bau: true }, { id: 'alltag', name: 'Alltag', a: ['oder'] }, { id: 'nachweis', name: 'Nachweis', a: ['oder'] }],
+    undoder: {
+      titel: 'UND- und ODER-Schaltung', woerter: ['kreis', 'reihe', 'parallel'],
+      frage: ['Wie müssen zwei Schalter verbunden sein, damit eine Maschine sicher ist oder eine Klingel an zwei Türen funktioniert?', 'Du hast zwei Schalter und eine Lampe. Wie musst du sie verbinden?'],
+      schritte: [
+        { id: 'und', art: 'bau', name: 'UND', titel: 'Beide müssen zu sein', a: 'und' },
+        { id: 'oder', art: 'bau', name: 'ODER', titel: 'Einer genügt', a: 'oder' },
+        { id: 'alltag', art: 'text', name: 'Alltag', titel: 'Schaltungen im Alltag', a: 'oder', f: 'alltag' },
+        { id: 'nachweis', art: 'nachweis', name: 'Nachweis', titel: 'Dein Versuchsnachweis', a: 'oder' }],
       offen: {
         1: [['Schreibe auf, was du herausgefunden hast. Nutze die Satzanfänge.', 'Was hast du gelernt? Tippe auf einen Satzanfang und schreibe weiter.'], ['Bei der UND-Schaltung leuchtet die Lampe nur, wenn …', 'Bei der ODER-Schaltung leuchtet die Lampe, wenn …', 'Ein Beispiel aus dem Alltag ist …']],
         2: [['Finde für UND und ODER je ein eigenes Beispiel und begründe, warum die Schaltung passt.', 'Finde ein eigenes Beispiel für UND und eins für ODER. Warum passt es?'], []],
         3: [['Eine Alarmanlage soll auslösen, wenn sie eingeschaltet ist und dann die Tür oder das Fenster geöffnet wird. Beschreibe eine passende Schaltung und begründe sie.', 'Eine Alarmanlage ist an. Dann geht die Tür oder das Fenster auf. Jetzt soll es Alarm geben. Wie baust du das? Warum?'], []],
       },
     },
+    wechselschaltung: {
+      titel: 'Wechselschaltung', woerter: ['kreis', 'reihe', 'parallel'],
+      frage: ['Wie lässt sich ein Licht im Treppenhaus von oben und von unten schalten?', 'Eine Lampe, zwei Schalter: unten und oben. Wie geht das?'],
+      schritte: [
+        { id: 'wechsel', art: 'bau', name: 'Aufbauen', titel: 'Licht im Treppenhaus', a: 'wechsel' },
+        { id: 'erklaeren', art: 'text', name: 'Erklären', titel: 'Warum braucht man Wechselschalter?', a: 'wechsel', f: 'wechsel' },
+        { id: 'nachweis', art: 'nachweis', name: 'Nachweis', titel: 'Dein Versuchsnachweis', a: 'wechsel' }],
+      offen: {
+        1: [['Schreibe auf, was du herausgefunden hast. Nutze die Satzanfänge.', 'Was hast du gelernt? Tippe auf einen Satzanfang und schreibe weiter.'], ['Die Lampe leuchtet, wenn beide Schalter …', 'Ein Wechselschalter hat …', 'Man braucht diese Schaltung zum Beispiel …']],
+        2: [['Beschreibe den Weg des Stroms: einmal bei leuchtender und einmal bei dunkler Lampe.', 'Lampe an: Welchen Weg nimmt der Strom? Lampe aus: Wo ist die Lücke?'], []],
+        3: [['Im Treppenhaus soll es im ersten Stock einen dritten Schalter geben. Überlege, was dieser Schalter mit den beiden Leitungen A und B machen müsste.', 'Es soll noch ein dritter Schalter dazukommen. Er sitzt zwischen den beiden anderen. Was muss er mit den Wegen A und B machen?'], []],
+      },
+    },
   },
   schritt: {
     sicher: ['Bevor du experimentierst, klären wir die Sicherheit. Entscheide bei jeder Aussage.', 'Zuerst: die Sicherheit. Was ist richtig? Was ist falsch?'],
     kreis: ['Baue einen Stromkreis, in dem du die Lampe mit dem Schalter ein- und ausschalten kannst. Ordne danach die Schaltzeichen zu.', 'Baue den Stromkreis. Der Schalter soll die Lampe an und aus machen. Danach: Welches Zeichen gehört zu welchem Teil?'],
-    leiter: ['Baue zuerst den Teststromkreis mit dem Probenhalter. Vermute dann bei jedem Gegenstand, ob er leitet, lege ihn ein und beobachte die Lampe.', 'Baue zuerst den Stromkreis mit dem Probenhalter. Was glaubst du: Leitet der Gegenstand? Lege ihn ein. Schau auf die Lampe.'],
-    lampen: ['Baue beide Schaltungen mit zwei gleichen Lampen. Vergleiche die Helligkeit und drehe jeweils eine Lampe heraus.', 'Baue zwei Schaltungen mit zwei Lampen. Wie hell sind die Lampen? Drehe eine Lampe heraus. Was passiert?'],
-    deuten: ['Erkläre deine Beobachtungen. Unterscheide dabei den Transport von Ladung und von Energie.', 'Was hast du herausgefunden? Wähle die richtigen Antworten.'],
-    wdh: ['Zum Aufwärmen: Baue einen Stromkreis, in dem ein Schalter die Lampe ein- und ausschaltet.', 'Zum Start: Baue einen Stromkreis. Ein Schalter soll die Lampe an und aus machen.'],
+    energie: ['Unterscheide, was im Stromkreis im Kreis fließt und was an die Lampe abgegeben wird.', 'Was fließt im Kreis? Was bekommt die Lampe? Wähle die richtigen Antworten.'],
+    pruefkreis: ['Verbinde Batterie, Probenhalter und Lampe zu einem Stromkreis. Solche Tests macht man nur mit einer Batterie, nie an der Steckdose.', 'Baue den Stromkreis mit dem Probenhalter. Wichtig: Teste nur mit der Batterie. Nie an der Steckdose!'],
+    stoffe: ['Vermute bei jedem Gegenstand, ob er leitet. Lege ihn dann ein und beobachte die Lampe.', 'Was glaubst du: Leitet der Gegenstand? Lege ihn ein. Schau auf die Lampe.'],
+      kisten: ['In jeder Kiste ist ein Gegenstand, der die beiden Kontakte außen verbindet. Du kannst ihn nicht sehen. Teste die Kiste, schließe aus der Beobachtung auf den Inhalt und öffne sie dann.', 'In der Kiste ist ein Gegenstand. Du siehst ihn nicht. Teste die Kiste mit der Lampe. Was kann drin sein? Öffne sie danach.'],
+    leiter: ['Fasse deine Beobachtungen zusammen.', 'Was hast du herausgefunden? Wähle die richtigen Antworten.'],
+    reihe: ['Baue die Schaltung mit zwei gleichen Lampen. Vergleiche die Helligkeit und drehe eine Lampe heraus.', 'Baue die Schaltung mit zwei Lampen. Wie hell sind sie? Drehe eine Lampe heraus. Was passiert?'],
+    parallel: ['Baue jetzt die zweite Schaltung mit denselben Lampen. Vergleiche wieder die Helligkeit und drehe eine Lampe heraus.', 'Baue die zweite Schaltung. Wie hell sind die Lampen jetzt? Drehe eine Lampe heraus. Was passiert?'],
+    knoten: ['Erkläre deine Beobachtungen und übertrage sie auf den Alltag.', 'Was hast du herausgefunden? Wähle die richtigen Antworten.'],
     und: ['Baue die Schaltung, teste alle vier Schalterstellungen und fülle die Tabelle aus.', 'Baue die Schaltung. Teste alle 4 Stellungen. Fülle die Tabelle aus.'],
     oder: ['Baue die Schaltung, teste alle vier Schalterstellungen und fülle die Tabelle aus.', 'Baue die Schaltung. Teste alle 4 Stellungen. Fülle die Tabelle aus.'],
-    wechsel: ['Zusatzaufgabe: Wechselschalter verbinden immer einen von zwei Wegen. Auf dem Niveau „Quadrat“ gehört diese Aufgabe fest dazu.', 'Extra-Aufgabe: Der Wechselschalter hat zwei Wege: A und B. Einer ist immer verbunden.'],
     alltag: ['Übertrage deine Ergebnisse auf Situationen aus dem Alltag.', 'Welche Schaltung passt im Alltag?'],
+    wechsel: ['Ein Wechselschalter verbindet immer einen von zwei Wegen, A oder B. Baue die Schaltung, teste alle vier Stellungen und fülle die Tabelle aus.', 'Der Wechselschalter hat zwei Wege: A und B. Einer ist immer verbunden. Baue die Schaltung. Teste alle 4 Stellungen. Fülle die Tabelle aus.'],
+    erklaeren: ['Erkläre, was Wechselschalter besser können als einfache Schalter.', 'Was kann der Wechselschalter? Wähle die richtige Antwort.'],
     nachweis: ['Kontrolliere deinen Versuchsnachweis, speichere ihn und gib ihn bei deiner Lehrkraft ab.', 'Hier siehst du alles, was du gemacht hast. Speichere die Datei. Gib sie bei deiner Lehrkraft ab.'],
   },
   aufgabe: {
@@ -47,7 +103,7 @@ window.TEXTE7 = {
   },
   hilfen: {
     einfach: [['Der Strom braucht einen geschlossenen Weg vom Pluspol zum Minuspol.', 'Der Strom muss im Kreis fließen: von Plus bis Minus.'], ['Du brauchst drei Kabel: Batterie zum Schalter, Schalter zur Lampe, Lampe zur Batterie.', 'Nimm 3 Kabel: Batterie – Schalter – Lampe – Batterie.']],
-    probe: [['Der Probenhalter kommt an die Stelle, an der vorher der Schalter war.', 'Baue den Probenhalter so ein wie vorher den Schalter.'], ['Du brauchst drei Kabel. Der Strom soll durch die Probe und dann durch die Lampe.', 'Nimm 3 Kabel: Batterie – Probenhalter – Lampe – Batterie.']],
+    probe: [['Der Probenhalter unterbricht den Stromkreis wie ein offener Schalter. Erst eine leitende Probe schließt ihn.', 'Der Probenhalter ist wie ein Schalter. Er gehört in den Kreis.'], ['Du brauchst drei Kabel. Der Strom soll durch die Probe und dann durch die Lampe.', 'Nimm 3 Kabel: Batterie – Probenhalter – Lampe – Batterie.']],
     reihe: [['Verfolge den Weg mit dem Finger: erst Lampe 1, dann Lampe 2, dann zurück.', 'Zeige den Weg mit dem Finger: Lampe 1, dann Lampe 2.'], ['Du brauchst genau drei Kabel. Eines verbindet die beiden Lampen.', 'Nimm 3 Kabel. Ein Kabel geht von Lampe zu Lampe.']],
     parallel: [['Jede Lampe soll auch allein funktionieren, wenn die andere fehlt.', 'Jede Lampe muss auch alleine leuchten.'], ['Baue erst einen Stromkreis mit Lampe 1. Verbinde dann beide Seiten von Lampe 2 mit den beiden Seiten von Lampe 1.', 'Baue zuerst Lampe 1 fertig. Dann 2 Kabel von Lampe 1 zu Lampe 2.']],
     und: [['Beide Schalter müssen den Strom unterbrechen können. Es darf nur einen Weg geben.', 'Es gibt nur einen Weg. Beide Schalter liegen auf diesem Weg.'], ['Schalte die beiden Schalter in Reihe.', 'Baue die Schalter hintereinander.']],
@@ -74,7 +130,6 @@ window.TEXTE7 = {
   stoffe: { kupfer: 'Kupferdraht', eisen: 'Eisennagel', alu: 'Alufolie', holz: 'Holzstab', kunststoff: 'Kunststofflineal', glas: 'Glasstab', graphit: 'Bleistiftmine', kisteA: 'Kiste A', kisteB: 'Kiste B' },
   stoffinfo: { kupfer: 'Metall', eisen: 'Metall', alu: 'Metall', holz: 'Holz', kunststoff: 'Kunststoff', glas: 'Glas', graphit: 'Graphit, an beiden Enden angespitzt' },
   inhalt: { schluessel: 'Schlüssel aus Metall', muenze: 'Münze aus Metall', radiergummi: 'Radiergummi', korken: 'Korken' },
-  kisten: ['In jeder Kiste ist ein Gegenstand, der die beiden Kontakte außen verbindet. Du kannst ihn nicht sehen. Teste die Kiste, schließe aus der Beobachtung auf den Inhalt und öffne sie dann.', 'In der Kiste ist ein Gegenstand. Du siehst ihn nicht. Teste die Kiste mit der Lampe. Was kann drin sein? Öffne sie danach.'],
   // f: Frage, a: [Schlüssel, Text], r: richtig, t: Tipp
   fragen: {
     sicher: [
@@ -87,15 +142,24 @@ window.TEXTE7 = {
       { id: 'z2', bild: 'lampe', f: ['Was bedeutet dieses Schaltzeichen?', 'Was ist das?'], a: 'zeichen', r: 'lampe', t: ['Ein Kreis mit Kreuz: Dieses Teil leuchtet.', 'Dieses Teil leuchtet.'] },
       { id: 'z3', bild: 'schalter', f: ['Was bedeutet dieses Schaltzeichen?', 'Was ist das?'], a: 'zeichen', r: 'schalter', t: ['Hier kann der Weg unterbrochen und geschlossen werden.', 'Dieses Teil macht den Weg auf und zu.'] },
     ],
+    energie: [
+      { id: 'd1', f: ['Wo ist die Stromstärke in einem einfachen Stromkreis größer: vor oder hinter der Lampe?', 'Wo fließt mehr Strom: vor der Lampe oder hinter der Lampe?'], a: [['vor', ['Vor der Lampe, denn sie verbraucht Strom', 'Vor der Lampe']], ['gleich', ['Überall gleich', 'Überall gleich']], ['hinter', ['Hinter der Lampe', 'Hinter der Lampe']]], r: 'gleich', t: ['Denk an Wasser in einem geschlossenen Rohr: Verschwindet unterwegs etwas davon?', 'Denke an Wasser in einem Rohr im Kreis. Geht Wasser verloren?'] },
+      { id: 'd2', f: ['Was wird von der Batterie zur Lampe transportiert und dort umgewandelt?', 'Was gibt die Batterie an die Lampe ab?'], a: [['ladung', ['Ladung: Sie wird in der Lampe verbraucht', 'Ladung. Die Lampe verbraucht sie.']], ['energie', ['Energie: Die Lampe wandelt sie in Licht und Wärme um', 'Energie. Die Lampe macht daraus Licht und Wärme.']]], r: 'energie', t: ['Die Ladung fließt im Kreis und kommt zurück. Was wird abgegeben?', 'Die Ladung fließt im Kreis. Sie kommt zurück. Was bleibt bei der Lampe?'] },
+    ],
     leiter: [
       { id: 'l1', f: ['Welche deiner getesteten Stoffe leiten den Strom?', 'Welche Stoffe leiten?'], a: [['alle', ['Alle festen Stoffe', 'Alle festen Stoffe']], ['metall', ['Die Metalle (und Graphit)', 'Metalle (und Graphit)']], ['glatt', ['Alle glatten Stoffe', 'Alle glatten Stoffe']]], r: 'metall', t: ['Schau in deine Tabelle: Was haben Kupfer, Eisen und Aluminium gemeinsam?', 'Schau in deine Tabelle. Was sind Kupfer, Eisen und Alu?'] },
       { id: 'l2', f: ['Warum ist ein Kabel außen aus Kunststoff?', 'Warum ist um ein Kabel Kunststoff?'], a: [['schoen', ['Damit es schöner aussieht', 'Es sieht schöner aus.']], ['iso', ['Kunststoff ist ein Isolator und schützt vor Berührung und Kurzschluss', 'Kunststoff leitet nicht. Er schützt uns.']], ['mehr', ['Damit mehr Strom fließt', 'Es fließt mehr Strom.']]], r: 'iso', t: ['Was hat die Lampe beim Kunststofflineal gemacht?', 'War die Lampe beim Kunststoff an oder aus?'] },
     ],
-    lampen: [
-      { id: 'p1', f: ['Reihenschaltung: Beide Lampen sind eingedreht. Wie hell leuchtet jede der beiden Lampen im Vergleich zu einer Lampe, die allein an derselben Batterie hängt?', 'Reihenschaltung mit 2 Lampen: Vergleiche mit der Lampe, die allein an der Batterie ist. Wie hell ist jede Lampe?'], a: [['dunkler', ['Jede leuchtet deutlich dunkler als die einzelne Lampe', 'Jede ist viel dunkler.']], ['gleich', ['Jede leuchtet fast so hell wie die einzelne Lampe', 'Jede ist fast gleich hell.']], ['heller', ['Jede leuchtet heller als die einzelne Lampe', 'Jede ist heller.']]], r: 'dunkler', t: ['Wähle oben die Reihenschaltung und vergleiche die drei Lampenbilder.', 'Tippe oben auf „Reihenschaltung“. Vergleiche die 3 Lampenbilder.'] },
-      { id: 'p1b', f: ['Parallelschaltung: Beide Lampen sind eingedreht. Wie hell leuchtet jetzt jede der beiden Lampen im Vergleich zu der einzelnen Lampe?', 'Parallelschaltung mit 2 Lampen: Vergleiche wieder mit der Lampe allein. Wie hell ist jede Lampe?'], a: [['dunkler', ['Jede leuchtet deutlich dunkler als die einzelne Lampe', 'Jede ist viel dunkler.']], ['gleich', ['Jede leuchtet fast so hell wie die einzelne Lampe', 'Jede ist fast gleich hell.']], ['heller', ['Jede leuchtet heller als die einzelne Lampe', 'Jede ist heller.']]], r: 'gleich', t: ['Wähle oben die Parallelschaltung und vergleiche die drei Lampenbilder.', 'Tippe oben auf „Parallelschaltung“. Vergleiche die 3 Lampenbilder.'] },
+    reihe: [
+      { id: 'p1', f: ['Reihenschaltung: Beide Lampen sind eingedreht. Wie hell leuchtet jede der beiden Lampen im Vergleich zu einer Lampe, die allein an derselben Batterie hängt?', 'Reihenschaltung mit 2 Lampen: Vergleiche mit der Lampe, die allein an der Batterie ist. Wie hell ist jede Lampe?'], a: [['dunkler', ['Jede leuchtet deutlich dunkler als die einzelne Lampe', 'Jede ist viel dunkler.']], ['gleich', ['Jede leuchtet fast so hell wie die einzelne Lampe', 'Jede ist fast gleich hell.']], ['heller', ['Jede leuchtet heller als die einzelne Lampe', 'Jede ist heller.']]], r: 'dunkler', t: ['Drehe beide Lampen hinein und vergleiche die drei Lampenbilder.', 'Beide Lampen müssen drin sein. Vergleiche die 3 Lampenbilder.'] },
       { id: 'p2', f: ['Du drehst in der Reihenschaltung eine Lampe heraus. Was macht die andere?', 'In Reihe: Eine Lampe ist raus. Was macht die andere?'], a: [['aus', ['Sie geht aus', 'Sie geht aus.']], ['an', ['Sie leuchtet weiter', 'Sie bleibt an.']]], r: 'aus', t: ['Probiere es mit „Lampe herausdrehen“ aus.', 'Drehe eine Lampe heraus. Schau hin.'] },
+    ],
+    parallel: [
+      { id: 'p1b', f: ['Parallelschaltung: Beide Lampen sind eingedreht. Wie hell leuchtet jetzt jede der beiden Lampen im Vergleich zu der einzelnen Lampe?', 'Parallelschaltung mit 2 Lampen: Vergleiche wieder mit der Lampe allein. Wie hell ist jede Lampe?'], a: [['dunkler', ['Jede leuchtet deutlich dunkler als die einzelne Lampe', 'Jede ist viel dunkler.']], ['gleich', ['Jede leuchtet fast so hell wie die einzelne Lampe', 'Jede ist fast gleich hell.']], ['heller', ['Jede leuchtet heller als die einzelne Lampe', 'Jede ist heller.']]], r: 'gleich', t: ['Drehe beide Lampen hinein und vergleiche die drei Lampenbilder.', 'Beide Lampen müssen drin sein. Vergleiche die 3 Lampenbilder.'] },
       { id: 'p3', f: ['Du drehst in der Parallelschaltung eine Lampe heraus. Was macht die andere?', 'Parallel: Eine Lampe ist raus. Was macht die andere?'], a: [['aus', ['Sie geht aus', 'Sie geht aus.']], ['an', ['Sie leuchtet weiter', 'Sie bleibt an.']]], r: 'an', t: ['Probiere es mit „Lampe herausdrehen“ aus.', 'Drehe eine Lampe heraus. Schau hin.'] },
+    ],
+    knoten: [
+      { id: 'd3', f: ['In der Parallelschaltung verzweigt sich der Stromweg an einem Knoten. Was gilt dort?', 'Parallel: Der Weg teilt sich. Was macht der Strom?'], a: [['doppelt', ['Der Strom wird verdoppelt', 'Er wird doppelt so groß.']], ['teilt', ['Der Strom teilt sich auf. Zusammen ergeben die Teile wieder den ganzen Strom', 'Er teilt sich auf. Zusammen ist es wieder der ganze Strom.']], ['einer', ['Der Strom nimmt nur einen Weg', 'Er nimmt nur einen Weg.']]], r: 'teilt', t: ['Denk an einen Fluss, der sich um eine Insel teilt und danach wieder zusammenfließt.', 'Denke an einen Fluss mit einer Insel. Das Wasser teilt sich. Danach fließt es wieder zusammen.'] },
       { id: 'p4', f: ['Wie sind die Lampen und Geräte in deiner Wohnung geschaltet?', 'Wie sind die Lampen zu Hause geschaltet?'], a: [['reihe', ['In Reihe', 'In Reihe']], ['parallel', ['Parallel', 'Parallel']]], r: 'parallel', t: ['Geht zu Hause der Fernseher aus, wenn du eine Lampe ausschaltest?', 'Du machst eine Lampe aus. Geht dann auch der Fernseher aus?'] },
     ],
     alltag: [
@@ -105,22 +169,16 @@ window.TEXTE7 = {
     wechsel: [
       { id: 'w1', f: ['Warum genügen im Treppenhaus nicht zwei einfache Schalter in Reihe?', 'Treppenhaus: Warum gehen zwei normale Schalter in Reihe nicht?'], a: [['dunkel', ['Die Lampe wäre zu dunkel', 'Die Lampe ist zu dunkel.']], ['sperre', ['Ist einer offen, kann der andere das Licht nicht mehr einschalten', 'Ist ein Schalter offen, geht das Licht mit dem anderen nicht an.']], ['kurz', ['Es gäbe einen Kurzschluss', 'Es gibt einen Kurzschluss.']]], r: 'sperre', t: ['Denk an die UND-Schaltung: Was passiert dort, wenn unten jemand ausgeschaltet hat und du oben stehst?', 'Denke an UND. Unten ist der Schalter offen. Du stehst oben. Geht das Licht an?'] },
     ],
-    deuten: [
-      { id: 'd1', f: ['Wo ist die Stromstärke in einem einfachen Stromkreis größer: vor oder hinter der Lampe?', 'Wo fließt mehr Strom: vor der Lampe oder hinter der Lampe?'], a: [['vor', ['Vor der Lampe, denn sie verbraucht Strom', 'Vor der Lampe']], ['gleich', ['Überall gleich', 'Überall gleich']], ['hinter', ['Hinter der Lampe', 'Hinter der Lampe']]], r: 'gleich', t: ['Denk an Wasser in einem geschlossenen Rohr: Verschwindet unterwegs etwas davon?', 'Denke an Wasser in einem Rohr im Kreis. Geht Wasser verloren?'] },
-      { id: 'd2', f: ['Was wird von der Batterie zur Lampe transportiert und dort umgewandelt?', 'Was gibt die Batterie an die Lampe ab?'], a: [['ladung', ['Ladung: Sie wird in der Lampe verbraucht', 'Ladung. Die Lampe verbraucht sie.']], ['energie', ['Energie: Die Lampe wandelt sie in Licht und Wärme um', 'Energie. Die Lampe macht daraus Licht und Wärme.']]], r: 'energie', t: ['Die Ladung fließt im Kreis und kommt zurück. Was wird abgegeben?', 'Die Ladung fließt im Kreis. Sie kommt zurück. Was bleibt bei der Lampe?'] },
-      { id: 'd3', f: ['In der Parallelschaltung verzweigt sich der Stromweg an einem Knoten. Was gilt dort?', 'Parallel: Der Weg teilt sich. Was macht der Strom?'], a: [['doppelt', ['Der Strom wird verdoppelt', 'Er wird doppelt so groß.']], ['teilt', ['Der Strom teilt sich auf. Zusammen ergeben die Teile wieder den ganzen Strom', 'Er teilt sich auf. Zusammen ist es wieder der ganze Strom.']], ['einer', ['Der Strom nimmt nur einen Weg', 'Er nimmt nur einen Weg.']]], r: 'teilt', t: ['Denk an einen Fluss, der sich um eine Insel teilt und danach wieder zusammenfließt.', 'Denke an einen Fluss mit einer Insel. Das Wasser teilt sich. Danach fließt es wieder zusammen.'] },
-    ],
   },
   zeichen: { batterie: ['Batterie', 'Batterie'], lampe: ['Lampe', 'Lampe'], schalter: ['Schalter', 'Schalter'] },
   meldung: {
     richtig: ['Richtig.', 'Richtig!'], waehle: ['Wähle eine Antwort.', 'Wähle eine Antwort.'],
-    erstbauen: ['Baue zuerst den Teststromkreis und tippe auf „Schaltung prüfen“.', 'Baue zuerst den Stromkreis. Tippe dann auf „Schaltung prüfen“.'],
+    erstbauen: ['Baue zuerst im Schritt „Aufbauen“ den Teststromkreis und tippe dort auf „Schaltung prüfen“.', 'Gehe zuerst zu „Aufbauen“. Baue den Stromkreis. Tippe auf „Schaltung prüfen“.'],
     erstvermuten: ['Vermute zuerst unten, ob dieser Gegenstand leitet. Dann kannst du ihn einlegen.', 'Was glaubst du: Leitet er? Wähle unten eine Antwort. Dann kannst du ihn einlegen.'],
     passt: ['Das passt zu deiner Beobachtung.', 'Das passt.'], passtNicht: ['Das passt nicht zu deiner Beobachtung. Leitet dieser Gegenstand?', 'Das passt nicht. Leitet dieser Gegenstand?'],
     nochmal: ['Lege den Stoff noch einmal ein und schau genau auf die Lampe.', 'Lege den Stoff noch einmal ein. Schau auf die Lampe.'],
     tabelleOk: ['Die Tabelle stimmt.', 'Richtig!'], tabelleNein: ['Mindestens eine Zeile stimmt nicht. Stelle die Schalter genau so ein und schau auf die Lampe.', 'Eine Zeile ist falsch. Teste die Schalter noch einmal.'],
     tabelleErst: ['Prüfe zuerst die Schaltung.', 'Tippe zuerst auf „Schaltung prüfen“.'],
-    pause: ['Gute Stelle für eine Pause. Wenn die Stunde zu Ende ist, speichere deinen Zwischenstand.', 'Ist die Stunde zu Ende? Dann speichere deinen Stand. Nächstes Mal machst du weiter.'],
     gespeichert: ['Die Datei wurde zum Speichern übergeben. Du kannst sie öffnen, drucken oder später im ersten Schritt wieder laden.', 'Die Datei ist fertig. Du kannst sie später im ersten Schritt wieder laden.'],
     geladen: ['Dein Stand ist geladen.', 'Dein Stand ist wieder da.'], ladefehler: ['Diese Datei ist kein Stand aus diesem Versuch.', 'Das ist die falsche Datei.'],
   },
