@@ -3,11 +3,12 @@
 import { inject } from 'vue';
 import { Stromkreis } from '../../core/index.js';
 import { GRUNDTEILE, MUSTERKABEL } from '../../lib/kennlinie/konstanten.js';
+import { istMessung } from '../../versuche.js';
 import Messplan from '../kennlinie/Messplan.vue';
 import Stromkreisplan from '../stromkreis/Stromkreisplan.vue';
 
 defineProps({ aufgabe: { type: String, required: true } });
-const messen = inject('unterlagen').versuch.art === 'kennlinie';
+const messen = istMessung(inject('unterlagen').versuch);
 </script>
 
 <template>

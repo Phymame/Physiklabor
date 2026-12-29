@@ -14,6 +14,8 @@ export const VERSUCHE = [
     bild: '<path d="M30 65h40M250 65h40M70 65V30h60M70 65v35h60M185 30h65v70h-65M130 30l50-18M130 100l50-18"/><circle cx="70" cy="65" r="6" fill="#141a2e"/><circle cx="250" cy="65" r="6" fill="#141a2e"/>' },
   { id: 'wechselschaltung', klasse: 7, thema: 'E-Lehre', art: 'stromkreis', titel: 'Wechselschaltung', text: 'Zusatzversuch: Treppenlicht von oben und unten schalten',
     bild: '<path d="M20 65h50l48-29M202 36l48 29h50M122 35h76M122 95h76"/><circle cx="70" cy="65" r="6" fill="#141a2e"/><circle cx="250" cy="65" r="6" fill="#141a2e"/>' },
+  { id: 'drahtlaenge', klasse: 9, thema: 'E-Lehre', art: 'draht', titel: 'Widerstand und Drahtlänge', digital: true, text: 'Draht verlängern, Widerstand bestimmen, Diagramm zeichnen',
+    bild: '<path d="M20 30v36M300 30v36"/><path d="M20 48h170" stroke="#c01530"/><path d="M190 48h110" stroke="#9aa2ab"/><path d="M182 14h16v22l-8 12-8-12z" fill="#1746d1"/><path d="M20 74h280v34H20z" fill="#ffd84d"/><path d="M48 74v14M76 74v14M104 74v14M132 74v14M160 74v20M188 74v14M216 74v14M244 74v14M272 74v14" stroke-width="3"/>' },
   { id: 'kennlinie-widerstand', klasse: 9, thema: 'E-Lehre', art: 'kennlinie', titel: 'Kennlinie eines Widerstands', digital: true, text: 'Spannung und Stromstärke messen, Diagramm zeichnen, R berechnen',
     bild: '<path d="M40 8v110h250"/><path d="M40 118L275 22" stroke="#1746d1"/>' },
   { id: 'kennlinie-lampe', klasse: 9, thema: 'E-Lehre', art: 'kennlinie', titel: 'Kennlinie einer Glühlampe', digital: true, text: 'Messen und mit der Geraden des Widerstands vergleichen',
@@ -21,7 +23,7 @@ export const VERSUCHE = [
 ];
 
 // Worum es in einer Klassenstufe geht, für die Klassenauswahl
-const INHALT = { 7: 'zu Stromkreisen', 9: 'zu Kennlinien' };
+const INHALT = { 7: 'zu Stromkreisen', 9: 'zum elektrischen Widerstand' };
 
 export const KLASSEN = [...new Set(VERSUCHE.map(v => v.klasse))].sort((a, b) => a - b).map(klasse => {
   const versuche = VERSUCHE.filter(v => v.klasse === klasse);
@@ -31,9 +33,10 @@ export const KLASSEN = [...new Set(VERSUCHE.map(v => v.klasse))].sort((a, b) => 
 });
 export const klasseZu = id => KLASSEN.find(k => k.id === id) || null;
 
+export const istMessung = versuch => versuch.art !== 'stromkreis'; // Messwerte statt Beobachtungen
 export const versuchZu = id => VERSUCHE.find(v => v.id === id) || null;
 
-export const schrittzahl = ({ id, art }) => (art === 'kennlinie' ? SCHRITTE : TEXTE_STROMKREIS.versuche[id].schritte).length;
+export const schrittzahl = ({ id, art }) => (art === 'stromkreis' ? TEXTE_STROMKREIS.versuche[id].schritte : SCHRITTE).length;
 
 // Schritt, bis zu dem auf diesem Gerät gearbeitet wurde (0: noch nicht begonnen)
 export function begonnen(id) {

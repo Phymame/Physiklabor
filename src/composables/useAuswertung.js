@@ -1,7 +1,11 @@
-import { TEXTE_KENNLINIE as TEXTE } from '../core/index.js';
+import { MESSARTEN, achsenende } from '../lib/messarten.js';
 
-/** Zeichnen, Rechnen und Deuten einer Kennlinie. Simulation und echter Versuch werten gleich aus. */
+/** Zeichnen, Rechnen und Deuten einer Messreihe. Simulation und echter Versuch werten gleich aus. */
 export function useAuswertung({ basis: { S, ui, t, sage }, pruefstand, teil, fragen }) {
+  const { TEXTE, x, y, toleranz } = MESSARTEN[teil];
+  // Höchster Wert nach oben, beim Draht passend zu den eigenen Werten
+  const obenEnde = () => (teil === 'D' ? achsenende(Math.max(0, ...pruefstand.guteWerte().map(w => w.R))) : 150);
+
   function setzeAchse(achse, groesse) {
     S.achsen[achse] = groesse;
     if (!S.achsen.x || !S.achsen.y) return;
@@ -9,17 +13,17 @@ export function useAuswertung({ basis: { S, ui, t, sage }, pruefstand, teil, fra
     if (pruefstand.achsenOk()) sage('achsen', 'gut', t(TEXTE.meldung.achsenOk));
     else sage('achsen', 'fehler', t(TEXTE.meldung.achsenNein));
   }
-  function setzePunkt(U, I) {
+  function setzePunkt(rechts, oben) {
     const ziel = pruefstand.naechsterPunkt();
     if (!ziel) return;
-    const passtU = Math.abs(U - ziel.U) <= 0.45;
-    const passtI = Math.abs(I - ziel.I) <= 6;
-    if (passtU && passtI) {
+    const passtX = Math.abs(rechts - ziel[x]) <= toleranz.x;
+    const passtY = Math.abs(oben - ziel[y]) <= toleranz.y * (teil === 'D' ? obenEnde() : 1);
+    if (passtX && passtY) {
       S.punkte[teil]++;
       sage('punkt', 'gut', t(TEXTE.meldung.punktOk));
     } else {
       S.punktfehler++;
-      sage('punkt', 'fehler', t(TEXTE.meldung[passtU ? 'punktU' : passtI ? 'punktI' : 'punktNein']));
+      sage('punkt', 'fehler', t(TEXTE.meldung[passtX ? 'punktU' : passtY ? 'punktI' : 'punktNein']));
     }
   }
   function rechne(id, text) {
@@ -47,5 +51,5 @@ export function useAuswertung({ basis: { S, ui, t, sage }, pruefstand, teil, fra
     ui.meldung = Object.fromEntries(fragen.map(f => [f.id, S.deuten[f.id] === f.r ? ['gut', t(TEXTE.meldung.richtig)] : ['fehler', t(f.t)]]));
   }
 
-  return { setzeAchse, setzePunkt, rechne, pruefeRechnungen, deute, pruefeDeutung };
+  return { obenEnde, setzeAchse, setzePunkt, rechne, pruefeRechnungen, deute, pruefeDeutung };
 }

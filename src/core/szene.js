@@ -3,7 +3,7 @@
 'use strict';
 const KABEL = [0xd7263d, 0x1746d1, 0x222222, 0xf2b705, 0x7a3fb0, 0x0b8a8f];
 
-window.baueSzene = function (canvas, { teile, weg: plan, beiBuchse, stoffe = [], stoffnamen = {} }) {
+window.baueSzene = function (canvas, { teile, weg: plan, beiBuchse, beiSchieber, bereich = { U: 15, I: 150 }, stoffe = [], stoffnamen = {} }) {
   const { ORT, wege3d } = plan;
   const T = window.THREE;
   if (!T) return null;
@@ -72,6 +72,8 @@ window.baueSzene = function (canvas, { teile, weg: plan, beiBuchse, stoffe = [],
     });
     for (const s of [-1, 1]) box(g, 0.05, 0.36, 0.05, s * l / 2, 0.55, 0, mat(0x999999));
   };
+  const DRAHT = 9; // Länge von 1 m Messdraht auf dem Tisch
+  let schieber = null; // unsichtbarer Greifpunkt am Schieber
   const messing = () => mat(0xb08d2e, { metalness: 0.6 });
   // Jeder Gerätetyp baut sich in g auf und liefert eine Funktion (Zustand s, Anzeige a), die ihn aktualisiert.
   const BAU = {
@@ -90,12 +92,33 @@ window.baueSzene = function (canvas, { teile, weg: plan, beiBuchse, stoffe = [],
       const sk = tafel(384, 256, zeichneSkala);
       const p = new T.Mesh(new T.PlaneGeometry(2.0, 1.33), new T.MeshBasicMaterial({ map: sk.t })); p.position.set(0, 1.08, 0.36); g.add(p);
       schild(g, teile[t].name, 0, 2.25, 0);
-      return (s, a) => t === 'ampere' ? sk.neu(150, a.I, 'mA') : sk.neu(15, a.U, 'V');
+      return (s, a) => t === 'ampere' ? sk.neu(bereich.I, a.I, 'mA') : sk.neu(bereich.U, a.U, 'V');
     },
     halter(g) {
       box(g, 3.3, 0.38, 1.1, 0, 0.19, 0, mat(0xf4f6fb));
       const r = new T.Group(), l = new T.Group(); g.add(r); g.add(l); widerstand(r, 1.1); const b = birne(l);
       return (s, a) => { r.visible = s.prueffling === 'R'; l.visible = s.prueffling === 'L'; b.hell(l.visible ? Math.min(1, a.P / 1.2) : 0); };
+    },
+    // Messdraht über einem Lineal, 0 bis 100 cm. Der Schieber verbindet den Draht mit der Kupferschiene zur rechten Buchse.
+    draht(g, t) {
+      box(g, 10.6, 0.38, 1.2, 0, 0.19, 0, mat(0xf4f6fb));
+      const { t: skala, neu } = tafel(2048, 96, (k, w, h) => {
+        k.fillStyle = '#ffd84d'; k.fillRect(0, 0, w, h); k.fillStyle = '#1a1a1a'; k.font = 'bold 46px Arial'; k.textAlign = 'center';
+        for (let i = 0; i <= 100; i++) { const x = 48 + i * (w - 96) / 100, l = i % 10 ? i % 5 ? 14 : 24 : 34; k.fillRect(x - 2, 0, i % 10 ? 3 : 5, l); if (i % 10 === 0) k.fillText(i, x, 82); }
+      });
+      neu();
+      const lineal = new T.Mesh(new T.PlaneGeometry(DRAHT * 2048 / 1952, 0.46), new T.MeshBasicMaterial({ map: skala })); lineal.rotation.x = -Math.PI / 2; lineal.position.set(0, 0.386, 0.3); g.add(lineal);
+      const stab = (r, y, z, m) => { const o = new T.Mesh(new T.CylinderGeometry(r, r, 1, 14), m); o.rotation.z = Math.PI / 2; o.position.set(0, y, z); g.add(o); return o; };
+      const lege = (o, von, bis) => { o.scale.y = Math.max(0.001, bis - von); o.position.x = (von + bis) / 2; };
+      const an = stab(0.035, 0.6, 0, mat(0xc01530, { emissive: 0xc01530, emissiveIntensity: 0.35 })), aus = stab(0.022, 0.6, 0, mat(0x8d959e));
+      const schiene = stab(0.06, 0.6, -0.36, mat(0xc8682e, { metalness: 0.3, roughness: 0.35 })), rechts = DRAHT / 2;
+      lege(schiene, -rechts, 4.95); for (const x of [-rechts, rechts]) { box(g, 0.08, 0.3, 0.16, x, 0.5, 0, messing()); box(g, 0.08, 0.3, 0.16, x, 0.5, -0.36, messing()); }
+      box(g, 0.5, 0.05, 0.05, -4.68, 0.5, 0, messing());
+      const reiter = new T.Group(); g.add(reiter); box(reiter, 0.16, 0.2, 0.62, 0, 0.66, -0.18, mat(0x14204a)); box(reiter, 0.05, 0.03, 0.5, 0, 0.4, 0.26, mat(0xc01530));
+      const kopf = new T.Mesh(new T.CylinderGeometry(0.16, 0.2, 0.26, 20), mat(0x1746d1)); kopf.position.set(0, 0.88, -0.18); reiter.add(kopf);
+      schieber = new T.Mesh(new T.SphereGeometry(0.55, 10, 8), new T.MeshBasicMaterial({ visible: false })); schieber.position.set(0, 0.75, -0.1); reiter.add(schieber);
+      schild(g, teile[t].name, 0, 1.5, -0.3);
+      return s => { const x = -rechts + DRAHT * s.laenge / 100; reiter.position.x = x; lege(an, -rechts, x); lege(aus, x, rechts); };
     },
     schalter(g, t) {
       box(g, 2.6, 0.38, 1.1, 0, 0.19, 0, mat(0xf4f6fb));
@@ -188,8 +211,10 @@ window.baueSzene = function (canvas, { teile, weg: plan, beiBuchse, stoffe = [],
   });
   const kabelGruppe = new T.Group(); szene.add(kabelGruppe);
 
-  let th = -0.25, ph = 0.95, rad = 14.5, geplant = false, breite = 0, hoehe = 0;
-  const ziel = new T.Vector3(0, 0.3, 0);
+  const mitDraht = Object.values(ORT).some(o => o.typ === 'draht'), VORN = mitDraht ? 1.1 : 0; // der lange Draht liegt vorn und braucht mehr Platz
+  const SCHRAEG = mitDraht ? [-0.05, 0.86, 15.5] : [-0.25, 0.95, 14.5];
+  let [th, ph, rad] = SCHRAEG, geplant = false, breite = 0, hoehe = 0;
+  const ziel = new T.Vector3(0, 0.3, VORN);
   let beendet = false;
   function male() {
     geplant = false; if (beendet) return;
@@ -207,25 +232,28 @@ window.baueSzene = function (canvas, { teile, weg: plan, beiBuchse, stoffe = [],
   const zoom = f => { rad = Math.max(4, Math.min(24, rad * f)); plane(); };
   const drehe = (a, b) => { th += a; ph = Math.max(0.08, Math.min(1.45, ph + b)); plane(); };
 
-  const finger = new Map(); let weg = 0, abstand = 0;
-  canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); finger.set(e.pointerId, [e.clientX, e.clientY]); if (finger.size === 1) weg = 0; else { weg = 99; abstand = 0; } });
+  const finger = new Map(), strahl = new T.Raycaster(); let weg = 0, abstand = 0, greift = false;
+  const ziele = e => { const r = canvas.getBoundingClientRect(); strahl.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), kamera); };
+  const hoehe0 = new T.Plane(new T.Vector3(0, 1, 0), -0.75), treffpunkt = new T.Vector3();
+  const schiebe = e => { ziele(e); if (strahl.ray.intersectPlane(hoehe0, treffpunkt)) beiSchieber((treffpunkt.x - gruppen.halter.position.x + DRAHT / 2) / DRAHT * 100); };
+  const amSchieber = e => { ziele(e); return !!schieber && !!beiSchieber && gruppen.halter.visible && strahl.intersectObject(schieber).length > 0; };
+  canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); finger.set(e.pointerId, [e.clientX, e.clientY]); if (finger.size === 1) { weg = 0; greift = amSchieber(e); } else { weg = 99; abstand = 0; greift = false; } });
   canvas.addEventListener('pointermove', e => {
     const f = finger.get(e.pointerId); if (!f) return;
+    if (greift) { weg = 99; schiebe(e); return; }
     const dx = e.clientX - f[0], dy = e.clientY - f[1]; f[0] = e.clientX; f[1] = e.clientY;
     if (finger.size === 2) {
       const [a, b] = [...finger.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
       if (abstand) zoom(abstand / d); abstand = d;
     } else { weg += Math.abs(dx) + Math.abs(dy); if (weg > 6) drehe(-dx * 0.008, -dy * 0.006); }
   });
-  const strahl = new T.Raycaster();
   canvas.addEventListener('pointerup', e => {
-    finger.delete(e.pointerId); if (weg > 6) return;
-    const r = canvas.getBoundingClientRect();
-    strahl.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), kamera);
+    finger.delete(e.pointerId); greift = false; if (weg > 6) return;
+    ziele(e);
     const t = strahl.intersectObjects(treffer.filter(h => h.parent.visible && (h.parent.parent !== vorrat || vorrat.visible)))[0];
     if (t) beiBuchse(t.object.userData.id);
   });
-  canvas.addEventListener('pointercancel', e => finger.delete(e.pointerId));
+  canvas.addEventListener('pointercancel', e => { finger.delete(e.pointerId); greift = false; });
   canvas.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY > 0 ? 1.08 : 0.93); }, { passive: false });
 
   let kabelStand = '';
@@ -234,14 +262,15 @@ window.baueSzene = function (canvas, { teile, weg: plan, beiBuchse, stoffe = [],
     beende() { beendet = true; groesse.disconnect(); szene.traverse(o => { o.geometry?.dispose(); for (const m of [o.material].flat()) { m?.map?.dispose(); m?.dispose(); } }); renderer.dispose(); renderer.forceContextLoss(); },
     zoom, drehe,
     blick(art) {
-      [th, ph, rad] = { schraeg: [-0.25, 0.95, 14.5], oben: [0, 0.08, 14.5], vorn: [0, 1.32, 13], probe: [-0.1, 0.95, 5] }[art];
+      [th, ph, rad] = { schraeg: SCHRAEG, oben: [0, 0.08, 14.5], vorn: [0, 1.32, 13], probe: [-0.1, 0.95, 5] }[art];
       if (art === 'probe') ziel.set(ORT.probe.x, 0.8, ORT.probe.z);
-      else if (vorrat.visible) { ziel.set(0.55, 0.3, 0.2); rad *= 1.13; } else ziel.set(0, 0.3, 0); // Platz für den Vorrat rechts
+      else if (vorrat.visible) { ziel.set(0.55, 0.3, 0.2); rad *= 1.13; } else ziel.set(0, 0.3, VORN); // Platz für den Vorrat rechts
       plane();
     },
     bild() { male(); try { return canvas.toDataURL('image/jpeg', 0.8); } catch { return ''; } },
     // Für Tests: Bildschirmposition einer Buchse
     punkt(id) { const v = (buchsen[id] || vorratStuecke[id.slice(6)]).pos.clone().project(kamera), r = canvas.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; },
+    schieberpunkt() { const v = schieber.getWorldPosition(new T.Vector3()).project(kamera), r = canvas.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; },
     zeige(s, a, wahl) {
       for (const t in gruppen) gruppen[t].visible = s.teile.includes(t);
       vorrat.visible = stoffe.length > 0 && s.teile.includes('probe');

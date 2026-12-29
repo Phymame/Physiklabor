@@ -1,9 +1,14 @@
 <script setup>
+import { inject } from 'vue';
+import { messartZu } from '../../lib/messarten.js';
+
+const { versuch, t } = inject('unterlagen');
+const { achsen } = messartZu(versuch.id).TEXTE.echt;
 const gitter = Array.from({ length: 27 }, (_, i) => i);
 </script>
 
 <template>
-  <p>Beschrifte die Achsen: Spannung U nach rechts, Stromstärke I nach oben. Wähle die Einteilung passend zu deinen Werten.</p>
+  <p>{{ t(achsen) }}</p>
   <svg class="gitter" viewBox="0 0 560 380" role="img" aria-label="Leeres Diagramm zum Zeichnen">
     <path v-for="i in gitter" :key="'x' + i" :d="`M${20 + i * 20} 20V360`" stroke="#b9c0cc" />
     <path v-for="i in gitter.slice(0, 18)" :key="'y' + i" :d="`M20 ${20 + i * 20}H540`" stroke="#b9c0cc" />

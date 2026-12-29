@@ -1,14 +1,16 @@
 <script setup>
 // Nachweis der echten Messung, auch für die gespeicherte Datei
 import { inject } from 'vue';
-import { TEXTE_KENNLINIE as TEXTE } from '../../core/index.js';
-import { komma } from '../../lib/anzeige.js';
+import { genauOhneNull, komma } from '../../lib/anzeige.js';
 import { BAUTEIL } from '../../lib/kennlinie/konstanten.js';
 import NachweisKopf from '../NachweisKopf.vue';
+import DrahtDiagramm from '../draht/DrahtDiagramm.vue';
 import KennlinienDiagramm from '../kennlinie/KennlinienDiagramm.vue';
 
 const L = inject('labor');
-const { S, V, teil } = L;
+const { S, TEXTE, V, teil, messart: { groessen } } = L;
+const Diagramm = teil === 'D' ? DrahtDiagramm : KennlinienDiagramm;
+const zahl = (w, { id, stellen }) => (id === 'l' ? genauOhneNull(w.l) : komma(w[id], stellen));
 const antwort = frage => frage.a.find(([wert]) => wert === S.deuten[frage.id])?.[1][0] || '–';
 </script>
 
@@ -21,20 +23,20 @@ const antwort = frage => frage.a.find(([wert]) => wert === S.deuten[frage.id])?.
       <h3>Messwerte</h3>
       <p>{{ BAUTEIL[teil] }}{{ S.aufschrift && ', Aufschrift: ' + S.aufschrift }}, höchstens {{ komma(S.umax) }} V</p>
       <table>
-        <thead><tr><th>U in V</th><th>I in mA</th><th>Hinweis</th></tr></thead>
-        <tbody><tr v-for="(w, i) in L.werte()" :key="i"><td>{{ komma(w.U, 2) }}</td><td>{{ komma(w.I) }}</td><td>{{ L.auffaellig().includes(w) ? 'auffällig' : '' }}</td></tr></tbody>
+        <thead><tr><th v-for="g in groessen" :key="g.id">{{ g.kopf }}</th><th>Hinweis</th></tr></thead>
+        <tbody><tr v-for="(w, i) in L.werte()" :key="i"><td v-for="g in groessen" :key="g.id">{{ zahl(w, g) }}</td><td>{{ L.auffaellig().includes(w) ? 'auffällig' : '' }}</td></tr></tbody>
       </table>
     </div>
     <div>
       <h3>Diagramm</h3>
-      <KennlinienDiagramm fest />
+      <Diagramm fest />
       <p v-if="L.vergleichR && L.vergleichR()">Vergleichsgerade: {{ S.vergleich }} Ω (Angabe der Gruppe)</p>
     </div>
   </div>
 
   <h3>Berechnete Widerstände</h3>
   <p v-for="r in L.rechnungen()" :key="r.id">
-    {{ r.name }} ({{ komma(r.wert.U, 2) }} V, {{ komma(r.wert.I) }} mA): {{ S.rechnung[r.id]?.text || '–' }} Ω,
+    {{ r.name }} ({{ teil === 'D' ? `${genauOhneNull(r.wert.l)} cm, ` : '' }}{{ komma(r.wert.U, 2) }} V, {{ komma(r.wert.I) }} mA): {{ S.rechnung[r.id]?.text || '–' }} Ω,
     {{ L.rechnungStatus(r) === 'ok' ? 'passt zu den Messwerten' : 'offen oder falsch' }}
   </p>
 

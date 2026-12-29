@@ -25,13 +25,15 @@ const satzanfaenge = computed(() => V.offen[S.niveau][1]);
 
   <template v-if="blatt.messwerte">
     <h3>Messwerte</h3>
-    <p class="kopfzeile"><span>Bauteil und Aufschrift:</span><span>Höchstspannung:</span></p>
+    <p class="kopfzeile"><span>{{ blatt.bauteil }}:</span><span>Höchstspannung:</span></p>
     <table class="ausfuellen messwerte">
       <tbody>
-        <tr v-for="kopf in ['U in V', 'I in mA']" :key="kopf"><th scope="row">{{ kopf }}</th><td v-for="n in blatt.messwerte" :key="n"></td></tr>
+        <tr v-for="kopf in blatt.zeilen" :key="kopf"><th scope="row">{{ kopf }}</th><td v-for="n in blatt.messwerte" :key="n"></td></tr>
       </tbody>
     </table>
   </template>
+
+  <p v-if="blatt.rechnung">{{ t(blatt.rechnung) }}</p>
 
   <template v-if="blatt.diagramm">
     <h3>Diagramm</h3>

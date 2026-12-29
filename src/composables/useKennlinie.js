@@ -1,20 +1,25 @@
 import { computed, reactive, watch, watchEffect } from 'vue';
-import { Physik, TEXTE_KENNLINIE as TEXTE } from '../core/index.js';
-import { NIVEAU, komma, zahlAus } from '../lib/anzeige.js';
+import { Physik } from '../core/index.js';
+import { NIVEAU, genau, komma, zahlAus } from '../lib/anzeige.js';
 import { WORTBILDER } from '../lib/kennlinie/bilder.js';
-import { ANORDNUNG, BAUTEIL, BUCHSEN, GRUNDTEILE, SCHRITTE } from '../lib/kennlinie/konstanten.js';
+import { BAUTEIL, GRUNDTEILE, SCHRITTE as SCHRITTE_KENNLINIE, SCHRITTE_DRAHT } from '../lib/kennlinie/konstanten.js';
 import { erstellePruefstand } from '../lib/kennlinie/pruefstand.js';
 import { fragenZu, standFuer } from '../lib/kennlinie/stand.js';
+import { messartZu } from '../lib/messarten.js';
 import KennlinienNachweis from '../components/kennlinie/KennlinienNachweis.vue';
 import { useAbschnitte } from './useAbschnitte.js';
 import { useAuswertung } from './useAuswertung.js';
 import { useVerlauf } from './useVerlauf.js';
 import { useVersuchsstand } from './useVersuchsstand.js';
 
-/** Ablauf der Kennlinien-Versuche. Texte und Fragen stehen in src/core/kennlinie-texte.js. */
+/** Ablauf der Messversuche: Kennlinien und Draht. Was sie unterscheidet, steht in src/lib/messarten.js, die Texte in src/core/. */
 export function useKennlinie({ versuch, stand }) {
+  const messart = messartZu(versuch);
+  const { TEXTE, TEILE, BUCHSEN } = messart;
   const V = TEXTE.versuche[versuch];
-  const { teil } = V; // R oder L
+  const { teil } = V; // R, L oder D
+  const mitDraht = teil === 'D';
+  const SCHRITTE = mitDraht ? SCHRITTE_DRAHT : SCHRITTE_KENNLINIE;
   const fragen = fragenZu(versuch);
   const basis = useVersuchsstand({ versuch, stand, ...standFuer(versuch), meldung: TEXTE.meldung, Nachweis: KennlinienNachweis });
   const { S, ui, t, sage } = basis;
@@ -33,7 +38,7 @@ export function useKennlinie({ versuch, stand }) {
   }
 
   function start(canvas) {
-    basis.starteSzene(canvas, { teile: Physik.TEILE, weg: ANORDNUNG, beiBuchse: buchse }, zeigeTisch);
+    basis.starteSzene(canvas, { teile: TEILE, weg: messart.anordnung, bereich: messart.bereich, beiBuchse: buchse, beiSchieber: mitDraht ? amSchieber : undefined }, zeigeTisch);
     watchEffect(zeigeTisch);
     watch(schritt, fotografiere, { immediate: true });
     window.labor = { S, get szene() { return ui.szene; } }; // für Tests
@@ -89,7 +94,7 @@ export function useKennlinie({ versuch, stand }) {
     aufbauGeaendert();
   }
   function holeOderRaeumeWeg(geraet) {
-    merkeAufbau(Physik.TEILE[geraet].name);
+    merkeAufbau(TEILE[geraet].name);
     if (S.teile.includes(geraet)) {
       S.teile = S.teile.filter(g => g !== geraet);
       S.kabel = S.kabel.filter(k => !k.some(b => Physik.TEILE[geraet].buchsen.includes(b)));
@@ -101,6 +106,7 @@ export function useKennlinie({ versuch, stand }) {
     if (anzeige.value.sicherung) return 'Die Sicherung hat ausgelöst: Kurzschluss! Prüfe deine Kabel.';
     if (ui.wahl) return `${BUCHSEN[ui.wahl]} gewählt. Tippe auf die zweite Buchse.`;
     if (ui.szene === null) return '3D ist auf diesem Gerät nicht verfügbar. Nutze den Schaltplan.';
+    if (mitDraht && schritt.value.art === 'messen' && ui.ansicht === '3d') return `ℓ = ${S.laenge} cm. Zieh am blauen Schieber.`;
     return ui.ansicht === '3d' ? 'Ziehen dreht den Tisch. Tippen wählt eine Buchse.' : 'Wähle zwei Buchsen, um sie zu verbinden.';
   }
 
@@ -113,7 +119,7 @@ export function useKennlinie({ versuch, stand }) {
   // Knöpfe unter dem Tisch
   function kasten() {
     if (!amTisch()) return [];
-    return Object.entries(Physik.TEILE).map(([geraet, { name }]) => {
+    return Object.entries(TEILE).map(([geraet, { name }]) => {
       const da = S.teile.includes(geraet);
       const bedienung = da && geraet === 'schalter' && {
         art: 'kipp', id: 'schalten', name, amGeraet: true, stellung: S.schalterZu ? 'geschlossen' : 'offen', rechts: S.schalterZu, an: S.schalterZu, tun: schalte,
@@ -135,6 +141,7 @@ export function useKennlinie({ versuch, stand }) {
   function setzeNiveau(niveau) {
     verlauf.vergiss(); // das Niveau bestimmt, welche Geräte da sind
     S.niveau = niveau;
+    if (mitDraht && niveau === 1) S.regler = messart.einstellung.regler; // geführt: feste Spannung
     if (niveau < 3) S.teile = [...new Set([...S.teile, ...GRUNDTEILE])];
     else if (!S.kabel.length && !pruefstand.werte().length) S.teile = ['netz'];
   }
@@ -165,9 +172,19 @@ export function useKennlinie({ versuch, stand }) {
     verlauf.merke('Regler', () => { S.regler = vorher; }, `regler-${S.werte[teil].length}`); // bis zum nächsten Messwert eine Aktion
     S.regler = Math.max(0, Math.min(100, wert));
   }
-  // Liefert true, wenn der Messwert in der Tabelle steht
+  function stelleLaenge(wert) {
+    const vorher = S.laenge;
+    const [kurz, lang] = messart.LAENGEN;
+    verlauf.merke('Schieber', () => { S.laenge = vorher; }, `laenge-${S.werte[teil].length}`);
+    S.laenge = Math.max(kurz, Math.min(lang, Math.round(wert)));
+  }
+  function amSchieber(wert) {
+    ui.hinweis = '';
+    if (amTisch()) stelleLaenge(wert);
+  }
+  // Liefert true, wenn der Messwert in der Tabelle steht. Die Länge kommt vom Schieber.
   function trageEin(textU, textI) {
-    const wert = { U: zahlAus(textU), I: zahlAus(textI) };
+    const wert = { ...(mitDraht && { l: S.laenge }), U: zahlAus(textU), I: zahlAus(textI) };
     if (!Number.isFinite(wert.U) || !Number.isFinite(wert.I)) {
       sage('messen', 'fehler', t(TEXTE.meldung.zahl));
       return false;
@@ -178,11 +195,17 @@ export function useKennlinie({ versuch, stand }) {
       return false;
     }
     S.aufbau.ok = true;
-    const abgelesen = Physik.richtigAbgelesen(wert, anzeige.value);
+    const nichtMessbar = mitDraht && (anzeige.value.I < 2 ? 'keinStrom' : anzeige.value.I > messart.bereich.I && 'anschlag');
+    if (nichtMessbar) {
+      sage('messen', 'fehler', t(TEXTE.meldung[nichtMessbar]));
+      return false;
+    }
+    const abgelesen = Physik.richtigAbgelesen(wert, anzeige.value, ...(mitDraht ? [0.06, 2] : []));
     wert.ok = abgelesen.U && abgelesen.I;
     S.werte[teil].push(wert);
     S.punkte[teil] = 0;
-    if (wert.ok) sage('messen', 'gut', t(TEXTE.meldung.eingetragen));
+    if (wert.ok && mitDraht && pruefstand.guteWerte().length > 1 && !pruefstand.messreihe().fair) sage('messen', 'tipp', t(TEXTE.meldung.unfair));
+    else if (wert.ok) sage('messen', 'gut', t(TEXTE.meldung.eingetragen));
     else {
       S.ablesefehler++;
       const falsch = abgelesen.U ? 'nurI' : abgelesen.I ? 'nurU' : 'beide';
@@ -201,37 +224,42 @@ export function useKennlinie({ versuch, stand }) {
   const { pruefeRechnungen, pruefeDeutung } = auswertung;
 
   // ---------- Hauptknopf ----------
+  const rechnung = () => ({ id: 'pruefeR', text: 'Rechnung prüfen', fertig: pruefstand.gerechnet(), tun: pruefeRechnungen });
   const PRUEFUNG = {
     aufbauen: () => ({ id: 'pruefeAufbau', text: 'Aufbau prüfen', fertig: S.aufbau.ok, tun: pruefeAufbau }),
-    auswerten: () => (pruefstand.gezeichnet() && pruefstand.rechnungen().length
-      ? { id: 'pruefeR', text: 'Rechnung prüfen', fertig: pruefstand.gerechnet(), tun: pruefeRechnungen } : undefined),
+    auswerten: () => ((pruefstand.gezeichnet() || mitDraht) && pruefstand.rechnungen().length ? rechnung() : undefined),
     deuten: () => ({ id: 'pruefeDeuten', text: 'Antworten prüfen', fertig: pruefstand.gedeutet(), tun: pruefeDeutung }),
   };
-  const abschnitte = computed(() => [{ art: schritt.value.art, pruefung: PRUEFUNG[schritt.value.art]?.() }]);
+  const abschnitte = computed(() => [
+    { art: schritt.value.art, pruefung: PRUEFUNG[schritt.value.art]?.() },
+    ...(mitDraht && schritt.value.art === 'auswerten' ? [{ art: 'zeichnen' }] : []), // beim Draht: erst rechnen, dann zeichnen
+  ]);
 
   // ---------- Nachweis ----------
   const alsText = () => [
     `${V.titel}, ${S.kuerzel || 'ohne Kürzel'}, Startcode ${S.code}, Niveau ${NIVEAU[S.niveau]}`,
     ...pruefstand.pruefliste().map(({ name, ok, info }) => `${ok ? 'Erfüllt' : 'Offen'} – ${name}: ${info}`),
-    `${BAUTEIL[teil]}: ${pruefstand.werte().map(w => `${komma(w.U)} V / ${komma(w.I, 0)} mA${w.ok ? '' : ' (falsch abgelesen)'}`).join('; ')}`,
+    `${BAUTEIL[teil]}: ${pruefstand.werte().map(w => `${mitDraht ? `${w.l} cm: ` : ''}${genau(w.U)} V / ${komma(w.I, 0)} mA${w.ok ? '' : ' (falsch abgelesen)'}`).join('; ')}`,
     ...pruefstand.rechnungen().map(({ id, name }) => `${name}: ${S.rechnung[id]?.text || '–'} Ohm`),
     `Eigener Text: ${S.text || '–'}`,
   ].join('\n');
 
+  const ablauf = useAbschnitte({ ui, abschnitte, weiter });
   const labor = {
-    ...basis, ...pruefstand, ...auswertung, ...useAbschnitte({ ui, abschnitte, weiter }),
-    V, teil, fragen, anzeige, aufbaubild,
+    ...basis, ...pruefstand, ...auswertung, ...ablauf,
+    V, teil, messart, TEXTE, fragen, anzeige, aufbaubild,
     frage: V.frage, offen: V.offen,
     glossar: TEXTE.glossar.map(([wort, extra, satz, bild]) => ({ wort, extra, satz, bild: WORTBILDER[bild] })),
     schrittNamen: SCHRITTE.map(s => s.name),
     schrittFertig: nummer => pruefstand.fertig(SCHRITTE[nummer - 1].art),
-    schrittKopf: () => ({ titel: schritt.value.titel, text: TEXTE[`s${S.schritt}`] }),
+    schrittKopf: () => ({ titel: schritt.value.titel, text: ablauf.abschnitt.value.art === 'zeichnen' ? TEXTE.s4zeichnen : TEXTE[`s${S.schritt}`] }),
     art: () => schritt.value.art,
+    zeichnetGerade: () => ablauf.abschnitt.value.art === 'zeichnen',
     zeigtDiagramm: () => schritt.value.art === 'auswerten' || schritt.value.art === 'deuten',
-    tischplan: () => ({ teile: S.teile, kabel: S.kabel, bauteil: teil, schalterZu: S.schalterZu }),
+    tischplan: () => ({ teile: S.teile, kabel: S.kabel, bauteil: teil, schalterZu: S.schalterZu, laenge: S.laenge }),
     gefahr: () => !!anzeige.value.sicherung,
     start, status, kasten, letzteAktion, rueckgaengig, buchse, geheZu, weiter, setzeNiveau, setzeDigital,
-    entferneKabel, hilfen, oeffneHilfe, pruefeAufbau, stelleRegler, trageEin, loescheWert,
+    entferneKabel, hilfen, oeffneHilfe, pruefeAufbau, stelleRegler, stelleLaenge, trageEin, loescheWert,
     Nachweis: KennlinienNachweis,
     speichern: () => basis.speichern(labor),
     kopieren: () => basis.kopieren(alsText()),

@@ -1,6 +1,6 @@
 // Echter Versuch im Browser: Umschalten, Material, Niveau, Druck. Aufruf: node test/unterlagen.js [Ordner für Bilder]
 const path = require('path'), { ok, mitApp } = require('./hilfe.js');
-const bilder = process.argv[2], VERSUCHE = ['einfach', 'leiter', 'lampen', 'undoder', 'wechselschaltung', 'kennlinie-widerstand', 'kennlinie-lampe'];
+const bilder = process.argv[2], VERSUCHE = ['einfach', 'leiter', 'lampen', 'undoder', 'wechselschaltung', 'drahtlaenge', 'kennlinie-widerstand', 'kennlinie-lampe'];
 mitApp(async ({ browser: br, adresse: url }) => {
   const s = await br.newPage({ viewport: { width: 1200, height: 850 } }), fehler = []; s.setDefaultTimeout(5000);
   s.on('pageerror', e => fehler.push(e.message)); s.on('console', m => /error|warning/.test(m.type()) && !/favicon|GL|GPU/i.test(m.text() + m.location().url) && fehler.push(m.text()));

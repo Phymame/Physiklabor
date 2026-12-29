@@ -2,13 +2,15 @@
 // Bauschritte einer Schaltung. Der Schaltplan steht am Bildschirm daneben (PlanFlaeche.vue) und nur im Druck hier.
 import { inject } from 'vue';
 import { TEXTE_STROMKREIS as TEXTE } from '../../core/index.js';
+import { messartZu } from '../../lib/messarten.js';
+import { istMessung } from '../../versuche.js';
 import SchaltplanMuster from './SchaltplanMuster.vue';
 
 const props = defineProps({ aufbau: { type: Object, required: true } });
 const { versuch, U, t, zeigtPlan, titelVon } = inject('unterlagen');
 const { aufgabe } = props.aufbau;
-const auftrag = versuch.art === 'kennlinie'
-  ? ['Baut eine Schaltung, mit der ihr Spannung und Stromstärke am Bauteil gleichzeitig messt.', 'Baut den Stromkreis. Messt am Bauteil Volt und Ampere.']
+const auftrag = istMessung(versuch)
+  ? messartZu(versuch.id).TEXTE.echt.auftrag
   : TEXTE.aufgabe[aufgabe][1];
 </script>
 

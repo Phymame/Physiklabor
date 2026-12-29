@@ -20,7 +20,7 @@ mitApp(async ({ browser: br, adresse: url }) => {
     await s.reload(); ok(await titel() === 'Datenschutzhinweise', 'Datenschutzhinweise haben eine eigene Adresse');
     await s.setViewportSize({ width: 360, height: 760 }); ok(await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Datenschutzhinweise passen auf 360 px'); await s.setViewportSize({ width: 1200, height: 850 });
     await s.click('#zumMenue'); await s.waitForSelector('.klasse');
-    ok(new Set(ids).size === 7, 'alle sieben Versuche erreichbar');
+    ok(new Set(ids).size === 8, 'alle acht Versuche erreichbar');
     for (const id of ids) {
       await s.evaluate(h => { location.hash = h; }, klasseVon[id]); await s.waitForSelector('#v-' + id); const name = await s.textContent(`.karte:has(#v-${id}) strong`); await s.click('#v-' + id); await s.waitForSelector('#schritte button');
       ok(await titel() === name && await s.evaluate(() => !!labor.szene), `${id} öffnet mit 3D-Tisch`);

@@ -1,6 +1,6 @@
 // Jeden Tab einzeln drucken und alle Zettel auf einmal: node test/sammeldruck.js [Ordner für Bilder und PDF]
 const path = require('path'), { ok, mitApp } = require('./hilfe.js');
-const bilder = process.argv[2], KLASSE7 = ['einfach', 'leiter', 'lampen', 'undoder', 'wechselschaltung'], KLASSE9 = ['kennlinie-widerstand', 'kennlinie-lampe'];
+const bilder = process.argv[2], KLASSE7 = ['einfach', 'leiter', 'lampen', 'undoder', 'wechselschaltung'], KLASSE9 = ['drahtlaenge', 'kennlinie-widerstand', 'kennlinie-lampe'];
 mitApp(async ({ browser: br, adresse: url }) => {
   const s = await br.newPage({ viewport: { width: 1200, height: 850 } }), fehler = []; s.setDefaultTimeout(5000);
   s.on('pageerror', e => fehler.push(e.message)); s.on('console', m => /error|warning/.test(m.type()) && !/favicon|GL|GPU/i.test(m.text() + m.location().url) && fehler.push(m.text()));

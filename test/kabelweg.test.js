@@ -1,15 +1,18 @@
 const test = require('node:test'), assert = require('node:assert');
-const P = require('../src/core/physik.js'), { kennlinie, schneidet } = require('../src/core/kabelweg.js');
-const K = { ...kennlinie(P.TEILE), schneidet };
+const P = require('../src/core/physik.js'), { kennlinie, draht, schneidet } = require('../src/core/kabelweg.js');
+const K = { ...kennlinie(P.TEILE), schneidet }, KENN = K;
 const alle = Object.keys(P.TEILE), grund = ['netz', 'ampere', 'volt', 'halter'];
+const D3 = draht(P.TEILE), beimDraht = Object.keys(D3.ORT);
 const paare = teile => { const b = teile.flatMap(t => P.TEILE[t].buchsen); return b.flatMap((x, i) => b.slice(i + 1).map(y => [x, y])); };
 // Echte Gehäuse aus szene.js: [x0, x1, y0, y1, z0, z1] relativ zum Gerät
 const mess = [[-1.15, 1.15, 0, 1.9, -0.35, 0.36], [-1.15, 1.15, 0, 0.3, 0.3, 1.2]], sockel = b => [-b, b, 0, 0.38, -0.55, 0.55];
 const KOERPER = { netz: [[-1.7, 1.7, 0, 1.7, -0.75, 0.79], [-1.5, 1.5, 0, 0.4, 0.65, 1.35], [0.37, 1.13, 0.67, 1.43, 0.7, 1.01]], ampere: mess, volt: mess,
   halter: [sockel(1.65), [-0.6, 0.6, 0.38, 1.5, -0.42, 0.42]], schalter: [sockel(1.3)], zusatz: [sockel(1.3), [-0.55, 0.55, 0.38, 0.92, -0.2, 0.2]] };
 const MUSTER = [['netz+', 'ampere+'], ['ampere-', 'halter1'], ['halter2', 'netz-'], ['volt+', 'halter1'], ['volt-', 'halter2']];
+const KOERPER_KENN = KOERPER;
 const D = 0.055;
-function treffer(teile, kabel) {
+const KOERPER_DRAHT = { ...KOERPER, halter: [sockel(5.3), [-4.9, 4.9, 0.38, 0.72, -0.45, 0.35]] };
+function treffer(teile, kabel, K = KENN, KOERPER = KOERPER_KENN) {
   const f = [];
   K.wege3d(teile, kabel).forEach(({ punkte }, i) => {
     for (const [x, y, z] of punkte) for (const t of teile) for (const [a, b, c, d, e, g] of KOERPER[t]) {
@@ -25,6 +28,12 @@ test('3D: vollständige Schaltungen, auch mit mehreren Kabeln je Buchse', () => 
   assert.deepEqual(treffer(grund, MUSTER), []);
   assert.deepEqual(treffer(alle, [['netz+', 'schalter1'], ['schalter2', 'ampere+'], ['ampere-', 'zusatz1'], ['zusatz2', 'halter1'], ['halter2', 'netz-'], ['volt+', 'halter1'], ['volt-', 'halter2']]), []);
   for (const b of alle.flatMap(t => P.TEILE[t].buchsen)) assert.deepEqual(treffer(alle, paare(alle).filter(p => p.includes(b)).slice(0, 3)), [], b);
+});
+test('3D beim Drahtversuch: kein Kabel durch Geräte oder über den Messdraht', () => {
+  const t = kabel => treffer(beimDraht, kabel, D3, KOERPER_DRAHT);
+  assert.deepEqual(paare(beimDraht).flatMap(p => t([p])), []); assert.deepEqual(treffer(grund, MUSTER, D3, KOERPER_DRAHT), []);
+  assert.deepEqual(t([['netz+', 'schalter1'], ['schalter2', 'ampere+'], ['ampere-', 'halter1'], ['halter2', 'netz-'], ['volt+', 'halter1'], ['volt-', 'halter2']]), []);
+  for (const b of beimDraht.flatMap(x => P.TEILE[x].buchsen)) assert.deepEqual(t(paare(beimDraht).filter(p => p.includes(b)).slice(0, 3)), [], b);
 });
 test('3D: Kabel gehen übereinander statt durcheinander', () => {
   const w = K.wege3d(grund, MUSTER).map(k => k.punkte); let min = 9;

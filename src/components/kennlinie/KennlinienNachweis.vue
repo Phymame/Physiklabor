@@ -1,14 +1,16 @@
 <script setup>
 import { inject } from 'vue';
-import { TEXTE_KENNLINIE as TEXTE } from '../../core/index.js';
-import { komma } from '../../lib/anzeige.js';
+import { genau, komma } from '../../lib/anzeige.js';
 import { BAUTEIL } from '../../lib/kennlinie/konstanten.js';
 import NachweisKopf from '../NachweisKopf.vue';
+import DrahtDiagramm from '../draht/DrahtDiagramm.vue';
 import KennlinienDiagramm from './KennlinienDiagramm.vue';
 import Messplan from './Messplan.vue';
 
 const L = inject('labor');
-const { S, V, teil } = L;
+const { S, TEXTE, V, teil } = L;
+const mitLaenge = teil === 'D';
+const Diagramm = mitLaenge ? DrahtDiagramm : KennlinienDiagramm;
 const antwort = frage => frage.a.find(([wert]) => wert === S.deuten[frage.id])?.[1][0] || '–';
 </script>
 
@@ -23,20 +25,20 @@ const antwort = frage => frage.a.find(([wert]) => wert === S.deuten[frage.id])?.
     </div>
     <div>
       <h3>Diagramm</h3>
-      <KennlinienDiagramm fest />
+      <Diagramm fest />
     </div>
   </div>
 
   <table>
-    <thead><tr><th>{{ BAUTEIL[teil] }}: U in V</th><th>I in mA</th><th>Ablesung</th></tr></thead>
+    <thead><tr><th v-if="mitLaenge">Messdraht: ℓ in cm</th><th>{{ mitLaenge ? '' : `${BAUTEIL[teil]}: ` }}U in V</th><th>I in mA</th><th>Ablesung</th></tr></thead>
     <tbody>
-      <tr v-for="(w, i) in L.werte()" :key="i"><td>{{ komma(w.U) }}</td><td>{{ komma(w.I, w.I % 1 ? 1 : 0) }}</td><td>{{ w.ok ? 'passt' : 'falsch' }}</td></tr>
+      <tr v-for="(w, i) in L.werte()" :key="i"><td v-if="mitLaenge">{{ w.l }}</td><td>{{ genau(w.U) }}</td><td>{{ komma(w.I, w.I % 1 ? 1 : 0) }}</td><td>{{ w.ok ? 'passt' : 'falsch' }}</td></tr>
     </tbody>
   </table>
 
   <h3>Berechnete Widerstände</h3>
   <p v-for="r in L.rechnungen()" :key="r.id">
-    {{ r.name }} ({{ komma(r.wert.U) }} V, {{ komma(r.wert.I, 0) }} mA): {{ S.rechnung[r.id]?.text || '–' }} Ω,
+    {{ r.name }} ({{ mitLaenge ? `${r.wert.l} cm, ` : '' }}{{ genau(r.wert.U) }} V, {{ komma(r.wert.I, 0) }} mA): {{ S.rechnung[r.id]?.text || '–' }} Ω,
     {{ L.rechnungStatus(r) === 'ok' ? 'passt zu den Messwerten' : 'offen oder falsch' }}
   </p>
 

@@ -7,6 +7,7 @@ import { TEXTE_STROMKREIS } from '../../core/index.js';
 import { MIT_TABELLE } from '../../lib/stromkreis/konstanten.js';
 import { neueAuswahl } from '../../lib/unterlagen/druck.js';
 import { UNTERLAGEN } from '../../lib/unterlagen/texte.js';
+import { istMessung } from '../../versuche.js';
 import Icon from '../Icon.vue';
 import Loeschfrage from '../Loeschfrage.vue';
 import NachweisSchritt from '../NachweisSchritt.vue';
@@ -35,7 +36,7 @@ function gemerkt() {
 }
 const { niveau, einfach, gruppen } = gemerkt();
 const vorgabe = { niveau: [1, 2, 3].includes(niveau) ? niveau : 1, einfach: einfach === true };
-const messen = props.versuch.art === 'kennlinie';
+const messen = istMessung(props.versuch);
 const L = (messen ? useMessprotokoll : useProtokoll)({ versuch: props.versuch, stand: props.stand, aufgaben: U.aufbauten.map(a => a.aufgabe), vorgabe });
 const { S, V, t } = L;
 window.labor = L; // für Tests und die Aktualisierung als Artefakt

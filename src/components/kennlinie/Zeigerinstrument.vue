@@ -22,7 +22,7 @@ const striche = Array.from({ length: 31 }, (_, i) => {
   return { wert, gross, pfad: `M${punkt(wert, RADIUS).join(' ')}L${punkt(wert, RADIUS - laenge).join(' ')}`, zahl: punkt(wert, RADIUS + 11) };
 });
 const zeiger = computed(() => punkt(Math.max(-0.05 * props.max, Math.min(1.04 * props.max, props.wert)), RADIUS - 3));
-const zahl = computed(() => `${komma(props.wert, props.max === 15 ? 1 : 0)} ${props.einheit}`);
+const zahl = computed(() => `${komma(props.wert, props.max >= 100 ? 0 : props.max >= 10 ? 1 : 2)} ${props.einheit}`);
 const beschreibung = computed(() => props.name + (props.digital ? `: ${zahl.value}` : ', Zeigeranzeige. Für eine Zahl die Digitalanzeige einschalten.'));
 </script>
 

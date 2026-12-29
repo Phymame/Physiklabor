@@ -1,8 +1,10 @@
 <script setup>
 // Druckfassung des Protokolls mit den Einträgen der Gruppe. Was noch fehlt, bleibt als leeres Feld zum Ausfüllen stehen.
 import { inject } from 'vue';
-import { komma } from '../../lib/anzeige.js';
+import { genauOhneNull, komma } from '../../lib/anzeige.js';
 import { zeilenVon } from '../../lib/protokoll/aufgaben.js';
+import { istMessung } from '../../versuche.js';
+import DrahtDiagramm from '../draht/DrahtDiagramm.vue';
 import KennlinienDiagramm from '../kennlinie/KennlinienDiagramm.vue';
 import BlattProtokoll from './BlattProtokoll.vue';
 import DruckText from './DruckText.vue';
@@ -10,10 +12,11 @@ import LeeresDiagramm from './LeeresDiagramm.vue';
 
 const { versuch, V, U, S, t } = inject('unterlagen');
 const L = inject('labor');
-const messen = versuch.art === 'kennlinie';
+const messen = istMessung(versuch);
 const eintrag = (tabelle, zeile, f) => { const wert = S.beob[tabelle.id][zeile.id][f.id]; return wert ? L.wertText(f, wert) : ''; };
 const spalten = () => Math.max(U.blatt.messwerte, L.werte().length);
-const zahl = (i, groesse) => { const w = L.werte()[i]; return w ? komma(w[groesse], groesse === 'U' ? 2 : 1) : ''; };
+const Diagramm = V.teil === 'D' ? DrahtDiagramm : KennlinienDiagramm;
+const zahl = (i, { id, stellen }) => { const w = L.werte()[i]; return !w ? '' : id === 'l' ? genauOhneNull(w.l) : komma(w[id], stellen); };
 </script>
 
 <template>
@@ -35,22 +38,22 @@ const zahl = (i, groesse) => { const w = L.werte()[i]; return w ? komma(w[groess
           </section>
           <section>
             <h3>Messwerte</h3>
-            <p class="kopfzeile"><span>Aufschrift: {{ S.aufschrift }}</span><span>Höchstspannung: {{ komma(S.umax) }} V</span></p>
+            <p class="kopfzeile"><span>{{ U.blatt.bauteil }}: {{ S.aufschrift }}</span><span>Höchstspannung: {{ komma(S.umax) }} V</span></p>
             <table class="ausfuellen messwerte">
               <tbody>
-                <tr v-for="[g, name] in [['U', 'U in V'], ['I', 'I in mA']]" :key="g"><th scope="row">{{ name }}</th><td v-for="i in spalten()" :key="i">{{ zahl(i - 1, g) }}</td></tr>
+                <tr v-for="g in L.messart.groessen" :key="g.id"><th scope="row">{{ g.kopf }}</th><td v-for="i in spalten()" :key="i">{{ zahl(i - 1, g) }}</td></tr>
               </tbody>
             </table>
             <p v-if="L.auffaellig().length">Passt nicht zu den übrigen Werten: {{ L.auffaelligBei() }}</p>
           </section>
           <section class="diagrammblock">
             <h3>Diagramm</h3>
-            <KennlinienDiagramm v-if="L.gezeichnet()" fest />
+            <Diagramm v-if="L.gezeichnet()" fest />
             <LeeresDiagramm v-else />
           </section>
           <section v-if="L.rechnungen().length">
             <h3>Widerstand berechnen: R = U : I</h3>
-            <p v-for="r in L.rechnungen()" :key="r.id">{{ r.name }} ({{ komma(r.wert.U, 2) }} V, {{ komma(r.wert.I) }} mA): R = {{ S.rechnung[r.id]?.text || '__________' }} Ω</p>
+            <p v-for="r in L.rechnungen()" :key="r.id">{{ r.name }} ({{ V.teil === 'D' ? `${genauOhneNull(r.wert.l)} cm, ` : '' }}{{ komma(r.wert.U, 2) }} V, {{ komma(r.wert.I) }} mA): R = {{ S.rechnung[r.id]?.text || '__________' }} Ω</p>
           </section>
           <p v-if="V.teil === 'L' && S.vergleich">Widerstand im anderen Versuch: {{ S.vergleich }} Ω</p>
         </template>

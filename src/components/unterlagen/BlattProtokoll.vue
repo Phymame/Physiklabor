@@ -2,20 +2,23 @@
 // Protokoll auf Papier: Sicherheit, Freigabe des Aufbaus und Fragen zum Ankreuzen. Beobachtungen, Messwerte und Ergebnis
 // stehen auf dem Arbeitsblatt oder kommen mit den Einträgen der Gruppe über die Slots dazu (ProtokollDruck.vue).
 import { inject } from 'vue';
-import { TEXTE_KENNLINIE, TEXTE_STROMKREIS } from '../../core/index.js';
+import { TEXTE_STROMKREIS } from '../../core/index.js';
 import { fragenZu } from '../../lib/kennlinie/stand.js';
+import { messartZu } from '../../lib/messarten.js';
 import { PROTOKOLL } from '../../lib/protokoll/aufgaben.js';
 import { antwortenZu } from '../../lib/stromkreis/stand.js';
+import { istMessung } from '../../versuche.js';
 import Schaltzeichen from '../stromkreis/Schaltzeichen.vue';
 
 const props = defineProps({ stand: { type: Object, default: null } }); // Einträge der Gruppe, ohne Angabe leer
 const { versuch, V, U, t, titelVon } = inject('unterlagen');
-const messen = versuch.art === 'kennlinie';
+const messen = istMessung(versuch);
+const TEXTE = messen && messartZu(versuch.id).TEXTE;
 const TITEL = { sicher: ['Fragen zur Sicherheit', 'Fragen zur Sicherheit'], zeichen: ['Schaltzeichen', 'Schaltzeichen'] };
 const DEUTEN = ['Deuten', 'Was bedeutet das?'];
 const gruppen = messen
   ? [
-    { titel: ['Vermutung: Die Spannung wird größer. Was passiert?', 'Was glaubt ihr? Die Spannung wird größer. Was passiert?'], fragen: [{ id: 'v', antworten: Object.entries(TEXTE_KENNLINIE.vermutung) }] },
+    { titel: ['Vermutung: ', 'Was glaubt ihr? '].map((anfang, i) => anfang + TEXTE.vermutungsfrage[i]), fragen: [{ id: 'v', antworten: Object.entries(TEXTE.vermutung) }] },
     { titel: DEUTEN, fragen: fragenZu(versuch.id).map(f => ({ id: f.id, text: f.f, antworten: f.a })) },
   ]
   : [...PROTOKOLL[versuch.id].vorher, ...PROTOKOLL[versuch.id].fragen].map(g => ({

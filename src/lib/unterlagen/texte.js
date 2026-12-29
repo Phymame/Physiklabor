@@ -43,7 +43,7 @@ const schalterzeilen = (a, b) => [[a, a], [b, a], [a, b], [b, b]].map(z => [...z
 const AN_AUS = ['Lampe an oder aus?', 'Lampe an oder aus?'];
 
 // ---------- Versuche ----------
-// aufbau.aufgabe: Schaltung aus src/core/stromkreis-physik.js, bei der Kennlinie 'R' oder 'L'
+// aufbau.aufgabe: Schaltung aus src/core/stromkreis-physik.js, bei den Messversuchen 'R', 'L' oder 'D'
 // blatt: Tabellen auf dem Arbeitsblatt. Leere Zellen werden zu Feldern zum Ausfüllen.
 export const UNTERLAGEN = {
   einfach: {
@@ -191,7 +191,7 @@ const MESSEN = [
   ['Lest beide Messgeräte gleichzeitig ab und tragt U und I sofort im Protokoll oder auf dem Arbeitsblatt ein. Achtet auf die Einheit: mA oder A.', 'Lest beide Geräte ab. Schreibt die Zahlen sofort auf. Steht da mA oder A?'],
   ['Dreht am Ende auf 0 zurück und schaltet das Netzgerät aus.', 'Am Ende: Regler auf 0. Netzgerät aus.'],
 ];
-const messblatt = { messwerte: 10, diagramm: true, tabellen: [{ titel: 'Widerstand berechnen: R = U : I', kopf: [['Messwert', 'Messwert'], ['U in V', 'U in V'], ['I in A', 'I in A'], ['R in Ω', 'R in Ω']], zeilen: [['bei kleiner Spannung', '', '', ''], ['bei großer Spannung', '', '', '']] }] };
+const messblatt = { messwerte: 10, zeilen: ['U in V', 'I in mA'], bauteil: 'Bauteil und Aufschrift', diagramm: true, tabellen: [{ titel: 'Widerstand berechnen: R = U : I', kopf: [['Messwert', 'Messwert'], ['U in V', 'U in V'], ['I in A', 'I in A'], ['R in Ω', 'R in Ω']], zeilen: [['bei kleiner Spannung', '', '', ''], ['bei großer Spannung', '', '', '']] }] };
 
 UNTERLAGEN['kennlinie-widerstand'] = {
   material: [...NETZ, { id: 'widerstand', name: 'Widerstand 100 bis 220 Ω', anzahl: 1, hinweis: '2 W belastbar, sonst Höchstspannung senken' }, kabel(5)],
@@ -214,5 +214,57 @@ UNTERLAGEN['kennlinie-lampe'] = {
     vorbereitung: [ORDNUNG, 'Höchstspannung festlegen: höchstens die Nennspannung auf dem Lampensockel. An die Tafel schreiben.', 'Das Protokoll in der App geht von Lampen mit 12 V / 0,1 A aus. Bei anderer Nennspannung muss die Gruppe die Höchstspannung dort senken. Das Diagramm reicht bis 150 mA.', 'LED-Lampen aussortieren, sie zeigen eine andere Kennlinie.', 'Sicherungen der Amperemeter prüfen und Ersatz bereitlegen.', 'Zum Vergleich die Kennlinie des Widerstands bereithalten, am besten aus der Stunde davor.'],
     erwartung: ['Die Kennlinie steigt zuerst steil und wird dann flacher.', 'Der berechnete Widerstand ist bei großer Spannung deutlich größer, weil der Draht heiß wird.'],
     typisch: ['Zu schnell gemessen: Der Draht braucht nach jeder Änderung einen Moment, bis die Anzeige ruhig ist.', 'Zu wenige Werte bei kleiner Spannung: Die Krümmung ist dann kaum zu sehen.'],
+  },
+};
+
+// ---------- Draht ----------
+// Annahme: Konstantandraht 0,1 mm, 62 Ω je Meter. Bei 1,5 V bleibt die Stromstärke ab 15 cm unter 200 mA.
+const VOLT_2 = { ...NETZ[1], hinweis: 'Gleichspannung (DC), Messbereich 2 V, sonst 20 V' };
+UNTERLAGEN.drahtlaenge = {
+  material: [
+    { ...NETZ[0], hinweis: 'Gleichspannung (DC), etwa 1,5 V, oder eine Batterie mit 1,5 V' }, VOLT_2, NETZ[2],
+    { id: 'draht', name: 'Konstantandraht, 0,1 mm dick, gut 1 m lang', anzahl: 1, hinweis: 'ohne Isolierung, gerade gespannt' },
+    { id: 'meterstab', name: 'Meterstab', anzahl: 1, hinweis: 'aus Holz oder Kunststoff, nicht aus Metall' },
+    { id: 'klemme', name: 'Krokodilklemmen', anzahl: 2 }, kabel(5),
+  ],
+  sicherheit: [
+    ...SICHER_NETZ,
+    ['Stellt höchstens 1,5 V ein und klemmt nie weniger als 20 cm Draht ein. Kurze Stücke lassen zu viel Strom durch und werden heiß.', 'Nur 1,5 V. Nie weniger als 20 cm Draht. Kurzer Draht wird heiß!'],
+    ['Fasst den Draht nicht an, solange Strom fließt. Achtet auf die Enden: Der dünne Draht kann stechen.', 'Draht nicht anfassen, wenn Strom fließt. Die Enden können stechen.'],
+  ],
+  aufbauten: [{ aufgabe: 'D', schritte: [
+    ['Spannt den Draht gerade am Meterstab entlang und klebt die Enden fest. Er darf sich nicht selbst berühren.', 'Draht gerade an den Meterstab kleben. Er darf keine Schleife haben.'],
+    ['Schaltet das Netzgerät aus und dreht den Regler auf 0.', 'Netzgerät aus. Regler auf 0.'],
+    ['Setzt eine Klemme fest bei 0 cm an, die andere bei 100 cm. Die zweite Klemme verschiebt ihr später.', 'Eine Klemme bei 0 cm. Die bleibt da. Die andere bei 100 cm. Die verschiebt ihr später.'],
+    ['Baut den Stromkreis: Pluspol, Amperemeter, Klemme bei 0 cm, zweite Klemme, Minuspol.', 'Baut den Kreis mit 3 Kabeln: Plus, Amperemeter, Draht, Minus.'],
+    ['Schließt das Voltmeter mit zwei Kabeln an die beiden Klemmen an.', 'Dann das Voltmeter: 2 Kabel an die 2 Klemmen.'],
+    ['Stellt das Voltmeter auf 2 V (sonst 20 V) Gleichspannung und das Amperemeter auf 200 mA Gleichstrom. Beim Amperemeter steckt ihr die Kabel in COM und mA.', 'Voltmeter: 2 V oder 20 V. Amperemeter: 200 mA. Beim Amperemeter: Kabel in COM und mA.'],
+    ['Lasst den Aufbau prüfen. Schaltet erst dann das Netzgerät ein und stellt etwa 1,5 V ein.', 'Zeigt den Aufbau eurer Lehrkraft. Dann Netzgerät an. Dreht auf etwa 1,5 V.'],
+  ] }],
+  durchfuehrung: [
+    ['Beginnt mit 100 cm. Lest beide Messgeräte gleichzeitig ab und tragt ℓ, U und I sofort ein. Achtet auf die Einheit: mA oder A.', 'Beginnt mit 100 cm. Lest beide Geräte ab. Schreibt alle 3 Zahlen sofort auf. Steht da mA oder A?'],
+    ['Schaltet das Netzgerät aus, setzt die zweite Klemme bei 80 cm an und messt wieder. Danach 60, 40 und 20 cm.', 'Netzgerät aus. Klemme auf 80 cm. Netzgerät an. Messen. Dann 60, 40 und 20 cm.'],
+    ['Verändert nur die Länge. Die Spannung soll bei jeder Messung gleich sein, dreht sie wenn nötig nach.', 'Ändert nur die Länge. Die Spannung bleibt gleich. Ist sie anders? Dann dreht nach.'],
+    ['Dreht am Ende auf 0 zurück und schaltet das Netzgerät aus.', 'Am Ende: Regler auf 0. Netzgerät aus.'],
+  ],
+  fehler: [...FEHLER_MESSEN,
+    [['Die Werte schwanken stark.', 'Die Zahlen springen.'], ['Die Klemme hat keinen guten Kontakt. Setzt sie neu an und wischt den Draht dort ab.', 'Die Klemme sitzt schlecht. Macht sie neu fest.']],
+  ],
+  blatt: {
+    ...messblatt, messwerte: 7, zeilen: ['ℓ in cm', 'U in V', 'I in mA', 'R in Ω'], bauteil: 'Material und Dicke des Drahtes',
+    rechnung: ['Berechne für jede Länge den Widerstand: R = U : I. Rechne I vorher in Ampere um.', 'Rechne für jede Länge: R = U : I. Mache aus mA zuerst A.'],
+    tabellen: [],
+  },
+  lehrkraft: {
+    vorbereitung: [
+      'Vorab einen Aufbau mit den eigenen Geräten testen und die Stromstärke bei 20 cm messen. Sie muss unter dem Messbereich und unter dem Wert bleiben, den Draht und Messgerät vertragen.',
+      'Drahtstücke von etwa 110 cm zuschneiden, damit sich die Enden festkleben lassen.',
+      'Konstantan verwenden: Sein Widerstand ändert sich beim Erwärmen kaum. Kupferdraht hat viel zu wenig Widerstand, das wäre fast ein Kurzschluss.',
+      'Ist nur dickerer Draht da, zuerst mit der Tabelle prüfen. Das Protokoll nimmt Werte bis 3 V und 1000 mA an. Über 200 mA braucht das Amperemeter den Messbereich 10 A und ist dann ungenauer.',
+      'Sicherungen der Amperemeter prüfen und Ersatz bereitlegen.',
+    ],
+    tabelle: { kopf: ['Konstantandraht', 'Widerstand je Meter', 'Strom bei 1,5 V und 20 cm'], zeilen: [['0,1 mm', '62 Ω', '120 mA'], ['0,2 mm', '16 Ω', '480 mA'], ['0,3 mm', '6,9 Ω', '1080 mA']] },
+    erwartung: ['Die Punkte liegen auf einer Geraden durch den Ursprung: Doppelte Länge bedeutet doppelten Widerstand.', 'Bei Konstantan mit 0,1 mm Dicke sind es etwa 12 Ω bei 20 cm und 62 Ω bei 100 cm.'],
+    typisch: ['Spannung und Länge gleichzeitig verändert: R stimmt trotzdem, aber der Vergleich der Stromstärken ist nicht fair.', 'mA nicht in A umgerechnet: R ist dann um den Faktor 1000 zu klein.', 'Die Länge wird vom Rand des Meterstabs statt von der ersten Klemme an gemessen.', 'Bei kurzen Stücken fällt der Übergangswiderstand der Klemmen stärker ins Gewicht.'],
   },
 };

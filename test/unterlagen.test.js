@@ -4,10 +4,10 @@ const laden = async () => ({ ...await import('../src/lib/unterlagen/texte.js') }
 
 test('Material passt zu den Schaltungen der Simulation', async () => {
   const { UNTERLAGEN } = await laden();
-  assert.equal(Object.keys(UNTERLAGEN).length, 7);
+  assert.equal(Object.keys(UNTERLAGEN).length, 8);
   const anzahl = (u, id) => u.material.find(m => m.id === id)?.anzahl || 0;
   for (const [id, u] of Object.entries(UNTERLAGEN)) {
-    if (id.startsWith('kennlinie')) { assert.equal(anzahl(u, 'kabel'), 5); continue; }
+    if (/^(kennlinie|draht)/.test(id)) { assert.equal(anzahl(u, 'kabel'), 5); continue; }
     const aufgaben = u.aufbauten.map(a => S.AUFGABEN[a.aufgabe]), max = f => Math.max(...aufgaben.map(f));
     const zahl = art => max(a => a.teile.filter(t => t.startsWith(art)).length);
     assert.equal(anzahl(u, 'kabel'), max(a => a.muster.length), id + ': Kabel');

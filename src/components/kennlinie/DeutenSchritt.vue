@@ -1,12 +1,11 @@
 <script setup>
 import { inject } from 'vue';
-import { TEXTE_KENNLINIE as TEXTE } from '../../core/index.js';
 import Auswahlfrage from '../Auswahlfrage.vue';
 import Freitext from '../Freitext.vue';
 import Rueckmeldung from '../Rueckmeldung.vue';
 
 const L = inject('labor');
-const { S, teil } = L;
+const { S, TEXTE, teil } = L;
 </script>
 
 <template>

@@ -11,7 +11,7 @@ const TEILE = {
   schalter: { name: 'Schalter',         buchsen: ['schalter1', 'schalter2'] },
   zusatz: { name: 'Zusatzwiderstand',   buchsen: ['zusatz1', 'zusatz2'] },
 };
-const U_MAX = 12.4, I_SICHERUNG = 0.6;
+const U_MAX = 12.4, U_MAX_DRAHT = 3, I_SICHERUNG = 0.6; // beim dünnen Draht ist das Netzgerät auf 3 V begrenzt
 const R_NETZ = 0.1, R_AMPERE = 0.1, R_VOLT = 1e7, R_ZUSATZ = 100;
 
 // Aus dem Startcode entstehen feste Bauteilwerte und kleine Messabweichungen.
@@ -25,6 +25,7 @@ function bauteile(code) {
   const r = [100, 120, 150, 180, 220][Math.floor(hash(code + 'R') * 5)];
   return {
     R: r * (0.98 + 0.04 * hash(code + 'Rt')),
+    draht: 56 + 14 * hash(code + 'D'), // Ω je Meter: Konstantandraht, etwa 0,1 mm dick (im Mittel 62 Ω/m)
     lampe: { I12: 0.088 + 0.024 * hash(code + 'L'), n: 0.52 + 0.06 * hash(code + 'n') },
   };
 }
@@ -56,7 +57,7 @@ function gauss(A, b) {
 }
 
 // Knotenpotenzialverfahren für beliebige Verkabelungen.
-// s: { teile:[…], kabel:[[a,b]…], prueffling:'R'|'L', regler:0..100, schalterZu:bool, code }
+// s: { teile:[…], kabel:[[a,b]…], prueffling:'R'|'L'|'D', regler:0..100, schalterZu:bool, code, laenge: cm, nur beim Draht }
 function loese(s) {
   const bt = bauteile(s.code), eltern = {};
   const find = x => eltern[x] === x ? x : (eltern[x] = find(eltern[x]));
@@ -65,13 +66,13 @@ function loese(s) {
   const idx = {}; let n = 0;
   for (const b in eltern) { const w = find(b); if (!(w in idx)) idx[w] = n++; }
   const k = b => idx[find(b)], hat = t => s.teile.includes(t);
-  const E = U_MAX * s.regler / 100;
+  const E = (s.prueffling === 'D' ? U_MAX_DRAHT : U_MAX) * s.regler / 100;
   let rl = 60, v = [];
   const zweige = () => {
     const z = [];
     if (hat('ampere')) z.push(['ampere', R_AMPERE]);
     if (hat('volt')) z.push(['volt', R_VOLT]);
-    if (hat('halter')) z.push(['halter', s.prueffling === 'R' ? bt.R : rl]);
+    if (hat('halter')) z.push(['halter', { R: bt.R, L: rl, D: bt.draht * s.laenge / 100 }[s.prueffling]]);
     if (hat('zusatz')) z.push(['zusatz', R_ZUSATZ]);
     if (hat('schalter') && s.schalterZu) z.push(['schalter', 0.01]);
     return z;
@@ -106,7 +107,7 @@ function loese(s) {
 function anzeige(s) {
   const l = loese(s);
   if (l.sicherung) return { U: 0, I: 0, sicherung: true, P: 0 };
-  const w = m => 1 + 0.02 * (hash(s.code + s.prueffling + s.regler + m) - 0.5);
+  const w = m => 1 + 0.02 * (hash(s.code + s.prueffling + (s.prueffling === 'D' ? s.laenge + '/' : '') + s.regler + m) - 0.5);
   return {
     U: (l.spannung.volt || 0) * w('U'), I: (l.strom.ampere || 0) * 1000 * w('I'), sicherung: false,
     P: Math.abs((l.spannung.halter || 0) * (l.strom.halter || 0)),
@@ -134,7 +135,7 @@ function pruefeAufbau(s) {
 }
 
 const TOL_U = 0.3, TOL_I = 3;
-const richtigAbgelesen = (w, z) => ({ U: Math.abs(w.U - z.U) <= TOL_U, I: Math.abs(w.I - z.I) <= TOL_I });
+const richtigAbgelesen = (w, z, tolU = TOL_U, tolI = TOL_I) => ({ U: Math.abs(w.U - z.U) <= tolU, I: Math.abs(w.I - z.I) <= tolI });
 
 // Messreihe: mindestens 6 gültige Werte, unten und oben gemessen, keine großen Lücken.
 function pruefeReihe(werte) {
@@ -150,6 +151,18 @@ function pruefeReihe(werte) {
   };
 }
 
+// Messreihe am Draht: mindestens 5 Längen, kurz und lang, keine großen Lücken, immer (fast) dieselbe Spannung.
+function pruefeLaengen(werte) {
+  const g = werte.filter(w => w.ok), l = g.map(w => w.l).sort((a, b) => a - b), u = g.map(w => w.U).sort((a, b) => a - b);
+  const versch = l.filter((x, i) => !i || x - l[i - 1] >= 3), bis = versch.at(-1) || 0;
+  const luecke = Math.max(0, ...versch.slice(1).map((x, i) => x - versch[i]));
+  return {
+    anzahl: versch.length, bis, genug: versch.length >= 5, unten: versch.length > 0 && versch[0] <= 30, oben: bis >= 90,
+    luecken: versch.length > 1 && luecke <= 30, fair: u.length > 1 && u.at(-1) - u[0] <= 0.1 * u[u.length >> 1] + 0.05,
+    get ok() { return this.genug && this.unten && this.oben && this.luecken && this.fair; },
+  };
+}
+
 // Vergleicht den berechneten Widerstand mit den eigenen Messwerten.
 function pruefeR(eingabe, U, ImA) {
   const soll = U / (ImA / 1000);
@@ -161,6 +174,6 @@ function pruefeR(eingabe, U, ImA) {
   return 'falsch';
 }
 
-root.Physik = { gauss, TEILE, U_MAX, hash, bauteile, lampenstrom, loese, anzeige, pruefeAufbau, richtigAbgelesen, pruefeReihe, pruefeR };
+root.Physik = { gauss, TEILE, U_MAX, hash, bauteile, lampenstrom, loese, anzeige, pruefeAufbau, richtigAbgelesen, pruefeReihe, pruefeLaengen, pruefeR };
 if (typeof module !== 'undefined') module.exports = root.Physik;
 })(typeof window !== 'undefined' ? window : globalThis);

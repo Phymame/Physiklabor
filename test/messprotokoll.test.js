@@ -24,7 +24,7 @@ test('Messreihe: 7 Werte bis zur Höchstspannung, der Vorschlag führt dorthin',
   for (const teil of ['R', 'L']) for (const umax of [4, 6, 12]) {
     const S = messstandFuer(ID[teil], VORGABE).neu(); S.umax = umax; const P = erstelleMesspruefstand(S, teil, []);
     assert.equal(P.messreihe().ok, false);
-    for (let n = 0; P.naechsteSpannung() !== undefined; n++) { assert.ok(n < 10); S.werte[teil].push({ U: P.naechsteSpannung(), I: 1, ok: true }); }
+    for (let n = 0; P.naechsterWert() !== undefined; n++) { assert.ok(n < 10); S.werte[teil].push({ U: P.naechsterWert(), I: 1, ok: true }); }
     assert.ok(P.messreihe().ok, `${teil} bis ${umax} V`);
   }
 });

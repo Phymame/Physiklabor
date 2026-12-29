@@ -4,9 +4,11 @@ import './physik.js';
 import './kabelweg.js';
 import './stromkreis-physik.js';
 import './kennlinie-texte.js';
+import './draht-texte.js';
 import './stromkreis-texte.js';
 import './szene.js';
 
 export const { Physik, Kabelweg, Stromkreis, KABELFARBEN, baueSzene } = window;
 export const TEXTE_KENNLINIE = window.TEXTE;
+export const TEXTE_DRAHT = window.TEXTE_DRAHT;
 export const TEXTE_STROMKREIS = window.TEXTE7;

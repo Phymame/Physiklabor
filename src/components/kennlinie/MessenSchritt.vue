@@ -1,13 +1,12 @@
 <script setup>
 import { computed, inject, nextTick, ref } from 'vue';
-import { TEXTE_KENNLINIE as TEXTE } from '../../core/index.js';
 import Meldung from '../Meldung.vue';
 import Rueckmeldung from '../Rueckmeldung.vue';
 import Messreihe from './Messreihe.vue';
 import Zeigerinstrument from './Zeigerinstrument.vue';
 
 const L = inject('labor');
-const { S, anzeige } = L;
+const { S, TEXTE, anzeige } = L;
 const eingabe = ref({ U: '', I: '' });
 const feldU = ref(null);
 
@@ -40,7 +39,7 @@ async function mitEnter() {
     <Zeigerinstrument name="Voltmeter" einheit="V" :max="15" :wert="anzeige.U" :digital="S.digital" />
     <Zeigerinstrument name="Amperemeter" einheit="mA" :max="150" :wert="anzeige.I" :digital="S.digital" />
   </div>
-  <p v-if="S.niveau === 1 && L.naechsteSpannung() !== undefined">Nächster Wert: <b>ungefähr {{ L.naechsteSpannung() }} V</b></p>
+  <p v-if="S.niveau === 1 && L.naechsterWert() !== undefined">Nächster Wert: <b>ungefähr {{ L.naechsterWert() }} V</b></p>
   <div class="zeile">
     <label for="eU">U in V<input id="eU" ref="feldU" v-model="eingabe.U" type="text" inputmode="decimal" autocomplete="off" @keydown.enter="mitEnter"></label>
     <label for="eI">I in mA<input id="eI" v-model="eingabe.I" type="text" inputmode="decimal" autocomplete="off" @keydown.enter="mitEnter"></label>

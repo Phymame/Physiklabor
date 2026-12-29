@@ -8,16 +8,18 @@ import Schaltplan from '../Schaltplan.vue';
 const props = defineProps({
   teile: { type: Array, required: true },
   kabel: { type: Array, required: true },
-  bauteil: { type: String, required: true }, // R oder L
+  bauteil: { type: String, required: true }, // R, L oder D
+  laenge: { type: Number, default: 0 }, // eingestellte Länge des Drahts in cm
   schalterZu: { type: Boolean, default: true },
   bedienbar: { type: Boolean, default: false },
 });
 const L = inject('labor');
+const namen = L.messart?.BUCHSEN || BUCHSEN; // auf leeren Druckzetteln ohne Angaben zum Versuch
 
 const hat = geraet => props.teile.includes(geraet);
 const wege = computed(() => ANORDNUNG.wege2d(props.teile, props.kabel));
 const buchsen = computed(() => props.teile.flatMap(g => Physik.TEILE[g].buchsen).map(id => ({
-  id, name: BUCHSEN[id], ort: ANORDNUNG.P2[id], kabel: props.kabel.filter(k => k.includes(id)).length,
+  id, name: namen[id], ort: ANORDNUNG.P2[id], kabel: props.kabel.filter(k => k.includes(id)).length,
 })));
 </script>
 
@@ -43,6 +45,10 @@ const buchsen = computed(() => props.teile.flatMap(g => Physik.TEILE[g].buchsen)
       <g v-if="hat('halter') && bauteil === 'R'">
         <path d="M230 295h35M335 295h35" /><rect x="265" y="282" width="70" height="26" />
         <text x="300" y="272" v-bind="schrift(17)">Widerstand</text>
+      </g>
+      <g v-if="hat('halter') && bauteil === 'D'">
+        <path d="M230 295h35M335 295h35" /><rect x="265" y="282" width="70" height="26" />
+        <text x="300" y="272" v-bind="schrift(17)">{{ laenge ? `Draht, ${laenge} cm` : 'Messdraht' }}</text>
       </g>
       <g v-if="hat('halter') && bauteil === 'L'">
         <path d="M230 295h48M322 295h48M284 279l32 32M316 279l-32 32" /><circle cx="300" cy="295" r="22" />

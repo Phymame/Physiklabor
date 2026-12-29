@@ -14,6 +14,14 @@ const ORT = {
   schalter: { typ: 'schalter', x: 4.1,  z: -1.5, b: seite(0.8), f: [-1.3, 1.3, -0.55, 0.55] },
   zusatz:   { typ: 'zusatz', x: 0,    z: -0.5, b: seite(1.0), f: [-1.3, 1.3, -0.55, 0.55] },
 };
+// Drahtversuch: Der Messdraht ist lang und liegt vorn, die Messgeräte stehen dahinter.
+const ORT_DRAHT = {
+  netz:     { ...ORT.netz, z: -3.4 },
+  ampere:   { ...ORT.ampere, x: -4.2, z: -0.7 },
+  volt:     { ...ORT.volt, x: 0, z: 0.7 },
+  halter:   { typ: 'draht', x: 0, z: 3.5, b: seite(4.95), f: [-5.3, 5.3, -0.6, 0.6] },
+  schalter: { ...ORT.schalter, x: 4.2, z: -0.9 },
+};
 const RAND = 0.2, STECKER = 0.3, BODEN = 0.07;
 
 // Schneidet die Strecke p–q das Innere des Rechtecks?
@@ -136,6 +144,7 @@ function rechne2d({ TEILE, P2, SYMBOL, XS, YS, senkrecht }, teile, kabel) {
 
 // plan: { TEILE, ORT, P2, SYMBOL, XS, YS, senkrecht(buchse) }
 const mache = plan => ({ ...plan, wege3d: (t, k) => rechne3d(plan, t, k), wege2d: (t, k) => rechne2d(plan, t, k) });
-root.Kabelweg = { mache, schneidet, kennlinie: TEILE => mache({ TEILE, ORT, P2, SYMBOL, XS, YS, senkrecht: id => /^(ampere|schalter)/.test(id) }) };
+const messplan = ORT => TEILE => mache({ TEILE, ORT, P2, SYMBOL, XS, YS, senkrecht: id => /^(ampere|schalter)/.test(id) });
+root.Kabelweg = { mache, schneidet, kennlinie: messplan(ORT), draht: messplan(ORT_DRAHT) };
 if (typeof module !== 'undefined') module.exports = root.Kabelweg;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,9 +1,7 @@
 <script setup>
-// Protokoll einer echten Kennlinie: vermuten, Aufbau bestätigen, messen, auswerten, deuten
+// Protokoll eines echten Messversuchs: vermuten, Aufbau bestätigen, messen, auswerten, deuten
 import { computed, inject } from 'vue';
-import { TEXTE_KENNLINIE as TEXTE } from '../../core/index.js';
 import { BAUTEIL } from '../../lib/kennlinie/konstanten.js';
-import { GRENZEN } from '../../lib/protokoll/messstand.js';
 import Auswahlfrage from '../Auswahlfrage.vue';
 import DeutenSchritt from '../kennlinie/DeutenSchritt.vue';
 import MessAuswertung from './MessAuswertung.vue';
@@ -11,7 +9,8 @@ import MessTabelle from './MessTabelle.vue';
 
 defineEmits(['nachweis']);
 const L = inject('labor');
-const { S, V, t, teil } = L;
+const { S, TEXTE, V, t, teil, messart } = L;
+const { grenzen } = messart.echt;
 const antworten = computed(() => Object.entries(TEXTE.vermutung).map(([wert, text]) => [wert, t(text)]));
 const eigenerR = L.eigenerWiderstand();
 </script>
@@ -22,15 +21,15 @@ const eigenerR = L.eigenerWiderstand();
 
   <section>
     <h3>{{ t(['Eure Vermutung', 'Was glaubt ihr?']) }}</h3>
-    <Auswahlfrage :name="'v' + teil" :frage="`${BAUTEIL[teil]}: Die Spannung wird größer. Was passiert?`" :antworten="antworten" :gewaehlt="S.vermutung[teil]" @waehle="S.vermutung[teil] = $event" />
+    <Auswahlfrage :name="'v' + teil" :frage="`${BAUTEIL[teil]}: ${t(TEXTE.vermutungsfrage)}`" :antworten="antworten" :gewaehlt="S.vermutung[teil]" @waehle="S.vermutung[teil] = $event" />
     <label for="warum">{{ S.niveau === 1 ? 'Begründung (freiwillig). Satzanfang: „Wir vermuten das, weil …“' : 'Begründet eure Vermutung' }}</label>
     <textarea id="warum" v-model="S.warum"></textarea>
   </section>
 
   <section class="sicherheit">
     <h3>Vor dem Einschalten</h3>
-    <label class="bestaetigung" for="umax"><input id="umax" type="number" :min="GRENZEN.umaxMin" :max="GRENZEN.umaxMax" step="0.5" :value="S.umax" @change="L.setzeUmax($event.target.value); $event.target.value = S.umax"><span>{{ t(['Volt Höchstspannung. Fragt eure Lehrkraft, ob das zu eurem Bauteil passt.', 'Volt, nicht mehr. Fragt eure Lehrkraft: Stimmt das?']) }}</span></label>
-    <label for="aufschrift">{{ t(['Aufschrift auf dem Bauteil', 'Was steht auf dem Bauteil?']) }}<input id="aufschrift" v-model="S.aufschrift" type="text" maxlength="40" autocomplete="off" :placeholder="teil === 'R' ? 'zum Beispiel 100 Ω, 2 W' : 'zum Beispiel 12 V / 0,1 A'"></label>
+    <label class="bestaetigung" for="umax"><input id="umax" type="number" :min="grenzen.umaxMin" :max="grenzen.umaxMax" step="0.5" :value="S.umax" @change="L.setzeUmax($event.target.value); $event.target.value = S.umax"><span>{{ t(['Volt Höchstspannung. Fragt eure Lehrkraft, ob das zu eurem Bauteil passt.', 'Volt, nicht mehr. Fragt eure Lehrkraft: Stimmt das?']) }}</span></label>
+    <label for="aufschrift">{{ t(TEXTE.echt.aufschrift) }}<input id="aufschrift" v-model="S.aufschrift" type="text" maxlength="40" autocomplete="off" :placeholder="'zum Beispiel ' + { R: '100 Ω, 2 W', L: '12 V / 0,1 A', D: 'Konstantan, 0,1 mm' }[teil]"></label>
     <label class="bestaetigung"><input id="gelesen" v-model="S.gelesen" type="checkbox"><span>{{ t(['Wir haben die Sicherheitshinweise gelesen.', 'Wir kennen die Regeln zur Sicherheit.']) }}</span></label>
     <label class="bestaetigung"><input id="gesehen" v-model="S.gesehen" type="checkbox"><span>{{ t(['Unsere Lehrkraft hat den Aufbau und die Höchstspannung gesehen.', 'Unsere Lehrkraft war da und hat geschaut: Aufbau und Volt.']) }}</span></label>
   </section>

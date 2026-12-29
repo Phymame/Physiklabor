@@ -1,7 +1,7 @@
 import { Kabelweg, Physik } from '../../core/index.js';
 
-export const BAUTEIL = { R: 'Widerstand', L: 'Glühlampe' };
-export const FARBE = { R: '#1746d1', L: '#c01530' };
+export const BAUTEIL = { R: 'Widerstand', L: 'Glühlampe', D: 'Messdraht' };
+export const FARBE = { R: '#1746d1', L: '#c01530', D: '#0b6e4f' };
 export const BUCHSEN = {
   'netz+': 'Netzgerät (+)', 'netz-': 'Netzgerät (–)', 'ampere+': 'Amperemeter (+)', 'ampere-': 'Amperemeter (–)',
   'volt+': 'Voltmeter (+)', 'volt-': 'Voltmeter (–)', halter1: 'Bauteil links', halter2: 'Bauteil rechts',
@@ -10,6 +10,7 @@ export const BUCHSEN = {
 export const GRUNDTEILE = ['netz', 'ampere', 'volt', 'halter'];
 export const MUSTERKABEL = [['netz+', 'ampere+'], ['ampere-', 'halter1'], ['halter2', 'netz-'], ['volt+', 'halter1'], ['volt-', 'halter2']];
 export const ACHSEN = { U: 'Spannung U in V', I: 'Stromstärke I in mA', R: 'Widerstand R in Ω', t: 'Zeit t in s' };
+export const ACHSKURZ = { U: 'U in V', I: 'I in mA', R: 'R in Ω', t: 't in s', l: 'ℓ in cm' };
 export const FEHLERKURZ = {
   fehlt_netz: 'Netzgerät fehlte', fehlt_halter: 'Bauteil fehlte', fehlt_ampere: 'Amperemeter fehlte', fehlt_volt: 'Voltmeter fehlte',
   kurzschluss: 'Kurzschluss', offen: 'Stromkreis offen',
@@ -24,5 +25,8 @@ export const SCHRITTE = [
   { art: 'deuten', name: 'Deuten', titel: 'Was bedeutet das Ergebnis?' },
   { art: 'nachweis', name: 'Nachweis', titel: 'Dein Versuchsnachweis' },
 ];
+
+// Beim Drahtversuch heißen zwei Schritte anders.
+export const SCHRITTE_DRAHT = SCHRITTE.map(s => ({ ...s, titel: { messen: 'Miss verschiedene Längen', auswerten: 'Rechne und zeichne' }[s.art] || s.titel }));
 
 export const ANORDNUNG = Kabelweg.kennlinie(Physik.TEILE); // Orte und Kabelwege für 3D und Schaltplan

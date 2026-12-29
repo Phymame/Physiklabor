@@ -63,6 +63,15 @@ window.TEXTE = {
     ampere_pol: ['Das Amperemeter ist verpolt: Der Zeiger schlägt in die falsche Richtung aus. Plus zeigt zum Pluspol.', 'Beim Amperemeter sind Plus und Minus vertauscht.'],
     volt_pol: ['Das Voltmeter ist verpolt: Der Zeiger schlägt in die falsche Richtung aus.', 'Beim Voltmeter sind Plus und Minus vertauscht.'],
   },
+  // Echter Versuch
+  echt: {
+    messen: ['Stellt die Spannung ein, lest beide Messgeräte gleichzeitig ab und tragt die Werte sofort ein.', 'Spannung einstellen. Beide Geräte ablesen. Zahlen gleich hier eintragen.'],
+    nochNichts: ['Hier zeichnet ihr eure Kennlinie, sobald ihr gemessen habt.', 'Zuerst messen. Dann zeichnet ihr hier.'],
+    aufschrift: ['Aufschrift auf dem Bauteil', 'Was steht auf dem Bauteil?'],
+    achsen: ['Beschrifte die Achsen: Spannung U nach rechts, Stromstärke I nach oben. Wähle die Einteilung passend zu deinen Werten.', 'Spannung U nach rechts. Stromstärke I nach oben. Schreibe die Zahlen an die Achsen.'],
+    auftrag: ['Baut eine Schaltung, mit der ihr Spannung und Stromstärke am Bauteil gleichzeitig messt.', 'Baut den Stromkreis. Messt am Bauteil Volt und Ampere.'],
+  },
+  vermutungsfrage: ['Die Spannung wird größer. Was passiert?', 'Die Spannung wird größer. Was passiert?'],
   vermutung: {
     prop: ['Doppelte Spannung, doppelte Stromstärke', 'Doppelte Spannung, doppelter Strom'],
     flach: ['Die Stromstärke steigt, aber immer langsamer', 'Der Strom wird größer, aber immer langsamer'],

@@ -6,6 +6,7 @@ import SchrittKopf from './SchrittKopf.vue';
 import TischAnsicht from './TischAnsicht.vue';
 import TischKarte from './TischKarte.vue';
 import VersuchKopf from './VersuchKopf.vue';
+import draht from './draht/index.js';
 import kennlinie from './kennlinie/index.js';
 import stromkreis from './stromkreis/index.js';
 
@@ -14,7 +15,7 @@ const props = defineProps({
   stand: { type: Object, default: null },
 });
 
-const { useLabor, schritte, Tischplan, Diagramm } = { kennlinie, stromkreis }[props.versuch.art];
+const { useLabor, schritte, Tischplan, Diagramm } = { draht, kennlinie, stromkreis }[props.versuch.art];
 const L = useLabor({ versuch: props.versuch.id, stand: props.stand });
 provide('labor', L);
 
