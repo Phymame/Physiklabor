@@ -50,7 +50,7 @@ async function lauf(br, url, niveau) {
     await lade('a.html', datei); await s.waitForSelector('.meldung.fehler'); ok(true, N + 'andere Versuche lehnen die Datei ab');
     await s.evaluate(() => { location.hash = 'drahtlaenge'; }); await s.waitForFunction(() => document.querySelector('#app').dataset.seite === 'drahtlaenge'); await klick('#einstellungen');
     const boese = { ...vorher, laenge: '<b>', regler: 1e9, niveau: 2, kabel: 7, werte: { D: [{ l: '<i>', U: 1, I: 1, ok: true }, { U: 1, I: 2 }, null] }, aufbau: { fehler: ['toString'] } };
-    await lade('b.html', Buffer.from(`<script id="daten" type="application/json">${JSON.stringify(boese).replace(/</g, '\\u003c')}</script>`)); await s.waitForFunction(() => labor.S.kabel.length === 0); ok(await s.evaluate(() => [labor.S.laenge, labor.S.regler, labor.S.werte.D.length].join()) === '20,100,0', N + 'manipulierte Datei wird bereinigt');
+    await lade('b.html', Buffer.from(`<script id="daten" type="application/json">${JSON.stringify(boese).replace(/</g, '\\u003c')}</script>`)); await s.waitForFunction(() => labor.S.regler === 100); ok(await s.evaluate(() => [labor.S.laenge, labor.S.regler, labor.S.werte.D.length].join()) === '20,100,0', N + 'manipulierte Datei wird bereinigt');
     await klick('#einstellungen'); await lade('c.html', datei); await s.waitForFunction(() => labor.S.werte.D.length === 5); ok(JSON.stringify((await S()).werte) === JSON.stringify(vorher.werte) && (await S()).schritt === 3, N + 'Stand auf neuem Gerät fortgesetzt');
   }
 

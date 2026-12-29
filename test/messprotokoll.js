@@ -19,7 +19,7 @@ mitApp(async ({ browser: br, adresse: url }) => {
   const vorher = await lager('physiklabor-kennlinie-lampe-1'); await s.click('#einstellungen'); const simDatei = await speichere('#zwischenstand'); let datei;
 
   for (const [id, { teil, I, deuten, niveau, breite }] of Object.entries(LAUF)) {
-    const N = id + ': '; await s.setViewportSize({ width: breite, height: 850 }); await seite(id + '/real'); await s.click('#einstellungen'); await s.click(`.niveau:has(#niveau-${niveau})`); await s.click('#karteZu'); await s.click('#teil-protokoll');
+    const N = id + ': '; await s.setViewportSize({ width: breite, height: 850 }); await seite(id + '/real'); await s.click('#einstellungen'); await s.click(`.niveau:has(#niveau-${niveau})`); await s.click('#einstellungen'); await s.click('#teil-protokoll');
     ok(await s.locator('#gitter').count() === 0, N + 'ohne Messwerte noch kein Diagramm'); await bild(id + '-start');
     await s.click(`#v${teil}-prop`); await s.fill('#warum', 'Weil <b>so</b>'); await s.fill('#aufschrift', 'Test'); await s.check('#gelesen'); await s.check('#gesehen');
     if (teil === 'R') {

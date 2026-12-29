@@ -7,6 +7,7 @@ import { erstellePruefstand } from '../lib/stromkreis/pruefstand.js';
 import { standFuer } from '../lib/stromkreis/stand.js';
 import StromkreisNachweis from '../components/stromkreis/StromkreisNachweis.vue';
 import { useAbschnitte } from './useAbschnitte.js';
+import { folgeNiveau } from './useNiveau.js';
 import { useVerlauf } from './useVerlauf.js';
 import { useVersuchsstand } from './useVersuchsstand.js';
 
@@ -19,6 +20,9 @@ export function useStromkreis({ versuch, stand }) {
   const { S, ui, t, sage } = basis;
   const verlauf = useVerlauf();
   const pruefstand = erstellePruefstand(S, V.schritte);
+
+  const setzeNiveau = niveau => { S.niveau = niveau; };
+  folgeNiveau(S, setzeNiveau);
 
   // ---------- Tisch ----------
   const tisch = reactive({ schalter: {}, entfernt: {}, stoff: null }); // Stellungen, herausgedrehte Lampen, Probe im Halter
@@ -281,7 +285,7 @@ export function useStromkreis({ versuch, stand }) {
     zeigtDiagramm: () => false,
     tischplan: () => ({ aufgabe: S.aktiv, kabel: bau.value.kabel }),
     start, status, kasten, letzteAktion, rueckgaengig, buchse, geheZu, weiter,
-    setzeNiveau: niveau => { S.niveau = niveau; },
+    setzeNiveau,
     entferneKabel, zeigtVorlage, hilfen, oeffneHilfe, pruefeSchaltung,
     antworte, pruefeFragen, trageEin, pruefeTabelle,
     legeEin, vermute, beobachte, oeffneKiste,

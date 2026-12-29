@@ -8,7 +8,7 @@ async function lauf(br, url, { niveau, breite, jeMeter }) {
   s.on('pageerror', e => fehler.push(e.message)); s.on('console', m => /error|warning/.test(m.type()) && !/favicon|GL|GPU/i.test(m.text() + m.location().url) && fehler.push(m.text()));
   const bild = (n, ganz = false) => bilder && s.screenshot({ path: path.join(bilder, `dp${niveau}-${n}.png`), fullPage: ganz }), text = q => s.textContent(q), werte = () => s.evaluate(() => labor.S.werte.D);
   const trage = async (l, U, I) => { for (const [f, w] of [['l', l], ['U', U], ['I', I]]) await s.fill('#e' + f, K(w)); await s.click('#eintragen'); };
-  await s.goto(url + '#drahtlaenge/real'); await s.waitForSelector('.blatt'); await s.click('#einstellungen'); await s.click(`.niveau:has(#niveau-${niveau})`); await s.click('#karteZu');
+  await s.goto(url + '#drahtlaenge/real'); await s.waitForSelector('.blatt'); await s.click('#einstellungen'); await s.click(`.niveau:has(#niveau-${niveau})`); await s.click('#einstellungen');
   ok(/Konstantandraht/.test(await text('.blatt')) && /nie weniger als 20 cm/.test(await text('.sicherheit')) && await s.locator('.planflaeche>svg').count() === (niveau === 3 ? 0 : 1), N + 'Material, Sicherheit und Schaltplan nach Niveau'); await bild('aufbau', true);
   await s.click('#teil-protokoll'); await s.click('#vD-prop'); await s.fill('#warum', 'Weil <b>so</b>'); await s.fill('#aufschrift', 'Konstantan'); await s.check('#gelesen'); await s.check('#gesehen');
   ok(await s.inputValue('#umax') === '1.5', N + 'Vorgabe 1,5 V'); if (niveau === 1) ok(/ungefähr 100 cm/.test(await text('#messen')), N + 'beginnt beim langen Draht');
