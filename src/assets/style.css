@@ -77,6 +77,10 @@ legend{font-weight:500;padding:0;margin-bottom:8px}
 #status{position:absolute;z-index:1;left:12px;bottom:12px;max-width:min(420px,calc(100% - 80px));padding:8px 12px;border-radius:var(--radius);background:rgba(30,34,41,.88);color:#fff;font-size:var(--t-klein);line-height:20px;pointer-events:none}
 #status.warnung{background:#a8122b}
 #kasten{flex:none;display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px;background:var(--flaeche);border-top:1px solid var(--linie)}#kasten button{font-size:15px;padding-inline:12px}
+/* Material: gestrichelt mit Plus, auf dem Tisch mit Haken. Bedienen: Kippschalter, hängt direkt an seinem Material. */
+.geraet{display:inline-flex}.material-knopf,.kipp{display:inline-flex;align-items:center;gap:6px}.material-knopf[aria-pressed=false]{border-style:dashed}
+.kipp{gap:8px}.kipp i{position:relative;flex:none;width:36px;height:22px;border-radius:11px;background:var(--rand)}.kipp i::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}.kipp i.rechts::after{left:17px}.kipp i.an{background:var(--knopf)}
+.geraet:has(.kipp) .material-knopf{border-radius:var(--radius) 0 0 var(--radius)}.geraet .kipp{border-radius:0 var(--radius) var(--radius) 0;border-left:0;border-color:var(--akzent)}
 #diagramm{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px;background:var(--papier);container-type:size}
 #diagramm svg{display:block;width:min(100cqw,calc(100cqh*570/432));height:auto;touch-action:manipulation}
 #panel{flex:none;width:var(--spalte);display:flex;flex-direction:column;background:var(--flaeche);border-left:1px solid var(--linie)}

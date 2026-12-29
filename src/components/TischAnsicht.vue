@@ -1,5 +1,6 @@
 <script setup>
 import { computed, inject, ref } from 'vue';
+import GeraeteKnopf from './GeraeteKnopf.vue';
 import Icon from './Icon.vue';
 
 defineProps({ diagramm: { type: Boolean, default: false } }); // Diagramm statt Tisch zeigen
@@ -44,7 +45,7 @@ function schaueVon(art) {
         <p id="status" role="status" :class="{ warnung: L.gefahr() }">{{ L.ui.hinweis || L.status() }}</p>
       </div>
       <div v-if="L.kasten().length" id="kasten" role="group" aria-label="Geräte bedienen">
-        <button v-for="k in L.kasten()" :id="k.id" :key="k.id" type="button" :disabled="k.aus" :aria-pressed="k.gedrueckt" @click="k.tun()">{{ k.text }}</button>
+        <GeraeteKnopf v-for="k in L.kasten()" :key="k.id" :knopf="k" />
       </div>
     </div>
     <div v-if="diagramm" id="diagramm"><slot name="diagramm" /></div>

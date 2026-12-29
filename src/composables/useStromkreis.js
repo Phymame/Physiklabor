@@ -145,15 +145,17 @@ export function useStromkreis({ versuch, stand }) {
     if (!steckbar()) return knoepfe;
     for (const teil of teile.value) {
       const { name } = TEILE[teil];
+      const kipp = { art: 'kipp', id: `k-${teil}`, name };
+      const an = !!schalter[teil];
       const schalte = () => {
         merkeStellung('Schalter', 'schalter', teil);
         schalter[teil] = !schalter[teil];
       };
-      if (teil.startsWith('schalter')) knoepfe.push({ id: `k-${teil}`, text: `${name}: ${schalter[teil] ? 'zu' : 'offen'}`, gedrueckt: !!schalter[teil], tun: schalte });
-      if (teil.startsWith('wechsel')) knoepfe.push({ id: `k-${teil}`, text: `${name}: Weg ${schalter[teil] ? 'B' : 'A'}`, tun: schalte });
+      if (teil.startsWith('schalter')) knoepfe.push({ ...kipp, stellung: an ? 'geschlossen' : 'offen', rechts: an, an, tun: schalte });
+      if (teil.startsWith('wechsel')) knoepfe.push({ ...kipp, stellung: `Weg ${an ? 'B' : 'A'}`, rechts: an, tun: schalte });
       if (teil.startsWith('lampe') && teile.value.includes('lampe2')) {
         knoepfe.push({
-          id: `k-${teil}`, text: `${name} ${entfernt[teil] ? 'hineindrehen' : 'herausdrehen'}`, gedrueckt: !!entfernt[teil],
+          ...kipp, stellung: entfernt[teil] ? 'herausgedreht' : 'eingedreht', rechts: !entfernt[teil], an: !entfernt[teil],
           tun: () => {
             merkeStellung('Lampe', 'entfernt', teil);
             entfernt[teil] = !entfernt[teil];

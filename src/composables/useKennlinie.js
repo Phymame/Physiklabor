@@ -112,13 +112,13 @@ export function useKennlinie({ versuch, stand }) {
   // Knöpfe unter dem Tisch
   function kasten() {
     if (!amTisch()) return [];
-    const knoepfe = Object.entries(Physik.TEILE).map(([geraet, { name }]) => (
-      { id: `t-${geraet}`, text: name, gedrueckt: S.teile.includes(geraet), tun: () => holeOderRaeumeWeg(geraet) }
-    ));
-    if (S.teile.includes('schalter')) {
-      knoepfe.push({ id: 'schalten', text: `Schalter ${S.schalterZu ? 'öffnen' : 'schließen'}`, tun: schalte });
-    }
-    return knoepfe;
+    return Object.entries(Physik.TEILE).map(([geraet, { name }]) => {
+      const da = S.teile.includes(geraet);
+      const bedienung = da && geraet === 'schalter' && {
+        art: 'kipp', id: 'schalten', name, amGeraet: true, stellung: S.schalterZu ? 'geschlossen' : 'offen', rechts: S.schalterZu, an: S.schalterZu, tun: schalte,
+      };
+      return { art: 'material', id: `t-${geraet}`, text: name, da, tun: () => holeOderRaeumeWeg(geraet), bedienung };
+    });
   }
 
   // ---------- Schritte ----------

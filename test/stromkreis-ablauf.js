@@ -40,7 +40,7 @@ async function lauf(br, basis, was, niveau) {
       if (a !== 'oder' && touch) { for (let i = 0; i < 3; i++) await klick('#hilfe'); ok(await s.locator('.muster').count() === 1, N + 'dritte Hilfe zeigt den Schaltplan'); }
       await baue(a); await klick('#naechster'); const art = a === 'wechsel' ? 'wechsel' : 'schalter';
       for (const [i, z] of [[0, 0], [1, 0], [0, 1], [1, 1]].entries()) {
-        for (const n of [1, 2]) { const q = `#k-${art}${n}`, an = /zu$|B$/.test(await s.textContent(q)); if (an !== !!z[n - 1]) await klick(q); }
+        for (const n of [1, 2]) { const q = `#k-${art}${n}`, an = /geschlossen\s*$|B\s*$/.test(await s.textContent(q)); if (an !== !!z[n - 1]) await klick(q); }
         await s.selectOption('#w-' + i, (await hell()).lampe1 > 0.05 ? 'an' : 'aus');
       }
       await klick('#pruefeTab'); ok(await s.locator('#s' + (await S()).schritt).textContent().then(x => x.includes('erledigt')), `${N}${a}: Tabelle aus Beobachtung richtig`);
