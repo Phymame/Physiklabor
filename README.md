@@ -47,6 +47,7 @@ Die Datenschutzhinweise stehen unter `#datenschutz` (`src/components/Datenschutz
 
 Jede Versuchsart hat in `src/components/<art>/index.js` ein Verzeichnis ihrer Bausteine: Ablauf, Schaltplan und eine Komponente je Schritt. Alle Komponenten eines Versuchs bekommen Stand und Aktionen mit `inject('labor')`.
 
+- Angaben für einen neuen Versuch sammeln: [Checkliste für Lehrkräfte](docs/checkliste-neuer-versuch.md).
 - Weiterer Stromkreis-Versuch: Schritte und Texte in `src/core/stromkreis-texte.js` ergänzen, Versuch in `src/versuche.js` eintragen, Unterlagen in `src/lib/unterlagen/texte.js` anlegen.
 - Neue Versuchsart: eigenen Ordner mit `index.js` anlegen und in `VersuchLayout.vue` eintragen.
 
