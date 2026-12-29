@@ -48,6 +48,9 @@ legend{font-weight:500;padding:0;margin-bottom:8px}
 .appbar h1,.appbar p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .appbar .marke{color:var(--ink);padding-left:12px;font-size:17px;font-weight:600}
 .appbar a.icon{display:flex;align-items:center;justify-content:center;width:44px;height:44px;color:var(--ink);border-radius:var(--radius);flex:none}
+.modus{display:flex;flex:none;gap:2px;padding:2px;border-radius:var(--radius);box-shadow:inset 0 0 0 1px var(--linie)}
+.modus a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:var(--radius);color:var(--leise);font-size:15px;font-weight:500;white-space:nowrap}
+.modus [aria-current]{background:var(--hell);color:var(--akzent)}
 #schritte{list-style:none;margin:0 auto;padding:4px 16px 8px;max-width:1040px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 #schritte li{position:relative}
 #schritte li:not(:last-child)::before{content:"";position:absolute;top:12px;left:50%;width:100%;height:4px;background:var(--linie)}
@@ -123,6 +126,27 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 .nachweis .paar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;align-items:start}.nachweis img,.nachweis svg{width:100%;height:auto;border-radius:8px}
 .nachweis .text{white-space:pre-wrap;overflow-wrap:anywhere}
 
+/* Echter Versuch: Unterlagen als Blatt, zum Lesen und Drucken */
+.unterlagen{max-width:900px;margin:0 auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+.leiste{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px}
+.stufe,.gruppenzahl{display:flex;align-items:center;gap:10px}.stufe select{width:auto}.leiste .schalter{gap:12px}
+input[type=number]{width:90px;min-height:44px;padding:8px 12px;border:1px solid var(--rand);border-radius:var(--radius);background:var(--flaeche)}
+.blatt{background:var(--flaeche);border:1px solid var(--linie);border-radius:var(--radius-karte);padding:clamp(16px,4vw,36px);display:flex;flex-direction:column;gap:18px}
+.blatt section{display:flex;flex-direction:column;gap:10px}
+.blatt h2{font-size:var(--t-aufgabe)}
+.blatt ul,.blatt ol{margin:0;padding-left:24px;display:grid;gap:6px;max-width:68ch}
+.blatt .sicherheit{padding:16px 18px;border:2px solid var(--akzent);border-radius:var(--radius)}
+.blatt .material{list-style:none;padding:0;gap:0 24px;max-width:none;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.material label{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 0;cursor:pointer}.material small{display:block;font-size:var(--t-klein);line-height:20px;color:var(--leise)}
+.blatt .muster svg{max-height:340px}
+.blatt dl{margin:0;display:grid;gap:4px}.blatt dt{font-weight:500}.blatt dd{margin:0 0 8px}
+.kopfzeile{display:flex;flex-wrap:wrap;gap:8px 20px;max-width:none}.kopfzeile span{flex:1 1 150px;padding-bottom:4px;border-bottom:1px solid var(--rand)}
+.linien i{display:block;height:34px;border-bottom:1px solid var(--rand)}
+.ausfuellen caption{text-align:left;font-weight:500;padding-bottom:6px}
+.zeichenfeld{height:220px;border:1px solid var(--rand);border-radius:var(--radius)}
+.ausfuellen th,.ausfuellen td{border:1px solid var(--rand);height:38px}.messwerte{table-layout:fixed}.messwerte th{width:66px;padding:5px}
+.gitter{display:block;width:100%;height:auto;background:var(--papier);border-radius:8px}
+
 /* Übersicht: erst die Klasse, dann die Versuche */
 .menue{max-width:1080px;margin:0 auto;padding:40px 20px;display:flex;flex-direction:column;gap:24px}
 .menue h1{font-size:var(--t-seite)}
@@ -146,6 +170,10 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 @media(max-width:860px){
   .versuch{height:auto;min-height:100vh;min-height:100dvh}
   .versuch main{flex-direction:column}
+  /* Umschalter in eigener Zeile, die beim Scrollen verschwindet */
+  .kopf:has(.modus){top:-52px}.kopf:has(.modus) .appbar{height:auto;flex-wrap:wrap;padding-bottom:6px}
+  .modus{order:-1;width:100%;margin-top:4px}.modus a{flex:1}
+  .unterlagen{padding:14px 12px}
   #bild{flex:none}
   #tisch{display:block}
   .buehne{height:min(44vh,360px)}.kompakt .buehne{height:250px}
@@ -158,11 +186,24 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
   #panel{width:auto;flex:1;border:0}
   .inhalt{overflow:visible;padding:10px 8px 24px 16px}
   .fuss{position:sticky;bottom:0;z-index:5}
-  .karte-tisch,.breit .karte-tisch{position:fixed;z-index:30;top:64px;left:12px;right:12px;width:auto;max-height:calc(100dvh - 76px)}
+  .karte-tisch,.breit .karte-tisch{position:fixed;z-index:30;top:116px;left:12px;right:12px;width:auto;max-height:calc(100dvh - 128px)}
   #schritte{padding-inline:4px}
   #schritte.viele li button:not([aria-current]) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   #schritte button span{white-space:nowrap}
   .menue,.menue.klassen{padding:24px 16px}
   .menue{--t-seite:26px}
   .klasse{padding:20px}.klasse b{font-size:56px}
+}
+
+/* Drucken: nur das Blatt, schwarz auf weiß. Auch der gespeicherte Nachweis nutzt diese Datei. */
+@media print{
+  :root,:root[data-theme]{color-scheme:light;--grund:#fff}
+  @page{margin:14mm}
+  .echt .kopf,.leiste,.nichtdrucken,.gruppenzahl{display:none!important}
+  .unterlagen{max-width:none;padding:0}
+  .blatt{border:0;border-radius:0;padding:0;gap:14px}
+  .blatt .muster svg{max-height:62mm}
+  .material label{min-height:0}.gitter{max-height:120mm}
+  .sicherheit,.muster,.gitter,.zeichenfeld,.ausfuellen,tr,li,dd{break-inside:avoid}
+  h2,h3,dt{break-after:avoid}
 }
