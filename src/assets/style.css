@@ -153,7 +153,7 @@ input[type=number]{width:90px;min-height:44px;padding:8px 12px;border:1px solid 
 .material label{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 0;cursor:pointer}.material small{display:block;font-size:var(--t-klein);line-height:20px;color:var(--leise)}
 .nurdruck{display:none}
 .blatt dl{margin:0;display:grid;gap:4px}.blatt dt{font-weight:500}.blatt dd{margin:0 0 8px}
-.kopfzeile{display:flex;flex-wrap:wrap;gap:8px 20px;max-width:none}.kopfzeile span{flex:1 1 150px;padding-bottom:4px;border-bottom:1px solid var(--rand)}
+.kopfzeile{display:flex;flex-wrap:wrap;gap:8px 20px;max-width:none}.kopfzeile>span{flex:1 1 150px;padding-bottom:4px;border-bottom:1px solid var(--rand)}
 .linien i{display:block;height:34px;border-bottom:1px solid var(--rand)}
 .ausfuellen caption{text-align:left;font-weight:500;padding-bottom:6px}
 .blattwahl{align-self:flex-start;display:flex;gap:2px;padding:2px;border-radius:var(--radius);box-shadow:inset 0 0 0 1px var(--linie)}.blattwahl button{border-color:transparent;background:none;font-weight:500;color:var(--leise)}.blattwahl button[aria-pressed=true]{background:var(--hell);color:var(--akzent)}
